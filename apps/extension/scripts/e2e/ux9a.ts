@@ -564,7 +564,7 @@ export async function ux9aCheck(
     const plugin = await textOf(b, '.settings-plugin');
     const pageHtml = await b.content<string>(`return document.documentElement.outerHTML;`);
     const config = JSON.parse(fs.readFileSync(path.join(TMP, 'home', 'config.json'), 'utf8')) as { token?: string };
-    checks.pluginSection = plugin.includes('Адрес сервера:') && plugin.includes(SERVER) && plugin.includes('Токен — поле "token" в');
+    checks.pluginSection = plugin.includes('Адрес сервера:') && plugin.includes(SERVER) && plugin.includes('Токен:') && plugin.includes('Показать');
     checks.pluginVersion = /Версия плагина: \d+\.\d+\.\d+ \(запрос/.test(plugin) && !plugin.includes('перезагрузите');
     checks.pluginNoToken = typeof config.token === 'string' && config.token !== '' && !pageHtml.includes(config.token);
     await b.content(`document.querySelector('.settings-plugin')?.scrollIntoView({ block: 'end' }); return true;`);
@@ -610,7 +610,7 @@ export async function ux9aCheck(
   const optionsTab = await b.openTab(OPTIONS_URL, 800);
   try {
     checks.optionsHint =
-      (await textOf(b, '.hint')) === 'Токен — поле "token" в ~/Workdesk/config.json (или в config.json вашей папки Workdesk).';
+      (await textOf(b, '.hint')) === 'Токен берётся в Workdesk: «Настройки» → «Плагин» → «Скопировать».';
     await b.chrome(`Services.prefs.setIntPref('layout.css.prefers-color-scheme.content-override', 0); return true;`);
     await b.reload(600);
     const colors = await b.content<{ bg: string; fg: string }>(

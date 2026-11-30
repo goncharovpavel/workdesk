@@ -78,10 +78,8 @@ describe('подписи AI', () => {
   });
 
   it('настройки: AI настроен или подсказка с путём к config.json; счётчики', () => {
-    expect(aiStateLabel({ configured: true, model: 'deepseek-flash' }, null)).toBe('Настроен (deepseek-flash)');
-    expect(aiStateLabel({ configured: false, model: 'deepseek-flash' }, '/Users/x/Workdesk/config.json')).toBe(
-      'Не настроен: добавьте ключ в ai.processing.apiKey в /Users/x/Workdesk/config.json и перезапустите сервер',
-    );
+    expect(aiStateLabel({ configured: true, model: 'deepseek-flash' })).toBe('Настроен (deepseek-flash)');
+    expect(aiStateLabel({ configured: false, model: 'deepseek-flash' })).toBe('Не настроен: добавьте ключ ниже');
     const z = { pending: 0, running: 0, done: 0, error: 0, skipped: 0 };
     const jobs: ProcessingResponse['jobs'] = { ai: { ...z, pending: 2, error: 1 }, embed: { ...z, running: 1, done: 4 } };
     expect(queueCounters(jobs)).toEqual([

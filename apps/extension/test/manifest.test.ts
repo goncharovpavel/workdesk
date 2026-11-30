@@ -53,7 +53,7 @@ describe('собранный манифест', () => {
   });
 
   it('фон, окошко, команда _execute_action, настройки, gecko', () => {
-    expect(manifest.version).toBe('0.7.0');
+    expect(manifest.version).toBe('0.7.1');
     expect(manifest.background).toEqual({ scripts: ['background.js'] });
     expect(manifest.action?.default_popup).toBe('popup.html');
     // Кнопка и клавиша открывают окошко; своей команды save-page больше нет.

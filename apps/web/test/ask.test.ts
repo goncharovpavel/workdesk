@@ -112,7 +112,7 @@ describe('подписи состояний', () => {
 
   it('409 — инструкция про ключ, 429 — занято', () => {
     expect(askErrorText(409, null)).toBe(askAiNotConfigured());
-    expect(askErrorText(409, null)).toContain('ai.answers.apiKey');
+    expect(askErrorText(409, null)).toBe('AI для ответов не настроен: добавьте ключ в Настройках');
     expect(askErrorText(429, null)).toMatch(/Слишком много вопросов/);
     expect(askErrorText(500, { error: 'internal' })).toContain('HTTP 500');
   });

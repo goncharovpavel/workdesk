@@ -32,6 +32,7 @@ import { ux10fCheck } from './e2e/ux10f';
 import { ux12bCheck } from './e2e/ux12b';
 import { themeCheck } from './e2e/theme';
 import { langEnCheck, setServerLanguage } from './e2e/lang-en';
+import { settingsAiCheck } from './e2e/settings-ai';
 import { ux12aCheck } from './e2e/ux12a';
 import { FAKE_AI_KEY, startFakeAi, type FakeAi } from './lib/fake-ai';
 import { startFirefox } from './lib/firefox';
@@ -66,7 +67,8 @@ const ONLY_12B = process.argv.includes('--only-12b');
 const ONLY_THEME = process.argv.includes('--only-theme');
 const ONLY_NAV = process.argv.includes('--only-nav');
 const ONLY_LANG = process.argv.includes('--only-lang');
-const DEBUG_RUN = ONLY_3B || ONLY_4 || ONLY_5 || ONLY_6 || ONLY_7 || ONLY_8 || ONLY_9A || ONLY_9B || ONLY_9C || ONLY_10A || ONLY_10B || ONLY_10C || ONLY_10D || ONLY_10E || ONLY_10F || ONLY_12A || ONLY_12B || ONLY_THEME || ONLY_NAV || ONLY_LANG;
+const ONLY_AI = process.argv.includes('--only-ai');
+const DEBUG_RUN = ONLY_3B || ONLY_4 || ONLY_5 || ONLY_6 || ONLY_7 || ONLY_8 || ONLY_9A || ONLY_9B || ONLY_9C || ONLY_10A || ONLY_10B || ONLY_10C || ONLY_10D || ONLY_10E || ONLY_10F || ONLY_12A || ONLY_12B || ONLY_THEME || ONLY_NAV || ONLY_LANG || ONLY_AI;
 
 /** Пик RSS процесса сервера (worker эмбеддингов — поток внутри него), опрос раз в секунду через ps. */
 function rssSampler(pid: () => number | undefined) {
@@ -197,6 +199,15 @@ async function main(): Promise<void> {
       const langEn = await langEnCheck(b, fake);
       Object.assign(report, { langEn, onlyLang: true, screenshots: langEn.screenshots });
       report.summary = { 'lang-en': langEn.ok ? 'ok' : 'НЕТ' };
+      log(`итог: ${JSON.stringify(report.summary)}`);
+      return;
+    }
+
+    if (ONLY_AI) {
+      // Отладка: только сценарий «Настройки → AI и токен».
+      const settingsAi = await settingsAiCheck(b);
+      Object.assign(report, { settingsAi, onlyAi: true, screenshots: settingsAi.screenshots });
+      report.summary = { 'settings-ai': settingsAi.ok ? 'ok' : 'НЕТ' };
       log(`итог: ${JSON.stringify(report.summary)}`);
       return;
     }
@@ -487,6 +498,10 @@ async function main(): Promise<void> {
     const langEn = await langEnCheck(b, fake);
     report.langEn = langEn;
 
+    // 8s. Настройки: ключ AI и токен плагина в интерфейсе (последним: меняет и возвращает ключ AI).
+    const settingsAi = await settingsAiCheck(b);
+    report.settingsAi = settingsAi;
+
     // 9. Поиск и скриншоты: главный экран с фильтрами, страница заметки, карточка закладки.
     report.phraseSearch = await phraseSearch(pages);
     if (real.pages.length > 0) report.baseline = await baseline(real.records);
@@ -519,6 +534,7 @@ async function main(): Promise<void> {
       ...stage12b.screenshots,
       ...stage12a.screenshots,
       ...langEn.screenshots,
+      ...settingsAi.screenshots,
     ].filter(Boolean);
     report.pagesResult = pages;
     const phrase = report.phraseSearch as { top3: boolean }[];
@@ -568,6 +584,7 @@ async function main(): Promise<void> {
       stage12a: stage12a.ok ? 'ok' : 'НЕТ',
       theme: theme.ok ? 'ok' : 'НЕТ',
       'lang-en': langEn.ok ? 'ok' : 'НЕТ',
+      'settings-ai': settingsAi.ok ? 'ok' : 'НЕТ',
       fakeAiRequests: fake.requests.length,
       fakeAiAborted: fake.aborted,
     };
@@ -633,6 +650,8 @@ async function main(): Promise<void> {
                                       ? 'e2e-only-theme.json'
                                       : ONLY_LANG
                                       ? 'e2e-only-lang.json'
+                                      : ONLY_AI
+                                      ? 'e2e-only-ai.json'
                                       : ONLY_NAV
                                       ? 'e2e-only-nav.json'
                                       : `e2e-${PAGES}.json`,

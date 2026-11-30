@@ -795,3 +795,16 @@ mark {
   .record h1, .note-page h1, .settings h1 { font-size: var(--fs-21); }
   .preview-title { font-size: var(--fs-17); }
 }
+
+/* Форма AI в настройках и токен плагина */
+.ai-form { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+.ai-field { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-13); color: var(--pencil); }
+.ai-input { font: inherit; font-size: var(--fs-13); padding: 4px 8px; border: 1px solid var(--rule); border-radius: 6px; background: transparent; color: var(--ink); }
+.ai-input:focus { border-color: var(--action); outline: none; }
+.ai-answers { font-size: var(--fs-13); }
+.ai-actions { align-items: center; }
+.ai-form .ai-save { border-color: var(--action) !important; color: var(--action) !important; }
+.ai-form .ai-remove-key { border: none; padding: 3px 0; color: var(--pencil); text-decoration: underline; }
+.ai-form .hint, .ai-message { margin: 0; font-size: var(--fs-13); }
+.plugin-token-value { margin-right: 4px; }
+.plugin-token-hint { margin: 4px 0 0; font-size: var(--fs-13); }

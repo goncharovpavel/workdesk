@@ -142,3 +142,23 @@ export function fetchLanguage(): Promise<{ language: Lang }> {
 export function saveLanguage(language: Lang): Promise<{ language: Lang }> {
   return sendJson('PUT', '/api/settings/language', { language });
 }
+
+export type AiSettings = { baseUrl: string; model: string; keySet: boolean; answersSame: boolean };
+export type AiCheckResult = { ok: true } | { ok: false; reason: string };
+
+export function fetchAiSettings(signal?: AbortSignal): Promise<AiSettings> {
+  return getJson('/api/settings/ai', signal);
+}
+
+export function saveAiSettings(body: unknown): Promise<AiSettings> {
+  return sendJson('PUT', '/api/settings/ai', body);
+}
+
+export function checkAiSettings(body: unknown): Promise<AiCheckResult> {
+  return sendJson('POST', '/api/settings/ai/check', body);
+}
+
+/** Токен плагина: грузится только по «Показать» или «Скопировать». */
+export function fetchExtensionToken(): Promise<{ token: string }> {
+  return getJson('/api/settings/extension-token');
+}

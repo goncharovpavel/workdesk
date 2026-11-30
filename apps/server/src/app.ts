@@ -22,7 +22,7 @@ import { logError } from './log';
 import { createServices, type Services } from './services';
 import { registerThumbs } from './thumbs';
 import { bindLanguage } from './settings/language';
-import { captureLanguage, registerLanguage } from './settings/routes';
+import { captureLanguage, registerAiSettings, registerLanguage } from './settings/routes';
 import { t } from './i18n';
 
 const VERSION: string = JSON.parse(
@@ -68,6 +68,7 @@ export function createApp({ config, db, webDistDir, services }: AppDeps): Hono {
   registerBackups(app, { storage: s.storage, backup: s.backup });
   registerThumbs(app, { dataDir: config.dataDir });
   registerLanguage(app);
+  registerAiSettings(app, s);
 
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
   app.onError((err, c) => {

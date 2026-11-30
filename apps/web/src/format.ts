@@ -565,10 +565,10 @@ export function embedStateText(e: { model: string; state: EmbedState; reason: st
   return `${embedStateLabel(e.state)}${suffix}`;
 }
 
-/** Подпись состояния AI: «Настроен (модель)» или подсказка, куда добавить ключ. */
-export function aiStateLabel(ai: ProcessingResponse['ai'], configFile: string | null): string {
+/** Подпись состояния AI: «Настроен (модель)» или подсказка, что ключ добавляется ниже. */
+export function aiStateLabel(ai: ProcessingResponse['ai']): string {
   if (ai.configured) return m().settings.aiConfigured(ai.model);
-  return m().settings.aiNotConfigured(configFile ?? m().settings.defaultConfigPath);
+  return m().settings.aiNotConfigured;
 }
 
 // ---------- размеры данных и снимки ----------

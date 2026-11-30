@@ -84,7 +84,7 @@ describe('format на английском', () => {
     expect(ruleApplyText(3, 'tool')).toContain('Apply to the other 3 items from this domain?');
     expect(ruleSuggestionText({ kind: 'add', domain: 'a.com', type: 'tool' } as never)).toBe('Always do this for this domain? Make a.com → tool a rule?');
     expect(privacyNotice(true, null, true)?.text).toBe('In time: AI has not received this text.');
-    expect(aiStateLabel({ configured: true, model: 'm1' } as never, null)).toBe('Configured (m1)');
+    expect(aiStateLabel({ configured: true, model: 'm1' } as never)).toBe('Configured (m1)');
     expect(recordsLineText({ total: 3, ready: 3, queued: 0, failed: 0 } as never, { bookmarks: 2, notes: 1 })).toBe('3 items (2 bookmarks, 1 note), all processed');
   });
 });

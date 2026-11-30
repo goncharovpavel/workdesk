@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ProcessingResponse, StorageResponse } from '@workdesk/shared';
-import { fetchProcessing, fetchStorage, retryProcessing } from '../api';
+import { fetchAiSettings, fetchProcessing, fetchStorage, retryProcessing, type AiSettings } from '../api';
 import { BackLink, Link, useEscapeBack } from '../components/Link';
 import { HomeLogo } from '../components/HomeLogo';
+import { AiForm } from '../components/AiForm';
+import { PluginToken } from '../components/PluginToken';
 import { RulesEditor } from '../components/RulesEditor';
 import { StorageSection } from '../components/StorageSection';
 import { ThemeSection } from '../components/ThemeSection';
@@ -19,6 +21,7 @@ export function Settings() {
   const [busy, setBusy] = useState(false);
   const [storage, setStorage] = useState<StorageResponse | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
+  const [aiSettings, setAiSettings] = useState<AiSettings | null>(null);
 
   useEscapeBack();
 
@@ -55,6 +58,15 @@ export function Settings() {
       controller.abort();
     };
   }, [load]);
+
+  // Настройки AI грузятся один раз; после сохранения форма сама отдаёт новые.
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchAiSettings(controller.signal)
+      .then(setAiSettings)
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   // Размеры и счётчики «Данных» — раз в 30 секунд, как раньше.
   useEffect(() => {
@@ -94,7 +106,7 @@ export function Settings() {
               <div>
                 <dt>AI</dt>
                 <dd className="ai-state" data-configured={status.ai.configured}>
-                  {aiStateLabel(status.ai, status.configFile)}
+                  {aiStateLabel(status.ai)}
                 </dd>
               </div>
               <div>
@@ -104,6 +116,15 @@ export function Settings() {
                 </dd>
               </div>
             </dl>
+            {aiSettings ? (
+              <AiForm
+                settings={aiSettings}
+                onSaved={(next) => {
+                  setAiSettings(next);
+                  load();
+                }}
+              />
+            ) : null}
             <p className="records-count" data-records={status.records.total}>
               {recordsLineParts(status.records, storage?.records ?? null).map((part) =>
                 part.danger ? (
@@ -159,9 +180,7 @@ export function Settings() {
             <p className="plugin-address">
               {m().settings.serverAddress}<code className="storage-path">{location.origin}</code>
             </p>
-            <p className="plugin-token">
-              {m().settings.token(status.configFile ?? m().settings.defaultConfig)}
-            </p>
+            <PluginToken />
             {(() => {
               const v = extensionVersionText(status.extension);
               return <p className={v.problem ? 'plugin-version problem' : 'plugin-version'}>{v.text}</p>;

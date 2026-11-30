@@ -77,7 +77,7 @@ export const en: Messages = {
   options: {
     server: 'Server address',
     token: 'Token',
-    tokenHint: 'The token is the "token" field in ~/Workdesk/config.json (or in config.json in your Workdesk folder).',
+    tokenHint: 'Get the token in Workdesk: Settings → Plugin → Copy.',
     save: 'Save',
     check: 'Check connection',
     grant: 'Grant access',

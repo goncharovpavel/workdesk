@@ -75,7 +75,7 @@ export const ru = {
   options: {
     server: 'Адрес сервера',
     token: 'Токен',
-    tokenHint: 'Токен — поле "token" в ~/Workdesk/config.json (или в config.json вашей папки Workdesk).',
+    tokenHint: 'Токен берётся в Workdesk: «Настройки» → «Плагин» → «Скопировать».',
     save: 'Сохранить',
     check: 'Проверить соединение',
     grant: 'Выдать доступ',

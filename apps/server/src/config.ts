@@ -48,11 +48,28 @@ function fillMissing(target: Record<string, unknown>, defaults: Record<string, u
   return changed;
 }
 
-function writeConfigFile(file: string, config: unknown): void {
-  const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(config, null, 2) + '\n', { mode: CONFIG_FILE_MODE });
-  fs.chmodSync(tmp, CONFIG_FILE_MODE);
-  fs.renameSync(tmp, file);
+export function writeConfigFile(file: string, config: unknown): void {
+  // Уникальное имя рядом с конфигом; `wx` не даёт затереть чужой файл.
+  const tmp = `${file}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+  let fd: number | null = null;
+  try {
+    fd = fs.openSync(tmp, 'wx', CONFIG_FILE_MODE);
+    fs.writeFileSync(fd, JSON.stringify(config, null, 2) + '\n');
+    fs.closeSync(fd);
+    fd = null;
+    fs.chmodSync(tmp, CONFIG_FILE_MODE);
+    fs.renameSync(tmp, file);
+  } catch (err) {
+    if (fd !== null) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        /* уже закрыт */
+      }
+    }
+    fs.rmSync(tmp, { force: true });
+    throw err;
+  }
 }
 
 /** `create: false` — не создавать конфиг и не дописывать поля (dry-run автозапуска). */

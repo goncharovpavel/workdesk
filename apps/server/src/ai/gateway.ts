@@ -78,6 +78,22 @@ export class AiGateway {
   }
 
   /**
+   * Проверка настроек AI: один короткий запрос без данных пользователя (записей нет, поэтому и проверки приватности нет).
+   * Транспорт — тот же, что у `chat`; шлюз остаётся единственным, кто им пользуется.
+   */
+  async probe(ep: AiEndpoint, timeoutMs: number): Promise<ChatResponse> {
+    const body: Record<string, unknown> = {
+      model: ep.model,
+      messages: [
+        { role: 'system', content: 'Reply with OK.' },
+        { role: 'user', content: 'OK' },
+      ],
+      max_tokens: 5,
+    };
+    return this.transport({ baseUrl: ep.baseUrl, apiKey: ep.apiKey, body, timeoutMs });
+  }
+
+  /**
    * Потоковый запрос: те же правила, что у `chat`. Проверка `private` идёт в первом `next()`,
    * прямо перед созданием потока транспорта — между ними нет `await`.
    */
