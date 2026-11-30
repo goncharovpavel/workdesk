@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "about": "Группы похожих страниц eval/corpus.json для замера «Похожие записи» (этап 6). Страница из группы должна найти хотя бы одну страницу своей группы среди первых трёх похожих. У страниц из loners похожих быть не должно. Остальные страницы корпуса (reddit-fable-rli, testerscommunity) не оцениваются: они участвуют только как кандидаты.",
+  "groups": {
+    "pixel-art": ["pixploder", "spritefusion-normals", "dungeontileset"],
+    "ai-builders": ["habr-vibecoding", "unslopovich", "usagenow", "ailabspro"]
+  },
+  "loners": ["reddit-cheap-habits"]
+}

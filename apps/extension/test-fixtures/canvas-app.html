@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sketchpad — untitled board</title><meta property="og:title" content="Sketchpad board"><meta property="og:description" content="Collaborative whiteboard."></head>
+<body style="margin:0">
+<div role="toolbar"><button>Select</button><button>Pen</button><button>Shapes</button><button>Text</button><button>Share</button></div>
+<canvas id="board" width="1200" height="800" style="background:#eef"></canvas>
+<script>const c = document.getElementById('board').getContext('2d'); c.font = '48px sans-serif'; c.fillText('Text drawn on canvas is not in the DOM', 80, 200);</script>
+</body>
+</html>

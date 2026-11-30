@@ -1,0 +1,35 @@
+{
+  "name": "workdesk",
+  "private": true,
+  "version": "0.0.0",
+  "license": "MIT",
+  "scripts": {
+    "dev": "pnpm --filter @workdesk/server dev",
+    "build:web": "pnpm --filter @workdesk/web build",
+    "start": "pnpm build:web && pnpm --filter @workdesk/server start",
+    "autostart:install": "pnpm build:web && pnpm --filter @workdesk/server autostart install",
+    "autostart:uninstall": "pnpm --filter @workdesk/server autostart uninstall",
+    "autostart:restart": "pnpm build:web && pnpm --filter @workdesk/server autostart restart",
+    "autostart:status": "pnpm --filter @workdesk/server autostart status",
+    "ai:keywords": "pnpm --filter @workdesk/server ai:keywords",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "better-sqlite3",
+      "esbuild"
+    ],
+    "supportedArchitectures": {
+      "os": [
+        "darwin",
+        "linux"
+      ],
+      "cpu": [
+        "x64",
+        "arm64"
+      ]
+    }
+  },
+  "packageManager": "pnpm@10.34.9"
+}

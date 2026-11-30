@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Кадр</title></head>
+<body style="margin:8px;font:16px/1.4 sans-serif">
+<p id="fp">Абзац в чужом кадре про синих китов: сердце кита размером с небольшой автомобиль.</p>
+<p id="flong" style="height:30px;overflow:hidden"></p>
+<script>
+  const words = [];
+  for (let i = 1; words.join(' ').length < 30000; i++) words.push(`кадр${i}`);
+  document.getElementById('flong').textContent = `Длинный абзац кадра ${words.join(' ')} конец кадра.`;
+</script>
+</body>
+</html>

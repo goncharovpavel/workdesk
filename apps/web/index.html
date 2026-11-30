@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workdesk</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Тема до первой отрисовки, чтобы выбранная светлая не мигала тёмной (и наоборот). Ключ — THEME_KEY в src/theme.ts. -->
+    <script>
+      try {
+        var t = localStorage.getItem('workdesk-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

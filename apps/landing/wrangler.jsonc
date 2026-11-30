@@ -1,0 +1,13 @@
+// Лендинг на Cloudflare Workers Static Assets (BRIEF.md, пункт 11).
+// Выкладка с Mac: `pnpm build && pnpm run deploy` (сайт), `pnpm run upload` (превью без смены сайта).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "workdesk-landing",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./dist"
+  },
+  "routes": [{ "pattern": "workdesk.goncharov.me", "custom_domain": true }],
+  "preview_urls": true,
+  "workers_dev": true
+}

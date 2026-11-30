@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Страница для выделения</title>
+</head>
+<body style="margin:0;font:18px/1.5 sans-serif">
+<main style="padding:30px 40px;max-width:900px">
+<h1>Страница для выделения</h1>
+<p id="p1">Первый абзац про морских выдр: выдры спят на спине и держатся за лапы, чтобы их не унесло течением.</p>
+<p id="p2">Второй абзац про белых медведей: под белым мехом у медведя чёрная кожа, она лучше впитывает тепло.</p>
+<p id="bullet">▸ Таблица лидеров livebench.ai: в первом столбце модели, во втором процент выполнения задач, в третьем цена за миллион токенов. Выделение начинается со значка, поэтому заголовок должен взяться из вкладки, а не из первой строки; после обработки AI — из ответа модели. Этот абзац достаточно длинный, чтобы заметка из выделения попала в обработку.</p>
+<textarea id="ta" rows="3" cols="70">Черновик в поле ввода: слово каракатица встречается только здесь.</textarea>
+<p id="long" style="height:60px;overflow:hidden"></p>
+<iframe id="frame" title="Чужой кадр" width="700" height="120" style="border:1px solid #999"></iframe>
+</main>
+<script>
+  // Длинный абзац: проверка, обрезает ли Firefox info.selectionText.
+  const words = [];
+  for (let i = 1; words.join(' ').length < 30000; i++) words.push(`слово${i}`);
+  document.getElementById('long').textContent = `Длинный абзац начало ${words.join(' ')} конец длинного абзаца.`;
+  // Кадр с другого хоста (frame.test): у плагина нет к нему доступа, текст — только из info.selectionText.
+  document.getElementById('frame').src = `${location.protocol}//frame.test:${location.port}/selection-frame.html`;
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "about": "Проверочные страницы и запросы «запрос → ожидаемая запись». kind: ru-en — русский запрос к английской странице; en-ru — английский запрос к русской; en / ru — запрос на языке страницы; name — короткое имя сервиса или инструмента; phrase — фраза из текста; comment — фраза из комментария. Запросы к комментариям Reddit — по комментариям, загруженным в тексте `eval/corpus.json`. negative — запросы, для которых в наборе нет подходящей записи: правильный ответ — пустая или почти пустая выдача. why — запрос, который совпадает в основном с «Зачем» пользователя, а не с текстом страницы (этап 10b); страница такого запроса (cloudflare-pages) есть только в eval/corpus.json, в pages её нет: в прогоне Firefox её нет среди фикстур.",
+  "pages": [
+    {
+      "id": "reddit-fable-rli",
+      "url": "https://www.reddit.com/r/accelerate/comments/1xs1cg8/claude_fable_52_scores_413_on_remote_labor_index/",
+      "type": "обсуждение",
+      "lang": "en",
+      "note": "тред Reddit"
+    },
+    {
+      "id": "reddit-cheap-habits",
+      "url": "https://www.reddit.com/r/AskReddit/comments/1xzvb5z/whats_a_cheap_people_habit_you_tried_once_and/",
+      "type": "обсуждение",
+      "lang": "en",
+      "note": "большой тред AskReddit"
+    },
+    {
+      "id": "habr-vibecoding",
+      "url": "https://habr.com/ru/companies/bitrix/articles/1108530/",
+      "type": "статья",
+      "lang": "ru",
+      "note": "длинная статья Хабра"
+    },
+    {
+      "id": "ailabspro",
+      "url": "https://ailabspro.io/",
+      "type": "сервис",
+      "lang": "en",
+      "note": "лендинг"
+    },
+    {
+      "id": "pixploder",
+      "url": "https://pixploder.com/#how",
+      "type": "сервис",
+      "lang": "en",
+      "note": "лендинг, ссылка с якорем"
+    },
+    {
+      "id": "spritefusion-normals",
+      "url": "https://github.com/Hugo-Dz/spritefusion-sprite-normals",
+      "type": "инструмент",
+      "lang": "en",
+      "note": "репозиторий GitHub"
+    },
+    {
+      "id": "usagenow",
+      "url": "https://usagenow.com/",
+      "type": "сервис",
+      "lang": "en",
+      "note": "лендинг"
+    },
+    {
+      "id": "testerscommunity",
+      "url": "https://www.testerscommunity.com/",
+      "type": "сервис",
+      "lang": "en",
+      "note": "длинный лендинг"
+    },
+    {
+      "id": "unslopovich",
+      "url": "https://github.com/erkamyaman/unslopovich",
+      "type": "инструмент",
+      "lang": "en",
+      "note": "репозиторий GitHub с картинками"
+    },
+    {
+      "id": "dungeontileset",
+      "url": "https://0x72.itch.io/dungeontileset-ii?utm_source=assethoard&utm_medium=referral",
+      "type": "другое",
+      "lang": "en",
+      "note": "много картинок, картинки в комментариях; ссылка с utm"
+    }
+  ],
+  "queries": [
+    { "q": "Remote Labor Index", "expect": "reddit-fable-rli", "kind": "phrase" },
+    { "q": "сколько набрала Fable 5.2 в бенчмарке удалённой работы", "expect": "reddit-fable-rli", "kind": "ru-en" },
+    { "q": "window shatter sim on a car", "expect": "reddit-fable-rli", "kind": "comment" },
+    { "q": "Claude в Houdini через MCP ошибается на сложных задачах", "expect": "reddit-fable-rli", "kind": "comment" },
+
+    { "q": "привычки экономных людей, которые стоит перенять", "expect": "reddit-cheap-habits", "kind": "ru-en" },
+    { "q": "frugal habits people tried once and kept", "expect": "reddit-cheap-habits", "kind": "en" },
+    { "q": "refrigerator archaeology", "expect": "reddit-cheap-habits", "kind": "comment" },
+    { "q": "зажимы от пластиковых вешалок вместо клипс для чипсов", "expect": "reddit-cheap-habits", "kind": "comment" },
+
+    { "q": "как безопасно вайбкодить без опыта программирования", "expect": "habr-vibecoding", "kind": "ru" },
+    { "q": "паспорт каждого подключения к другим системам", "expect": "habr-vibecoding", "kind": "phrase" },
+    { "q": "security checklist before vibe coding an app with an AI agent", "expect": "habr-vibecoding", "kind": "en-ru" },
+
+    { "q": "закрытое сообщество, где делают продукты с помощью ИИ", "expect": "ailabspro", "kind": "ru-en" },
+    { "q": "AI Labs Pro", "expect": "ailabspro", "kind": "name" },
+
+    { "q": "разделить пиксель-арт на слои", "expect": "pixploder", "kind": "ru-en" },
+    { "q": "Pixploder", "expect": "pixploder", "kind": "name" },
+
+    { "q": "карты нормалей для спрайтов", "expect": "spritefusion-normals", "kind": "ru-en" },
+    { "q": "normal map generator for pixel art sprite sheets", "expect": "spritefusion-normals", "kind": "en" },
+
+    { "q": "приложение в строке меню мака, показывает лимиты Claude Code и Codex", "expect": "usagenow", "kind": "ru-en" },
+    { "q": "UsageNow", "expect": "usagenow", "kind": "name" },
+
+    { "q": "где найти 12 тестировщиков на 14 дней для Google Play", "expect": "testerscommunity", "kind": "ru-en" },
+    { "q": "closed testing requirement production access", "expect": "testerscommunity", "kind": "en" },
+
+    { "q": "unslopovich", "expect": "unslopovich", "kind": "name" },
+    { "q": "навык для агента, который убирает типичный ИИ-шный вид интерфейса", "expect": "unslopovich", "kind": "ru-en" },
+
+    { "q": "бесплатный тайлсет подземелья 16x16", "expect": "dungeontileset", "kind": "ru-en" },
+    { "q": "Holberton Survivors", "expect": "dungeontileset", "kind": "comment" },
+    { "q": "рогалик с трудными боссами, сделанный на этом тайлсете", "expect": "dungeontileset", "kind": "comment" },
+
+    { "q": "где бесплатно захостить статичный сайт", "expect": "cloudflare-pages", "kind": "why" }
+  ],
+  "negative": [
+    { "q": "рецепт борща на говяжьем бульоне" },
+    { "q": "налоговый вычет за лечение зубов" },
+    { "q": "kubernetes ingress tls configuration" }
+  ]
+}

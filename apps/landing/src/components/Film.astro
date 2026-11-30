@@ -1,0 +1,47 @@
+---
+// Ролик с демо-стенда (apps/landing/demo/VIDEO.md): ~60 с, без звука, подписи шагов вшиты полосой сверху.
+// Сам не стартует: до нажатия виден постер-кадр с ответом AI, запуск — кнопкой плеера.
+// muted — звуковой дорожки нет, перечёркнутый динамик в плеере говорит об этом честно.
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  src: string;
+  poster: ImageMetadata;
+  label: string;
+  class?: string;
+}
+const { src, poster, label, class: extra } = Astro.props;
+const posterImg = await getImage({ src: poster, format: 'webp', width: poster.width });
+---
+<figure class:list={['film-frame', extra]} style={`--ratio: ${poster.width} / ${poster.height}`}>
+  <video
+    src={src}
+    poster={posterImg.src}
+    width={poster.width}
+    height={poster.height}
+    muted
+    playsinline
+    controls
+    preload="none"
+    aria-label={label}
+  ></video>
+</figure>
+
+<style>
+  .film-frame {
+    margin: 0;
+    aspect-ratio: var(--ratio);
+    width: 100%;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

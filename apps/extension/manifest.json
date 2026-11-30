@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "Workdesk",
+  "version": "0.6.3",
+  "description": "Сохраняет страницу в личную память Workdesk: ссылка, карточка, текст и миниатюра.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "workdesk@local.workdesk",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "websiteContent",
+          "browsingActivity"
+        ]
+      }
+    }
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "icons": {
+    "48": "icons/workdesk.svg",
+    "96": "icons/workdesk.svg"
+  },
+  "action": {
+    "default_icon": "icons/workdesk.svg",
+    "default_title": "Сохранить страницу в Workdesk",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "MacCtrl+Shift+S"
+      },
+      "description": "Сохранить страницу в Workdesk"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "menus",
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ]
+}

@@ -1,0 +1,168 @@
+<!-- Источник: https://github.com/mozilla/readability — README (Readability.js), лицензия Apache-2.0. -->
+<!-- Разметка GitHub сохранена (заголовки с якорями, списки, pre, код в строке, кнопки копирования). Убраны script/style/link/img/iframe. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GitHub - mozilla/readability: A standalone version of the readability lib</title>
+<meta name="description" content="A standalone version of the readability library used for Firefox Reader View.">
+<meta property="og:title" content="GitHub - mozilla/readability: A standalone version of the readability lib">
+<meta property="og:site_name" content="GitHub">
+<meta property="og:type" content="website">
+</head>
+<body>
+<header class="AppHeader">
+  <a class="AppHeader-logo" href="https://github.com/">GitHub</a>
+  <nav class="AppHeader-nav"><a href="https://github.com/features">Features</a> <a href="https://github.com/enterprise">Enterprise</a> <a href="https://github.com/login">Sign in</a></nav>
+</header>
+<main>
+  <div class="repository-heading"><h1 class="repo-title"><a href="https://github.com/mozilla/readability">mozilla/readability</a></h1><p class="repo-description">A standalone version of the readability library used for Firefox Reader View.</p></div>
+  <div class="repository-content">
+    <div class="file-browser">
+      <nav class="breadcrumbs"><a href="https://github.com/mozilla/readability">readability</a> / README.md</nav>
+      <table class="files">
+        <tbody>
+          <tr><td><a href="https://github.com/mozilla/readability/blob/main/README.md">README.md</a></td><td>A standalone version of the readability library</td><td>3 hours ago</td></tr>
+          <tr><td><a href="https://github.com/mozilla/readability/tree/main/test">test</a></td><td>Test suite</td><td>yesterday</td></tr>
+          <tr><td><a href="https://github.com/mozilla/readability/blob/main/package.json">package.json</a></td><td>Package manifest</td><td>last week</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 tabindex="-1" class="heading-element" dir="auto">Readability.js</h1><a id="user-content-readabilityjs" class="anchor" aria-label="Permalink: Readability.js" href="#readabilityjs"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">A standalone version of the readability library used for <a href="https://support.mozilla.org/kb/firefox-reader-view-clutter-free-web-pages" rel="nofollow">Firefox Reader View</a>.</p>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">Installation</h2><a id="user-content-installation" class="anchor" aria-label="Permalink: Installation" href="#installation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Readability is available on npm:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npm install @mozilla/readability"><pre>npm install @mozilla/readability</pre><clipboard-copy class="ClipboardButton btn js-clipboard-copy" aria-label="Copy code to clipboard" data-copy-feedback="Copied!">Copy</clipboard-copy></div>
+<p dir="auto">You can then <code>require()</code> it, or for web-based projects, load the <code>Readability.js</code> script from your webpage.</p>
+<h2>Requirements</h2>
+<p>To build and test the library you need:</p>
+<markdown-accessiblity-table><table>
+<thead><tr><th>Requirement</th><th>Version</th></tr></thead>
+<tbody>
+<tr><td>Node.js</td><td>20+</td></tr>
+<tr><td>Python</td><td>3.10+</td></tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">Basic usage</h2><a id="user-content-basic-usage" class="anchor" aria-label="Permalink: Basic usage" href="#basic-usage"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">To parse a document, you must create a new <code>Readability</code> object from a DOM document object, and then call the <a href="#parse"><code>parse()</code></a> method. Here's an example:</p>
+<div class="highlight highlight-source-js notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="var article = new Readability(document).parse();"><pre><span class="pl-k">var</span> <span class="pl-s1">article</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">Readability</span><span class="pl-kos">(</span><span class="pl-smi">document</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">parse</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre><clipboard-copy class="ClipboardButton btn js-clipboard-copy" aria-label="Copy code to clipboard" data-copy-feedback="Copied!">Copy</clipboard-copy></div>
+<p dir="auto">If you use Readability in a web browser, you will likely be able to use a <code>document</code> reference from elsewhere (e.g. fetched via XMLHttpRequest, in a same-origin <code>&lt;iframe&gt;</code> you have access to, etc.). In Node.js, you can <a href="#nodejs-usage">use an external DOM library</a>.</p>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">API Reference</h2><a id="user-content-api-reference" class="anchor" aria-label="Permalink: API Reference" href="#api-reference"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 tabindex="-1" class="heading-element" dir="auto"><code>new Readability(document, options)</code></h3><a id="user-content-new-readabilitydocument-options" class="anchor" aria-label="Permalink: new Readability(document, options)" href="#new-readabilitydocument-options"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The <code>options</code> object accepts a number of properties, all optional:</p>
+<ul dir="auto">
+<li><code>debug</code> (boolean, default <code>false</code>): whether to enable logging.</li>
+<li><code>maxElemsToParse</code> (number, default <code>0</code> i.e. no limit): the maximum number of elements to parse.</li>
+<li><code>nbTopCandidates</code> (number, default <code>5</code>): the number of top candidates to consider when analysing how tight the competition is among candidates.</li>
+<li><code>charThreshold</code> (number, default <code>500</code>): the number of characters an article must have in order to return a result.</li>
+<li><code>classesToPreserve</code> (array): a set of classes to preserve on HTML elements when the <code>keepClasses</code> options is set to <code>false</code>.</li>
+<li><code>keepClasses</code> (boolean, default <code>false</code>): whether to preserve all classes on HTML elements. When set to <code>false</code> only classes specified in the <code>classesToPreserve</code> array are kept.</li>
+<li><code>disableJSONLD</code> (boolean, default <code>false</code>): when extracting page metadata, Readability gives precedence to Schema.org fields specified in the JSON-LD format. Set this option to <code>true</code> to skip JSON-LD parsing.</li>
+<li><code>serializer</code> (function, default <code>el =&gt; el.innerHTML</code>) controls how the <code>content</code> property returned by the <code>parse()</code> method is produced from the root DOM element. It may be useful to specify the <code>serializer</code> as the identity function (<code>el =&gt; el</code>) to obtain a DOM element instead of a string for <code>content</code> if you plan to process it further.</li>
+<li><code>allowedVideoRegex</code> (RegExp, default <code>undefined</code> ): a regular expression that matches video URLs that should be allowed to be included in the article content. If <code>undefined</code>, the <a href="https://github.com/mozilla/readability/blob/8e8ec27cd2013940bc6f3cc609de10e35a1d9d86/Readability.js#L133">default regex</a> is applied.</li>
+<li><code>linkDensityModifier</code> (number, default <code>0</code>): a number that is added to the base link density threshold during the shadiness checks. This can be used to penalize nodes with a high link density or vice versa.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 tabindex="-1" class="heading-element" dir="auto"><code>parse()</code></h3><a id="user-content-parse" class="anchor" aria-label="Permalink: parse()" href="#parse"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Returns an object containing the following properties:</p>
+<ul dir="auto">
+<li><code>title</code>: article title;</li>
+<li><code>content</code>: HTML string of processed article content;</li>
+<li><code>textContent</code>: text content of the article, with all the HTML tags removed;</li>
+<li><code>length</code>: length of an article, in characters;</li>
+<li><code>excerpt</code>: article description, or short excerpt from the content;</li>
+<li><code>byline</code>: author metadata;</li>
+<li><code>dir</code>: content direction;</li>
+<li><code>siteName</code>: name of the site;</li>
+<li><code>lang</code>: content language;</li>
+<li><code>publishedTime</code>: published time;</li>
+</ul>
+<p dir="auto">The <code>parse()</code> method works by modifying the DOM. This removes some elements in the web page, which may be undesirable. You can avoid this by passing the clone of the <code>document</code> object to the <code>Readability</code> constructor:</p>
+<div class="highlight highlight-source-js notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="var documentClone = document.cloneNode(true);
+var article = new Readability(documentClone).parse();"><pre><span class="pl-k">var</span> <span class="pl-s1">documentClone</span> <span class="pl-c1">=</span> <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-en">cloneNode</span><span class="pl-kos">(</span><span class="pl-c1">true</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-s1">article</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">Readability</span><span class="pl-kos">(</span><span class="pl-s1">documentClone</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">parse</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre><clipboard-copy class="ClipboardButton btn js-clipboard-copy" aria-label="Copy code to clipboard" data-copy-feedback="Copied!">Copy</clipboard-copy></div>
+<div class="markdown-heading" dir="auto"><h3 tabindex="-1" class="heading-element" dir="auto"><code>isProbablyReaderable(document, options)</code></h3><a id="user-content-isprobablyreaderabledocument-options" class="anchor" aria-label="Permalink: isProbablyReaderable(document, options)" href="#isprobablyreaderabledocument-options"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">A quick-and-dirty way of figuring out if it's plausible that the contents of a given document are suitable for processing with Readability. It is likely to produce both false positives and false negatives. The reason it exists is to avoid bogging down a time-sensitive process (like loading and showing the user a webpage) with the complex logic in the core of Readability. Improvements to its logic (while not deteriorating its performance) are very welcome.</p>
+<p dir="auto">The <code>options</code> object accepts a number of properties, all optional:</p>
+<ul dir="auto">
+<li><code>minContentLength</code> (number, default <code>140</code>): the minimum node content length used to decide if the document is readerable;</li>
+<li><code>minScore</code> (number, default <code>20</code>): the minimum cumulated 'score' used to determine if the document is readerable;</li>
+<li><code>visibilityChecker</code> (function, default <code>isNodeVisible</code>): the function used to determine if a node is visible;</li>
+</ul>
+<p dir="auto">The function returns a boolean corresponding to whether or not we suspect <code>Readability.parse()</code> will succeed at returning an article object. Here's an example:</p>
+<div class="highlight highlight-source-js notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="/*
+    Only instantiate Readability  if we suspect
+    the `parse()` method will produce a meaningful result.
+*/
+if (isProbablyReaderable(document)) {
+    let article = new Readability(document).parse();
+}"><pre><span class="pl-c">/*</span>
+<span class="pl-c">    Only instantiate Readability  if we suspect</span>
+<span class="pl-c">    the `parse()` method will produce a meaningful result.</span>
+<span class="pl-c">*/</span>
+<span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-en">isProbablyReaderable</span><span class="pl-kos">(</span><span class="pl-smi">document</span><span class="pl-kos">)</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+    <span class="pl-k">let</span> <span class="pl-s1">article</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">Readability</span><span class="pl-kos">(</span><span class="pl-smi">document</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">parse</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre><clipboard-copy class="ClipboardButton btn js-clipboard-copy" aria-label="Copy code to clipboard" data-copy-feedback="Copied!">Copy</clipboard-copy></div>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">Node.js usage</h2><a id="user-content-nodejs-usage" class="anchor" aria-label="Permalink: Node.js usage" href="#nodejs-usage"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Since Node.js does not come with its own DOM implementation, we rely on external libraries like <a href="https://github.com/jsdom/jsdom">jsdom</a>. Here's an example using <code>jsdom</code> to obtain a DOM document object:</p>
+<div class="highlight highlight-source-js notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="var { Readability } = require('@mozilla/readability');
+var { JSDOM } = require('jsdom');
+var doc = new JSDOM(&quot;<body>Look at this cat: <img src='./cat.jpg'></body>&quot;, {
+  url: &quot;https://www.example.com/the-page-i-got-the-source-from&quot;
+});
+let reader = new Readability(doc.window.document);
+let article = reader.parse();"><pre><span class="pl-k">var</span> <span class="pl-kos">{</span> Readability <span class="pl-kos">}</span> <span class="pl-c1">=</span> <span class="pl-en">require</span><span class="pl-kos">(</span><span class="pl-s">'@mozilla/readability'</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-kos">{</span> <span class="pl-c1">JSDOM</span> <span class="pl-kos">}</span> <span class="pl-c1">=</span> <span class="pl-en">require</span><span class="pl-kos">(</span><span class="pl-s">'jsdom'</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-s1">doc</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-c1">JSDOM</span><span class="pl-kos">(</span><span class="pl-s">"&lt;body&gt;Look at this cat: &lt;img src='./cat.jpg'&gt;&lt;/body&gt;"</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+  <span class="pl-c1">url</span>: <span class="pl-s">"https://www.example.com/the-page-i-got-the-source-from"</span>
+<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">let</span> <span class="pl-s1">reader</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">Readability</span><span class="pl-kos">(</span><span class="pl-s1">doc</span><span class="pl-kos">.</span><span class="pl-c1">window</span><span class="pl-kos">.</span><span class="pl-c1">document</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">let</span> <span class="pl-s1">article</span> <span class="pl-c1">=</span> <span class="pl-s1">reader</span><span class="pl-kos">.</span><span class="pl-en">parse</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre><clipboard-copy class="ClipboardButton btn js-clipboard-copy" aria-label="Copy code to clipboard" data-copy-feedback="Copied!">Copy</clipboard-copy></div>
+<p dir="auto">Remember to pass the page's URI as the <code>url</code> option in the <code>JSDOM</code> constructor (as shown in the example above), so that Readability can convert relative URLs for images, hyperlinks, etc. to their absolute counterparts.</p>
+<p dir="auto"><code>jsdom</code> has the ability to run the scripts included in the HTML and fetch remote resources. For security reasons these are <a href="https://github.com/jsdom/jsdom#executing-scripts">disabled by default</a>, and we <strong>strongly</strong> recommend you keep them that way.</p>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">Security</h2><a id="user-content-security" class="anchor" aria-label="Permalink: Security" href="#security"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">If you're going to use Readability with untrusted input (whether in HTML or DOM form), we <strong>strongly</strong> recommend you use a sanitizer library like <a href="https://github.com/cure53/DOMPurify">DOMPurify</a> to avoid script injection when you use
+the output of Readability. We would also recommend using <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP" rel="nofollow">CSP</a> to add further defense-in-depth
+restrictions to what you allow the resulting content to do. The Firefox integration of
+reader mode uses both of these techniques itself. Sanitizing unsafe content out of the input is explicitly not something we aim to do as part of Readability itself - there are other good sanitizer libraries out there, use them!</p>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">Contributing</h2><a id="user-content-contributing" class="anchor" aria-label="Permalink: Contributing" href="#contributing"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Please see our <a href="/mozilla/readability/blob/main/CONTRIBUTING.md">Contributing</a> document.</p>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Copyright (c) 2010 Arc90 Inc
+
+Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License."><pre class="notranslate"><code>Copyright (c) 2010 Arc90 Inc
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+</code></pre><clipboard-copy class="ClipboardButton btn js-clipboard-copy" aria-label="Copy code to clipboard" data-copy-feedback="Copied!">Copy</clipboard-copy></div>
+</article>
+    <aside class="repository-sidebar">
+      <h2>About</h2>
+      <p>A standalone version of the readability library used for Firefox Reader View.</p>
+      <p><a href="https://github.com/mozilla/readability#readme">Readme</a> · <a href="https://github.com/mozilla/readability/blob/main/LICENSE.md">Apache-2.0 license</a></p>
+      <h3>Releases</h3>
+      <p>No releases published</p>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer"><p>© 2026 GitHub, Inc.</p><nav><a href="https://docs.github.com/">Terms</a> <a href="https://github.com/privacy">Privacy</a> <a href="https://github.com/security">Security</a></nav></footer>
+</body>
+</html>

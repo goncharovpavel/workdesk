@@ -1,0 +1,33 @@
+{
+  "name": "@workdesk/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "autostart": "tsx scripts/autostart.ts",
+    "autostart:smoke": "tsx scripts/autostart-smoke.ts",
+    "ai:keywords": "tsx scripts/ai-keywords.ts",
+    "eval:search": "tsx scripts/eval-search.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@workdesk/shared": "workspace:*",
+    "better-sqlite3": "^11.0.0",
+    "hono": "^4.6.0",
+    "sqlite-vec": "^0.1.6",
+    "snowball-stemmers": "^0.6.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  }
+}

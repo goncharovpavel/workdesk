@@ -1,0 +1,32 @@
+{
+  "name": "@workdesk/extension",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "lint": "web-ext lint --source-dir dist",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "e2e": "tsx scripts/e2e.ts",
+    "sign": "tsx scripts/sign.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/golos-text": "^5.3.0",
+    "@mozilla/readability": "^0.6.0"
+  },
+  "devDependencies": {
+    "@types/firefox-webext-browser": "^143.0.0",
+    "@types/jsdom": "^21.1.7",
+    "@types/node": "^22.0.0",
+    "@workdesk/shared": "workspace:*",
+    "esbuild": "^0.28.0",
+    "fake-indexeddb": "^6.2.8",
+    "jsdom": "^25.0.0",
+    "sharp": "^0.35.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0",
+    "web-ext": "^10.8.0"
+  }
+}

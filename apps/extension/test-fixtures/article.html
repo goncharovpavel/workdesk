@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Вкладка: кеширование ответов сервера</title>
+<meta property="og:title" content="Кеширование ответов: как не потерять свежесть">
+<meta property="og:title" content="Второй og:title (повтор, не берётся)">
+<meta property="og:description" content="Разбираем заголовки Cache-Control, ETag и устаревание данных на практике.">
+<meta name="og:site_name" content="Заметки разработчика">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2026-03-01T10:00:00+03:00">
+<meta property="og:image" content="/img/cover.png">
+<meta name="twitter:title" content="Twitter-заголовок (ниже OG)">
+<meta name="twitter:description" content="Twitter-описание (ниже OG)">
+<meta name="description" content="Обычное описание (ниже всех)">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+  {"@type":"WebSite","@id":"https://example.org/#site","name":"Сайт из JSON-LD"},
+  {"@type":"Organization","name":"Организация","url":"https://example.org/"},
+  {"@type":"BlogPosting","headline":"Заголовок из JSON-LD","description":"Описание из JSON-LD","datePublished":"2026-02-28","image":[{"url":"https://example.org/ld.png"}],"publisher":{"@type":"Organization","name":"Издатель JSON-LD"}}
+]}
+</script>
+<script type="application/ld+json">{ это битый блок, "@type": "Article"</script>
+<style>
+  body { font-family: Georgia, serif; max-width: 720px; margin: 0 auto; padding: 16px; background: #fdfdfb; color: #222; }
+  .cookie-banner { position: fixed; bottom: 0; left: 0; right: 0; background: #333; color: #fff; padding: 12px; }
+</style>
+</head>
+<body>
+<nav><a href="/">Главная</a> · <a href="/blog">Блог</a> · <a href="/about">Обо мне</a></nav>
+<article>
+<h1>Кеширование ответов: как не потерять свежесть</h1>
+<p class="byline">Заметка о заголовках HTTP</p>
+<p>Кеширование ответов сервера экономит время и трафик, но легко превращается в источник странных ошибок. Пользователь видит вчерашнюю цену, старую аватарку или страницу, которая давно удалена. Причина почти всегда одна: кто-то по дороге сохранил ответ и не знает, когда его выбросить.</p>
+<p>Главный инструмент управления — заголовок Cache-Control. Директива max-age задаёт, сколько секунд ответ считается свежим, а no-store запрещает хранить его вовсе. Для личных данных подходит private: такой ответ может лежать в браузере, но не в общем прокси между вами и сервером.</p>
+<p>Когда срок свежести истёк, браузер не обязан скачивать всё заново. Он отправляет условный запрос с заголовком If-None-Match, и сервер отвечает коротким статусом 304, если версия по метке ETag не изменилась. Так проверка обходится в несколько сотен байт вместо мегабайтов.</p>
+<p>Отдельная история — статика с отпечатком в имени файла. Если имя меняется вместе с содержимым, такой файл можно кешировать на год с директивой immutable: новая версия просто получит новое имя, и ссылка на неё появится в свежем HTML.</p>
+<p>Напоследок о сервис-воркерах. Они дают полный контроль над кешем в браузере, но и ответственность целиком ложится на вас: забытая стратегия cache-first способна месяцами показывать пользователям устаревшую сборку приложения, пока кто-нибудь не догадается очистить данные сайта.</p>
+</article>
+<footer>© 2026 Заметки разработчика · Все права защищены</footer>
+<div class="cookie-banner" id="cookie-consent">Мы используем cookies, чтобы сайт работал лучше. <button>Принять все cookies</button></div>
+</body>
+</html>
