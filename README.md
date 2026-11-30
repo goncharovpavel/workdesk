@@ -68,7 +68,11 @@ A different home folder can be set with the `WORKDESK_HOME` variable.
 
 ### AI key
 
-Put the key into two blocks of `~/Workdesk/config.json`: `ai.processing` is used for processing records, `ai.answers` for "Ask AI". The key can be the same:
+Open Workdesk (`http://localhost:4791`) → "Settings" → "Processing". Enter the API address, the model and the key, click "Check" (it should say the key works), then "Save". The key starts working right away, no server restart needed; records waiting for AI get processed on their own. Any OpenAI-compatible API will do, e.g. `https://api.deepseek.com` with the model `deepseek-flash`. The `Use for "Ask AI" too` checkbox writes the same settings for answers.
+
+The key is stored only in `~/Workdesk/config.json` (mode `600`) and goes only to the AI provider: the server never returns it to the page and never writes it to the log. To change the address, enter the key again — a saved key is never sent to a new address.
+
+You can still edit the file by hand: `ai.processing` is used for processing records, `ai.answers` for "Ask AI"; restart the server after that.
 
 ```json
 "ai": {
@@ -76,8 +80,6 @@ Put the key into two blocks of `~/Workdesk/config.json`: `ai.processing` is used
   "answers":    { "baseUrl": "https://api.deepseek.com", "apiKey": "…", "model": "deepseek-flash" }
 }
 ```
-
-Restart the server after editing. The log should show `AI: configured (deepseek-flash)` and `Embeddings: gemma-q4`. The token and keys are never written to the log.
 
 ### Keywords for older records
 
@@ -124,7 +126,7 @@ The add-on ID in `manifest.json` (`browser_specific_settings.gecko.id`) belongs 
 
 **Updating** the signed extension: steps 2–4. The new `.xpi` installs over the old one, no need to remove the previous version, settings are kept. A signed extension has no "Reload" button in `about:debugging`.
 
-**Setup.** `about:addons` → Workdesk → "Options". Enter the address `http://localhost:4791` and the token from the `token` field in `~/Workdesk/config.json`, then click "Check". Only a local address (`localhost` or `127.0.0.1`) is accepted.
+**Setup.** `about:addons` → Workdesk → "Options". Enter the address `http://localhost:4791` and the token, then click "Check". Copy the token in Workdesk: "Settings" → "Plugin" → "Copy". Only a local address (`localhost` or `127.0.0.1`) is accepted.
 
 **Usage:**
 
