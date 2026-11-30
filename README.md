@@ -8,7 +8,7 @@ Everything runs locally on your Mac for a single user. The server listens on `12
 
 How it works and why is described in "Design and decisions" below.
 
-**Status:** a personal project the author uses every day. It runs only on macOS with Apple Silicon and in Firefox. The interface is in English or Russian (switch in the settings); AI summaries and tags follow the interface language, and search works across both languages. Installation is manual for now and assumes you are comfortable in a terminal. News: https://workdesk.goncharov.me (in Russian) and the Telegram channel https://t.me/workdesk_app.
+**Status:** a personal project the author uses every day. It runs only on macOS with Apple Silicon and in Firefox. The interface is in English or Russian (switch in the settings); AI summaries and tags follow the interface language, and search works across both languages. The easiest way to install is to give [INSTALL-AGENT.md](INSTALL-AGENT.md) to your coding agent (Claude Code, Codex and the like); the manual steps are below. News: https://workdesk.goncharov.me (in Russian) and the Telegram channel https://t.me/workdesk_app.
 
 ## Features
 
@@ -36,6 +36,10 @@ How it works and why is described in "Design and decisions" below.
 - A DeepSeek API key or a key for another OpenAI-compatible API. Without a key everything works except AI processing and "Ask AI".
 
 ## Installation
+
+**With a coding agent:** give it [INSTALL-AGENT.md](INSTALL-AGENT.md). It installs and checks the server; you enter the AI key, install the extension and paste the token yourself — the key never goes through the agent.
+
+**Manually:**
 
 ```sh
 pnpm install
