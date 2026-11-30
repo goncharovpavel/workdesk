@@ -92,6 +92,8 @@ It is done when `--dry-run` shows 0 without keywords and 0 queued. If the queue 
 
 ## Firefox extension
 
+**Ready-made build.** Download `workdesk-<version>.xpi` from [Releases](https://github.com/goncharovpavel/workdesk/releases/latest) (signed by Mozilla), then in Firefox: `about:addons` → gear icon → "Install Add-on From File…". Continue with "Setup" below. Build and sign the extension yourself only if you change it. Keep the server and the extension on the same release.
+
 Build:
 
 ```sh
