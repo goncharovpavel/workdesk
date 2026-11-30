@@ -11,3 +11,7 @@ coverage/
 reports/
 .impeccable/
 apps/server/.build/
+
+# Private, kept only locally
+PLAN.md
+eval/corpus.json
