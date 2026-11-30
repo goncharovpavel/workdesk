@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AskSource, RecordFilter } from '@workdesk/shared';
 import {
-  ASK_CONNECTION_LOST,
-  ASK_FTS_NOTICE,
-  ASK_NOT_FOUND,
-  ASK_TRUNCATED,
+  askConnectionLost,
+  askFtsNotice,
+  askNotFound,
+  askTruncated,
   INITIAL_ASK_STATE,
   answerCopyText,
   answerParts,
@@ -25,6 +25,7 @@ import {
   type AskState,
 } from '../ask';
 import { answerBlocks, moreSourcesText } from '../format';
+import { m } from '../i18n';
 import { Link } from './Link';
 
 /** Блок ответа «Спросить AI»: вопрос, состояние, текст по мере прихода, ссылки и источники. */
@@ -147,16 +148,16 @@ export function AskPanel({
             if (live()) setState((s) => ({ ...s, phase: 'error', error: askErrorText(res.status, body) }));
             return;
           }
-          if (!res.body) throw new Error('нет тела ответа');
+          if (!res.body) throw new Error('no response body');
           const end = await readAskStream(res.body, (event) => {
             if (live()) setState((s) => applyEventFor(s, event, id, request.current));
           });
           if (live() && end === 'lost') {
-            setState((s) => (s.phase === 'done' || s.phase === 'error' ? s : { ...s, phase: 'error', error: ASK_CONNECTION_LOST }));
+            setState((s) => (s.phase === 'done' || s.phase === 'error' ? s : { ...s, phase: 'error', error: askConnectionLost() }));
           }
         })
         .catch(() => {
-          if (live()) setState((s) => ({ ...s, phase: 'error', error: 'Сервер недоступен' }));
+          if (live()) setState((s) => ({ ...s, phase: 'error', error: m().common.serverUnavailable }));
         });
     },
     [filter, onRun],
@@ -222,7 +223,7 @@ export function AskPanel({
   if (!view.visible) return null;
   const active = isAnswerActive(state.phase);
   const status = askStateLabel(state.phase);
-  const shown = state.notFound ? ASK_NOT_FOUND : state.answer;
+  const shown = state.notFound ? askNotFound() : state.answer;
   const blocks = answerBlocks(shown);
   const interrupted = state.phase === 'stopped' && state.interrupted;
   const sourcesView = askSourcesView(state.phase, state.sources);
@@ -230,16 +231,16 @@ export function AskPanel({
 
   return (
     <section className={view.stale ? 'ask-panel stale' : 'ask-panel'} data-phase={state.phase}>
-      {state.mode === 'fts' ? <p className="hint mode-notice ask-fts">{ASK_FTS_NOTICE}</p> : null}
+      {state.mode === 'fts' ? <p className="hint mode-notice ask-fts">{askFtsNotice()}</p> : null}
       {status ? <p className="ask-state">{status}</p> : null}
       {view.stale ? (
-        <p className="ask-stale">Это ответ на «{state.question}». Нажмите «Спросить AI», чтобы спросить заново.</p>
+        <p className="ask-stale">{m().ask.stale(state.question)}</p>
       ) : null}
       {state.error ? (
         <div className="ask-error">
           <p className="problem">{state.error}</p>
           <button type="button" className="ask-retry" onClick={() => run(state.question)}>
-            Повторить
+            {m().common.retry}
           </button>
         </div>
       ) : null}
@@ -276,33 +277,33 @@ export function AskPanel({
           )}
         </div>
       ) : null}
-      {state.truncated && !state.notFound ? <p className="ask-truncated">{ASK_TRUNCATED}</p> : null}
-      {interrupted ? <p className="ask-stopped">Ответ прерван: вы ушли со страницы.</p> : null}
-      {!interrupted && state.phase === 'stopped' ? <p className="ask-stopped">Остановлено</p> : null}
+      {state.truncated && !state.notFound ? <p className="ask-truncated">{askTruncated()}</p> : null}
+      {interrupted ? <p className="ask-stopped">{m().ask.interrupted}</p> : null}
+      {!interrupted && state.phase === 'stopped' ? <p className="ask-stopped">{m().ask.stopped}</p> : null}
       {interrupted ? (
         <button type="button" className="ask-retry" onClick={() => run(state.question)}>
-          Спросить ещё раз
+          {m().ask.askAgain}
         </button>
       ) : null}
       {active ? (
         <button type="button" className="ask-stop" onClick={stop}>
-          Остановить
+          {m().ask.stop}
         </button>
       ) : null}
       {!active && !state.error ? (
         <div className="ask-actions">
           <button type="button" className="ask-copy" onClick={copy}>
-            {copied ? 'Скопировано' : 'Скопировать'}
+            {copied ? m().ask.copied : m().ask.copy}
           </button>
           <button type="button" className="ask-close" onClick={close}>
-            Закрыть
+            {m().common.close}
           </button>
         </div>
       ) : null}
       {/* Пока идёт ответ, список источников не показываем: только «Смотрю N записей». */}
       {sourcesView.looking ? <p className="ask-looking">{sourcesView.looking}</p> : null}
       {sourcesView.showSources ? (
-        <SourceList sources={state.sources} cited={state.cited} title={state.notFound ? 'Просмотренные источники' : 'Источники'} shown={order} />
+        <SourceList sources={state.sources} cited={state.cited} title={state.notFound ? m().ask.sourcesViewed : m().ask.sources} shown={order} />
       ) : null}
     </section>
   );

@@ -5,6 +5,7 @@ import { CAPTURE_ID, LIMITS, UnsupportedPageError, clampChars, cleanUrl, isRecor
 export const CAPTURE_SELECTION_PATH = '/api/capture/selection';
 
 export const NOTE_TITLE_MAX = 120;
+/** Заголовок по умолчанию (русский); интерфейс и сервер подставляют свой, по языку. */
 export const NOTE_FALLBACK_TITLE = 'Заметка';
 export const NOTE_DESCRIPTION_MAX = 300;
 
@@ -26,9 +27,9 @@ export function noteFirstLine(text: string): { line: string; rest: string } {
  * Заголовок — первая непустая строка; длиннее 120 символов — обрезана по слову с «…»; пустой текст — «Заметка».
  * Описание — начало текста после заголовка (остаток длинной первой строки, затем следующие строки).
  */
-export function noteParts(text: string): { title: string; description: string | null } {
+export function noteParts(text: string, fallback: string = NOTE_FALLBACK_TITLE): { title: string; description: string | null } {
   const { line, rest } = noteFirstLine(text);
-  if (line === '') return { title: NOTE_FALLBACK_TITLE, description: null };
+  if (line === '') return { title: fallback, description: null };
   let title = line;
   let overflow = '';
   if (line.length > NOTE_TITLE_MAX) {
@@ -42,8 +43,8 @@ export function noteParts(text: string): { title: string; description: string | 
   return { title, description: description === '' ? null : clampChars(description, NOTE_DESCRIPTION_MAX) };
 }
 
-export function noteTitle(text: string): string {
-  return noteParts(text).title;
+export function noteTitle(text: string, fallback: string = NOTE_FALLBACK_TITLE): string {
+  return noteParts(text, fallback).title;
 }
 
 /** Заголовок в 120 символов: длинный — обрезка по слову с «…» (как у `noteParts`). */
@@ -60,7 +61,7 @@ function clampNoteTitle(line: string): string {
  * Заголовок заметки из выделения: AI-заголовок → заголовок вкладки → первая содержательная строка
  * (хотя бы 3 буквы или цифры; «▸», «—», «•» и пустые строки пропускаются) → «Заметка».
  */
-export function selectionNoteTitle({ aiTitle, tabTitle, text }: { aiTitle: string | null; tabTitle: string | null; text: string }): string {
+export function selectionNoteTitle({ aiTitle, tabTitle, text, fallback = NOTE_FALLBACK_TITLE }: { aiTitle: string | null; tabTitle: string | null; text: string; fallback?: string }): string {
   for (const candidate of [aiTitle, tabTitle]) {
     const title = clampNoteTitle(candidate ?? '');
     if (title !== '') return title;
@@ -70,7 +71,7 @@ export function selectionNoteTitle({ aiTitle, tabTitle, text }: { aiTitle: strin
     const title = clampNoteTitle(line);
     if (title !== '') return title;
   }
-  return NOTE_FALLBACK_TITLE;
+  return fallback;
 }
 
 /** Описание заметки из выделения до появления пересказа AI — начало всего выделения, 300 символов. */
@@ -95,7 +96,7 @@ export type SelectionPayload = {
  * (больше — `text_too_large`, сервер отвечает 413). Адрес проходит `cleanUrl` и возвращается очищенным.
  */
 export function validateSelectionPayload(body: unknown): ValidationResult<SelectionPayload> | { ok: false; error: 'text_too_large' } {
-  if (!isRecord(body)) return { ok: false, error: 'тело не объект' };
+  if (!isRecord(body)) return { ok: false, error: 'body is not an object' };
   const b = body;
   if (typeof b.captureId !== 'string' || !CAPTURE_ID.test(b.captureId)) return { ok: false, error: 'captureId' };
   if (typeof b.capturedAt !== 'string' || b.capturedAt.length > 64 || Number.isNaN(Date.parse(b.capturedAt))) return { ok: false, error: 'capturedAt' };
@@ -125,9 +126,9 @@ export type NoteInput = { text?: string; private?: boolean };
  * больше `LIMITS.noteBytes` — `text_too_large`. Лишние поля — ошибка.
  */
 export function validateNoteInput(body: unknown, mode: 'create' | 'patch'): ValidationResult<NoteInput> | { ok: false; error: 'text_too_large' } {
-  if (!isRecord(body)) return { ok: false, error: 'тело не объект' };
+  if (!isRecord(body)) return { ok: false, error: 'body is not an object' };
   const extra = Object.keys(body).find((k) => k !== 'text' && k !== 'private');
-  if (extra !== undefined) return { ok: false, error: `лишнее поле ${extra}` };
+  if (extra !== undefined) return { ok: false, error: `extra field ${extra}` };
   const value: NoteInput = {};
   if ('text' in body || mode === 'create') {
     if (typeof body.text !== 'string' || body.text.trim() === '') return { ok: false, error: 'text' };

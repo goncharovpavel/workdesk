@@ -1,4 +1,6 @@
 import type { BackgroundMessage, SaveResult } from '../background/messages';
+import { LANGUAGE_KEY, getLang, initLanguage, setLang, translateDocument } from '../i18n';
+import type { Lang } from '@workdesk/shared';
 import { pageLine, popupView, type Phase } from './view';
 
 /**
@@ -15,6 +17,10 @@ export type PopupEnv = {
   openOptions(): Promise<unknown>;
   close(): void;
   randomId(): string;
+  /** Язык плагина (из `storage.local` или языка Firefox). Без него остаётся текущий. */
+  language?(): Promise<Lang>;
+  /** Вызвать, когда язык в хранилище сменился (фон получил его из ответа сервера). Возвращает отписку. */
+  onLanguageChange?(listener: () => void): void;
 };
 
 function isSaveResult(value: unknown): value is SaveResult {
@@ -24,10 +30,12 @@ function isSaveResult(value: unknown): value is SaveResult {
 export async function startPopup(env: PopupEnv): Promise<void> {
   const $ = <T extends HTMLElement>(id: string): T => {
     const el = env.doc.getElementById(id);
-    if (!el) throw new Error(`нет #${id}`);
+    if (!el) throw new Error(`no #${id}`);
     return el as T;
   };
 
+  if (env.language) setLang(await env.language());
+  translateDocument(env.doc);
   const tab = await env.activeTab();
   const pageText = pageLine(tab?.title, tab?.url);
   const captureId = env.randomId();
@@ -130,6 +138,19 @@ export async function startPopup(env: PopupEnv): Promise<void> {
     if (url) void env.openTab(url).finally(() => env.close());
   });
 
+  // Язык мог смениться в приложении после того, как окошко прочитало его: ответ сервера на это сохранение
+  // приходит позже. Перерисовываем текст, не трогая поля «Зачем?» и «Прочитать позже».
+  const applyLanguage = async (): Promise<void> => {
+    if (!env.language) return;
+    const previous = getLang();
+    const next = await env.language();
+    if (next === previous) return;
+    setLang(next);
+    translateDocument(env.doc);
+    render();
+  };
+  env.onLanguageChange?.(() => void applyLanguage());
+
   render();
   focusFirst();
   // Firefox порой отдаёт фокус окну окошка позже первой отрисовки, и фокус из focusFirst теряется.
@@ -151,6 +172,7 @@ export async function startPopup(env: PopupEnv): Promise<void> {
       result = { outcome: 'error', captureId, recordId: null, serverUrl: null, reason: 'failed' };
     }
   }
+  await applyLanguage();
   // Текущие значения записи — только в нетронутые поля.
   if (!touched.why && typeof result.why === 'string') why.value = result.why;
   if (!touched.readLater && typeof result.readLater === 'boolean') readLater.checked = result.readLater;
@@ -170,5 +192,10 @@ if (typeof browser !== 'undefined' && document.getElementById('status')) {
     openOptions: () => browser.runtime.openOptionsPage(),
     close: () => window.close(),
     randomId: () => crypto.randomUUID(),
+    language: () => initLanguage(browser.storage.local, () => browser.i18n.getUILanguage()),
+    onLanguageChange: (listener) =>
+      browser.storage.onChanged.addListener((changes, area) => {
+        if (area === 'local' && LANGUAGE_KEY in changes) listener();
+      }),
   });
 }

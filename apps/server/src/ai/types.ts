@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 /** Общие типы AI-запросов. Сам транспорт импортирует только шлюз (ai/gateway.ts). */
 
 export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
@@ -42,12 +44,13 @@ export class AiHttpError extends Error {
 
 function httpReason(status: number, detail: string): string {
   const tail = detail ? `: ${detail}` : '';
-  if (status === 401) return `AI: ключ не принят (401)${tail}`;
-  if (status === 403) return `AI: доступ запрещён (403)${tail}`;
-  if (status === 400) return `AI: запрос отклонён (400)${tail}`;
-  if (status === 402) return `AI: недостаточно средств на счёте (402)${tail}`;
-  if (status === 429) return `AI: слишком много запросов (429)${tail}`;
-  if (status >= 500) return `AI: ошибка сервера (${status})${tail}`;
+  const m = t();
+  if (status === 401) return m.aiKeyRejected(tail);
+  if (status === 403) return m.aiForbidden(tail);
+  if (status === 400) return m.aiBadRequest(tail);
+  if (status === 402) return m.aiNoFunds(tail);
+  if (status === 429) return m.aiRateLimited(tail);
+  if (status >= 500) return m.aiServerError(status, tail);
   return `AI: HTTP ${status}${tail}`;
 }
 

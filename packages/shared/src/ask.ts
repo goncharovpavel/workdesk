@@ -6,13 +6,14 @@ import type { RecordKind } from './records';
 export const ASK_MAX_QUESTION = 500;
 /** Больше — 413. */
 export const ASK_MAX_BODY_BYTES = 4096;
+/** Значение по умолчанию (русский); интерфейс показывает текст из своего словаря. */
 export const ASK_NOT_FOUND = 'В базе не найдено.';
 
 export type AskRequest = { question: string };
 
 /** Проверка `POST /api/ask`: после trim 1–500 символов. */
 export function validateAskRequest(body: unknown): { ok: true; value: AskRequest } | { ok: false; error: string } {
-  if (!isRecord(body)) return { ok: false, error: 'тело не объект' };
+  if (!isRecord(body)) return { ok: false, error: 'body is not an object' };
   if (typeof body.question !== 'string') return { ok: false, error: 'question' };
   const question = body.question.trim();
   if (question.length < 1 || question.length > ASK_MAX_QUESTION) return { ok: false, error: 'question' };
@@ -192,7 +193,8 @@ export function createCitationFilter(valid: Iterable<number>): CitationFilter {
 
 // ---------- «НЕ НАЙДЕНО» ----------
 
-const NOT_FOUND_WORD = 'ненайдено';
+/** Маркер «ответа нет»: принимаются оба при любом языке (`НЕ НАЙДЕНО`, `NOT FOUND`). */
+const NOT_FOUND_WORDS = ['ненайдено', 'notfound'] as const;
 
 /** Для сравнения важны только буквы и цифры: `**НЕ НАЙДЕНО**`, `« Не найдено! »` — то же самое. */
 function normalizeNotFound(text: string): string {
@@ -201,7 +203,8 @@ function normalizeNotFound(text: string): string {
 
 /** Ответ модели — ровно НЕ НАЙДЕНО (без учёта регистра, знаков и пробелов). */
 export function isNotFoundAnswer(text: string): boolean {
-  return normalizeNotFound(text) === NOT_FOUND_WORD;
+  const n = normalizeNotFound(text);
+  return (NOT_FOUND_WORDS as readonly string[]).includes(n);
 }
 
 export type NotFoundGate = {
@@ -227,8 +230,8 @@ export function createNotFoundGate(): NotFoundGate {
       if (open) return { text, notFound: false };
       pending += text;
       const n = normalizeNotFound(pending);
-      if (n === NOT_FOUND_WORD) return { text: '', notFound: true };
-      if (NOT_FOUND_WORD.startsWith(n)) return { text: '', notFound: false };
+      if ((NOT_FOUND_WORDS as readonly string[]).includes(n)) return { text: '', notFound: true };
+      if (NOT_FOUND_WORDS.some((w) => w.startsWith(n))) return { text: '', notFound: false };
       open = true;
       const out = pending;
       pending = '';
@@ -240,7 +243,7 @@ export function createNotFoundGate(): NotFoundGate {
         pending = '';
         return { text: out, notFound: false };
       }
-      const notFound = normalizeNotFound(pending) === NOT_FOUND_WORD;
+      const notFound = (NOT_FOUND_WORDS as readonly string[]).includes(normalizeNotFound(pending));
       const out = notFound ? '' : pending;
       pending = '';
       return { text: out, notFound };

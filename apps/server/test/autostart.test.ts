@@ -84,12 +84,12 @@ describe('проверки установки', () => {
 
   it('x64, Node 20, нет сборки, занятый порт — тексты из брифа', () => {
     expect(installError({ ...ok, arch: 'x64' })).toBe(
-      'Автозапуск не установлен: Node под x64. Эмбеддингам нужен Node для arm64 — поставь его (README.md, «Требования») и повтори из терминала без Rosetta.',
+      'Autostart not installed: Node is x64. Embeddings need Node for arm64 — install it (README.md, "Requirements") and retry from a terminal without Rosetta.',
     );
-    expect(installError({ ...ok, nodeVersion: 'v20.11.0' })).toBe('Нужен Node 22 или новее, сейчас v20.11.0.');
-    expect(installError({ ...ok, webIndexExists: false })).toBe('Интерфейс не собран: выполни pnpm build:web.');
+    expect(installError({ ...ok, nodeVersion: 'v20.11.0' })).toBe('Node 22 or newer is required, found v20.11.0.');
+    expect(installError({ ...ok, webIndexExists: false })).toBe('The interface is not built: run pnpm build:web.');
     expect(installError({ ...ok, healthResponding: true })).toBe(
-      'Workdesk уже запущен на порту 4801. Останови его (Ctrl+C в окне, где он запущен) и повтори.',
+      'Workdesk is already running on port 4801. Stop it (Ctrl+C in the window where it runs) and retry.',
     );
     expect(installError(ok)).toBeNull();
   });
@@ -143,25 +143,25 @@ describe('install', () => {
     webIndex();
     const x64 = deps({ arch: 'x64' });
     expect(await install(x64.options)).toBe(1);
-    expect(x64.errors.join('\n')).toContain('Node под x64');
+    expect(x64.errors.join('\n')).toContain('Node is x64');
     expect(fs.existsSync(path.join(x64.options.plistDir!, 'local.workdesk.e2e-4801.plist'))).toBe(false);
 
     const old = deps({ nodeVersion: 'v20.11.0' });
     expect(await install(old.options)).toBe(1);
-    expect(old.errors.join('\n')).toContain('Нужен Node 22 или новее, сейчас v20.11.0.');
+    expect(old.errors.join('\n')).toContain('Node 22 or newer is required, found v20.11.0.');
   });
 
   it('нет web/dist — отказ', async () => {
     const d = deps();
     expect(await install(d.options)).toBe(1);
-    expect(d.errors.join('\n')).toBe('Интерфейс не собран: выполни pnpm build:web.');
+    expect(d.errors.join('\n')).toBe('The interface is not built: run pnpm build:web.');
   });
 
   it('health уже отвечает — отказ', async () => {
     const d = deps({ health: async () => ({ ok: true }) });
     d.options.webIndex = webIndex();
     expect(await install(d.options)).toBe(1);
-    expect(d.errors.join('\n')).toContain('Workdesk уже запущен на порту');
+    expect(d.errors.join('\n')).toContain('Workdesk is already running on port');
     expect(d.calls).toEqual([]);
   });
 
@@ -175,7 +175,7 @@ describe('install', () => {
     ]);
     const xml = fs.readFileSync(path.join(d.options.plistDir!, 'local.workdesk.e2e-4801.plist'), 'utf8');
     expect(xml).toContain('<string>local.workdesk.e2e-4801</string>');
-    expect(d.lines.join('\n')).toContain('Автозапуск установлен: local.workdesk.e2e-4801, Node /opt/homebrew/bin/node (v22.23.5, arm64)');
+    expect(d.lines.join('\n')).toContain('Autostart installed: local.workdesk.e2e-4801, Node /opt/homebrew/bin/node (v22.23.5, arm64)');
     expect(fs.statSync(path.join(d.options.plistDir!, 'local.workdesk.e2e-4801.plist')).mode & 0o777).toBe(0o644);
   });
 
@@ -198,14 +198,14 @@ describe('install', () => {
     denied.options.webIndex = webIndex();
     expect(await install(denied.options)).toBe(1);
     expect(denied.calls.map((c) => c[0])).toEqual(['bootout']);
-    expect(denied.errors.join('\n')).toBe('Не удалось установить автозапуск: Boot-out failed: 1: Operation not permitted');
+    expect(denied.errors.join('\n')).toBe('Could not install autostart: Boot-out failed: 1: Operation not permitted');
   });
 
   it('health не ответил — код 1 и хвост launchd-stderr.log', async () => {
     const d = deps({ health: async () => null });
     d.options.webIndex = webIndex();
     expect(await install(d.options)).toBe(1);
-    expect(d.errors.join('\n')).toContain('Сервер не ответил за 0 с');
+    expect(d.errors.join('\n')).toContain('The server did not respond in 0 s');
   });
 
   it('--dry-run печатает plist и не вызывает launchctl и не пишет файл', async () => {
@@ -241,7 +241,7 @@ describe('uninstall, restart, status', () => {
     expect(await uninstall(d.options)).toBe(0);
     expect(fs.existsSync(plist)).toBe(false);
     expect(fs.readFileSync(dataFile, 'utf8')).toBe('db');
-    expect(d.lines.join('\n')).toMatch(/^Автозапуск удалён\. Данные в .+ не тронуты\.$/);
+    expect(d.lines.join('\n')).toMatch(/^Autostart removed\. Data in .+ is untouched\.$/);
   });
 
   it('uninstall: другая ошибка bootout — код 1, plist не удалён', async () => {
@@ -253,7 +253,7 @@ describe('uninstall, restart, status', () => {
 
     expect(await uninstall(d.options)).toBe(1);
     expect(fs.existsSync(plist)).toBe(true);
-    expect(d.errors.join('\n')).toBe('Автозапуск не удалён: Boot-out failed: 1: Operation not permitted');
+    expect(d.errors.join('\n')).toBe('Autostart not removed: Boot-out failed: 1: Operation not permitted');
   });
 
   it('--dry-run у uninstall/restart/status: отказ, launchctl и файлы не трогаются', async () => {
@@ -265,7 +265,7 @@ describe('uninstall, restart, status', () => {
         },
       });
       expect(await command(d.options)).toBe(1);
-      expect(d.errors.join('\n')).toBe('--dry-run поддерживается только для install');
+      expect(d.errors.join('\n')).toBe('--dry-run is supported only for install');
       expect(d.calls).toEqual([]);
       expect(fs.existsSync(d.options.plistDir!)).toBe(false);
     }
@@ -274,7 +274,7 @@ describe('uninstall, restart, status', () => {
   it('restart: не загружен — подсказка install', async () => {
     const d = deps({ launchctl: async () => ({ code: 1, stdout: '', stderr: 'not found' }) });
     expect(await restart(d.options)).toBe(1);
-    expect(d.errors.join('\n')).toBe('Автозапуск не установлен: pnpm autostart:install');
+    expect(d.errors.join('\n')).toBe('Autostart is not installed: pnpm autostart:install');
   });
 
   it('status: node из plist не найден — «переустанови автозапуск»', async () => {
@@ -293,7 +293,7 @@ describe('uninstall, restart, status', () => {
 
     expect(await status(d.options)).toBe(0);
     const text = d.lines.join('\n');
-    expect(text).toContain('загружен');
-    expect(text).toContain(`Node ${path.join(tmp, 'нет-такого-node')} не найден — переустанови автозапуск: pnpm autostart:install`);
+    expect(text).toContain('loaded');
+    expect(text).toContain(`Node ${path.join(tmp, 'нет-такого-node')} not found — reinstall autostart: pnpm autostart:install`);
   });
 });

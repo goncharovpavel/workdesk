@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FullRecord } from '@workdesk/shared';
 import { fetchRecord, patchRecord } from '../api';
 import { cardDescription, listDate, listTags, recordMeta, safeHref, withoutTitleEcho } from '../format';
+import { m } from '../i18n';
 import { Tags } from './AiBlock';
 import { Link } from './Link';
 import { MetaParts } from './MetaParts';
@@ -13,10 +14,6 @@ export type PreviewState = {
   id: string | null;
   record: FullRecord | null;
 };
-
-export const PREVIEW_HINT = '↑↓ — выбрать, Enter — открыть, Shift+Enter — оригинал, ⌘Enter — спросить AI';
-export const PREVIEW_ERROR = 'Не удалось загрузить';
-export const PREVIEW_SAVE_ERROR = 'Не сохранилось — повторите';
 
 const nonEmpty = (value: string | null | undefined): string | null => (typeof value === 'string' && value.trim() !== '' ? value : null);
 
@@ -103,7 +100,7 @@ export function RecordPreview({ id, onReadLaterChange }: { id: string | null; on
   if (id === null) {
     return (
       <div className="record-preview preview-empty">
-        <p className="preview-hint">{PREVIEW_HINT}</p>
+        <p className="preview-hint">{m().search.previewHint}</p>
       </div>
     );
   }
@@ -114,7 +111,7 @@ export function RecordPreview({ id, onReadLaterChange }: { id: string | null; on
   if (state.status === 'error') {
     return (
       <div className="record-preview preview-empty">
-        <p className="preview-state">{PREVIEW_ERROR}</p>
+        <p className="preview-state">{m().search.previewError}</p>
       </div>
     );
   }
@@ -148,23 +145,23 @@ export function RecordPreview({ id, onReadLaterChange }: { id: string | null; on
       <div className="preview-actions">
         {href ? (
           <a className="preview-original" href={href} target="_blank" rel="noopener noreferrer">
-            Оригинал ↗
+            {m().record.original}
           </a>
         ) : null}
         <button type="button" className="preview-read-later" aria-pressed={r.readLater} disabled={saving === r.id} onClick={toggleReadLater}>
-          {r.readLater ? '✓ Прочитать позже' : 'Прочитать позже'}
+          {r.readLater ? m().common.readLaterOn : m().common.readLater}
         </button>
       </div>
-      {saveError === r.id ? <p className="problem preview-save-error">{PREVIEW_SAVE_ERROR}</p> : null}
+      {saveError === r.id ? <p className="problem preview-save-error">{m().search.previewSaveError}</p> : null}
       {meta.length > 0 ? (
         <div className="preview-meta">
           <MetaParts parts={meta} />
         </div>
       ) : null}
-      {r.why ? <div className="preview-why">Зачем: {r.why}</div> : null}
+      {r.why ? <div className="preview-why">{m().search.why(r.why)}</div> : null}
       {description ? <p className="preview-summary">{withoutTitleEcho(r.title, description)}</p> : null}
       <Tags tags={listTags(r.tags)} />
-      {r.thumbUrl ? <img className="preview-shot" src={r.thumbUrl} alt="Миниатюра страницы" /> : null}
+      {r.thumbUrl ? <img className="preview-shot" src={r.thumbUrl} alt={m().common.thumbAlt} /> : null}
     </div>
   );
 }

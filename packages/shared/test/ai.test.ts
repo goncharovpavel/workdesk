@@ -57,18 +57,18 @@ describe('validateAiResult', () => {
       ok: true,
       value: { title: 'Выделение про таблицу', summary: base.summary, tags: ['идея'], fields: {}, keywords: [] },
     });
-    expect(validateAiResult({ summary: base.summary, tags: ['идея'] }, opts)).toEqual({ ok: false, error: 'неверный title' });
+    expect(validateAiResult({ summary: base.summary, tags: ['идея'] }, opts)).toEqual({ ok: false, error: 'invalid title' });
     expect(validateAiResult({ title: '', summary: base.summary, tags: ['идея'] }, opts).ok).toBe(false);
     expect(validateAiResult({ title: 'я'.repeat(201), summary: base.summary, tags: ['идея'] }, opts).ok).toBe(false);
   });
 
   it('нет пересказа', () => {
-    expect(validateAiResult({ ...base, type: 'article', summary: undefined }, ask)).toEqual({ ok: false, error: 'неверный summary' });
+    expect(validateAiResult({ ...base, type: 'article', summary: undefined }, ask)).toEqual({ ok: false, error: 'invalid summary' });
     expect(validateAiResult({ ...base, type: 'article', summary: '   ' }, ask).ok).toBe(false);
   });
 
   it('пересказ без кириллицы — не по схеме', () => {
-    expect(validateAiResult({ ...base, type: 'article', summary: 'An English summary.' }, ask)).toEqual({ ok: false, error: 'summary не на русском' });
+    expect(validateAiResult({ ...base, type: 'article', summary: 'An English summary.' }, ask)).toEqual({ ok: false, error: 'summary is not in Russian' });
   });
 
   it('9 тегов и пустые теги — не по схеме', () => {
@@ -79,7 +79,7 @@ describe('validateAiResult', () => {
   });
 
   it('неверный тип и тип note от AI', () => {
-    expect(validateAiResult({ ...base, type: 'blog' }, ask)).toEqual({ ok: false, error: 'неверный type' });
+    expect(validateAiResult({ ...base, type: 'blog' }, ask)).toEqual({ ok: false, error: 'invalid type' });
     expect(validateAiResult({ ...base, type: 'note' }, ask).ok).toBe(false);
     expect(validateAiResult({ ...base }, ask).ok).toBe(false);
   });
@@ -118,8 +118,8 @@ describe('validateAiResult', () => {
   });
 
   it('не JSON, пустой ответ, не объект', () => {
-    expect(validateAiResult('не json {', ask)).toEqual({ ok: false, error: 'ответ не JSON' });
-    expect(validateAiResult('', ask)).toEqual({ ok: false, error: 'пустой ответ' });
+    expect(validateAiResult('не json {', ask)).toEqual({ ok: false, error: 'response is not JSON' });
+    expect(validateAiResult('', ask)).toEqual({ ok: false, error: 'empty response' });
     expect(validateAiResult('[1,2]', ask).ok).toBe(false);
     expect(validateAiResult('null', ask).ok).toBe(false);
   });
@@ -141,13 +141,13 @@ describe('validateKeywordsResult', () => {
 
   it('пусто после чистки — ошибка', () => {
     for (const raw of [{ keywords: [] }, { keywords: ['', '   '] }, { keywords: 'x' }, {}, { keywords: ['x'.repeat(61)] }]) {
-      expect(validateKeywordsResult(raw), JSON.stringify(raw)).toEqual({ ok: false, error: 'нет keywords' });
+      expect(validateKeywordsResult(raw), JSON.stringify(raw)).toEqual({ ok: false, error: 'no keywords' });
     }
   });
 
   it('не JSON, пустой ответ, не объект — ошибка', () => {
-    expect(validateKeywordsResult('не json {')).toEqual({ ok: false, error: 'ответ не JSON' });
-    expect(validateKeywordsResult('')).toEqual({ ok: false, error: 'пустой ответ' });
+    expect(validateKeywordsResult('не json {')).toEqual({ ok: false, error: 'response is not JSON' });
+    expect(validateKeywordsResult('')).toEqual({ ok: false, error: 'empty response' });
     expect(validateKeywordsResult('[1,2]').ok).toBe(false);
     expect(validateKeywordsResult('null').ok).toBe(false);
   });
@@ -160,5 +160,29 @@ describe('validateRetryRequest', () => {
     expect(validateRetryRequest({ recordId: 'abcdefgh12', kind: 'ai' })).toEqual({ ok: true, value: { recordId: 'abcdefgh12', kind: 'ai' } });
     expect(validateRetryRequest({ kind: 'x' }).ok).toBe(false);
     expect(validateRetryRequest({ recordId: '../' }).ok).toBe(false);
+  });
+});
+
+describe('validateAiResult: язык пересказа', () => {
+  const en = { ...ask, lang: 'en' as const };
+  const enBase = { title: 'Title', summary: 'A short retelling of the page. A second sentence.', tags: ['search'] };
+
+  it('en: английский пересказ принимается', () => {
+    const r = validateAiResult({ ...enBase, type: 'article' }, en);
+    expect(r.ok).toBe(true);
+  });
+
+  it('en: русский пересказ — ошибка', () => {
+    expect(validateAiResult({ ...enBase, type: 'article', summary: 'Короткий пересказ страницы.' }, en)).toEqual({ ok: false, error: 'summary is not in English' });
+  });
+
+  it('en: единичные русские слова в английском пересказе допустимы', () => {
+    expect(validateAiResult({ ...enBase, type: 'article', summary: 'A guide to the Яндекс search service and how it works.' }, en).ok).toBe(true);
+  });
+
+  it('ru: английский пересказ — ошибка, русский — ok; lang не задан — как ru', () => {
+    expect(validateAiResult({ ...base, type: 'article', summary: 'An English summary.' }, { ...ask, lang: 'ru' })).toEqual({ ok: false, error: 'summary is not in Russian' });
+    expect(validateAiResult({ ...base, type: 'article' }, { ...ask, lang: 'ru' }).ok).toBe(true);
+    expect(validateAiResult({ ...base, type: 'article' }, ask).ok).toBe(true);
   });
 });

@@ -1,13 +1,15 @@
 /** Тема интерфейса: «Системная» следует ОС, «Светлая» и «Тёмная» её переопределяют. Выбор хранится в браузере. */
 
+import { m } from './i18n';
+
 export type Theme = 'system' | 'light' | 'dark';
 
 export const THEME_KEY = 'workdesk-theme';
 
-export const THEME_LABELS: [Theme, string][] = [
-  ['system', 'Системная'],
-  ['light', 'Светлая'],
-  ['dark', 'Тёмная'],
+export const themeLabels = (): [Theme, string][] => [
+  ['system', m().settings.themeSystem],
+  ['light', m().settings.themeLight],
+  ['dark', m().settings.themeDark],
 ];
 
 export function parseTheme(value: string | null | undefined): Theme {

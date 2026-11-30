@@ -85,7 +85,7 @@ function launchctlPid(stdout: string): number | null {
 }
 
 function launchctlError(result: LaunchctlResult): string {
-  return (result.stderr.trim() || result.stdout.trim() || `код ${result.code}`);
+  return (result.stderr.trim() || result.stdout.trim() || `code ${result.code}`);
 }
 
 /**
@@ -210,36 +210,36 @@ export async function install(options: AutostartOptions = {}): Promise<number> {
     fs.chmodSync(tmp, 0o644);
     fs.renameSync(tmp, r.plistPath);
   } catch (err) {
-    r.err(`Не удалось записать plist: ${(err as Error).message}`);
+    r.err(`Could not write the plist: ${(err as Error).message}`);
     return 1;
   }
 
   const bootout = await r.launchctl(['bootout', `gui/${r.uid}/${r.label}`]);
   if (!bootoutNotLoaded(bootout)) {
-    r.err(`Не удалось установить автозапуск: ${launchctlError(bootout)}`);
+    r.err(`Could not install autostart: ${launchctlError(bootout)}`);
     return 1;
   }
   const boot = await r.launchctl(['bootstrap', `gui/${r.uid}`, r.plistPath]);
   if (boot.code !== 0) {
-    r.err(`Не удалось загрузить автозапуск: ${boot.stderr.trim() || `код ${boot.code}`}`);
+    r.err(`Could not load autostart: ${boot.stderr.trim() || `code ${boot.code}`}`);
     return 1;
   }
 
   const health = await waitUntilHealthy(r, config.port);
   if (!health) {
-    r.err(`Сервер не ответил за ${Math.round(r.waitMs / 1000)} с. Последние строки ${launchdLogPath(config.dataDir)}:`);
+    r.err(`The server did not respond in ${Math.round(r.waitMs / 1000)} s. Last lines of ${launchdLogPath(config.dataDir)}:`);
     for (const line of tail(launchdLogPath(config.dataDir), 20)) r.err(line);
     return 1;
   }
 
   r.out(
-    `Автозапуск установлен: ${r.label}, Node ${r.nodePath} (${r.nodeVersion}, arm64). Workdesk: http://localhost:${config.port}. Логи: ${path.join(config.dataDir, 'logs')}`,
+    `Autostart installed: ${r.label}, Node ${r.nodePath} (${r.nodeVersion}, arm64). Workdesk: http://localhost:${config.port}. Logs: ${path.join(config.dataDir, 'logs')}`,
   );
   return 0;
 }
 
 function rejectDryRun(r: Resolved): number {
-  r.err('--dry-run поддерживается только для install');
+  r.err('--dry-run is supported only for install');
   return 1;
 }
 
@@ -249,11 +249,11 @@ export async function uninstall(options: AutostartOptions = {}): Promise<number>
   const config = loadConfig(r.home, { create: false });
   const bootout = await r.launchctl(['bootout', `gui/${r.uid}/${r.label}`]);
   if (!bootoutNotLoaded(bootout)) {
-    r.err(`Автозапуск не удалён: ${launchctlError(bootout)}`);
+    r.err(`Autostart not removed: ${launchctlError(bootout)}`);
     return 1;
   }
   fs.rmSync(r.plistPath, { force: true });
-  r.out(`Автозапуск удалён. Данные в ${config.dataDir} не тронуты.`);
+  r.out(`Autostart removed. Data in ${config.dataDir} is untouched.`);
   return 0;
 }
 
@@ -263,21 +263,21 @@ export async function restart(options: AutostartOptions = {}): Promise<number> {
   const config = loadConfig(r.home, { create: false });
   const printed = await r.launchctl(['print', `gui/${r.uid}/${r.label}`]);
   if (printed.code !== 0) {
-    r.err('Автозапуск не установлен: pnpm autostart:install');
+    r.err('Autostart is not installed: pnpm autostart:install');
     return 1;
   }
   const kick = await r.launchctl(['kickstart', '-k', `gui/${r.uid}/${r.label}`]);
   if (kick.code !== 0) {
-    r.err(`Не удалось перезапустить автозапуск: ${kick.stderr.trim() || `код ${kick.code}`}`);
+    r.err(`Could not restart autostart: ${kick.stderr.trim() || `code ${kick.code}`}`);
     return 1;
   }
   const health = await waitUntilHealthy(r, config.port);
   if (!health) {
-    r.err(`Сервер не ответил за ${Math.round(r.waitMs / 1000)} с. Последние строки ${launchdLogPath(config.dataDir)}:`);
+    r.err(`The server did not respond in ${Math.round(r.waitMs / 1000)} s. Last lines of ${launchdLogPath(config.dataDir)}:`);
     for (const line of tail(launchdLogPath(config.dataDir), 20)) r.err(line);
     return 1;
   }
-  r.out(`Автозапуск перезапущен: ${r.label}. Workdesk: http://localhost:${config.port}.`);
+  r.out(`Autostart restarted: ${r.label}. Workdesk: http://localhost:${config.port}.`);
   return 0;
 }
 
@@ -286,14 +286,14 @@ export async function status(options: AutostartOptions = {}): Promise<number> {
   if (options.dryRun) return rejectDryRun(r);
   const config = loadConfig(r.home, { create: false });
   const exists = fs.existsSync(r.plistPath);
-  r.out(exists ? `Автозапуск: установлен — ${r.label}` : `Автозапуск: не установлен — ${r.label}`);
+  r.out(exists ? `Autostart: installed — ${r.label}` : `Autostart: not installed — ${r.label}`);
 
   const loaded = await r.launchctl(['print', `gui/${r.uid}/${r.label}`]);
   if (loaded.code === 0) {
     const pid = launchctlPid(loaded.stdout);
-    r.out(`launchd: загружен${pid === null ? '' : `, PID ${pid}`}`);
+    r.out(`launchd: loaded${pid === null ? '' : `, PID ${pid}`}`);
   } else {
-    r.out('launchd: не загружен');
+    r.out('launchd: not loaded');
   }
 
   if (exists) {
@@ -305,17 +305,17 @@ export async function status(options: AutostartOptions = {}): Promise<number> {
     }
     const node = nodePathFromPlist(xml);
     if (!node) {
-      r.out('Node: путь в plist не найден');
+      r.out('Node: path not found in the plist');
     } else if (fs.existsSync(node)) {
-      r.out(`Node: ${node} — есть`);
+      r.out(`Node: ${node} — present`);
     } else {
-      r.out(`Node ${node} не найден — переустанови автозапуск: pnpm autostart:install`);
+      r.out(`Node ${node} not found — reinstall autostart: pnpm autostart:install`);
     }
   }
 
   const health = await r.health(config.port, 1500);
-  r.out(health?.ok ? `Workdesk: отвечает, схема v${health.schemaVersion ?? '?'}` : 'Workdesk: не отвечает');
-  r.out(`Логи: ${path.join(config.dataDir, 'logs')}`);
+  r.out(health?.ok ? `Workdesk: responding, schema v${health.schemaVersion ?? '?'}` : 'Workdesk: not responding');
+  r.out(`Logs: ${path.join(config.dataDir, 'logs')}`);
   return 0;
 }
 
@@ -335,7 +335,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
   return out;
 }
 
-const USAGE = 'Использование: autostart.ts install|uninstall|restart|status [--label <метка>] [--plist-dir <папка>] [--dry-run]';
+const USAGE = 'Usage: autostart.ts install|uninstall|restart|status [--label <label>] [--plist-dir <dir>] [--dry-run]';
 
 export async function main(argv = process.argv.slice(2)): Promise<number> {
   const args = parseArgs(argv);

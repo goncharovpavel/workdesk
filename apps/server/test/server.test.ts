@@ -68,7 +68,7 @@ describe('startServer', () => {
       headers: { 'sec-fetch-site': 'same-origin' },
     });
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ ok: true, schemaVersion: 10 });
+    expect(await res.json()).toMatchObject({ ok: true, schemaVersion: 11 });
   });
 
   it('/api/health без токена -> 403', async () => {

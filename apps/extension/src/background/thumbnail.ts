@@ -38,7 +38,7 @@ export async function makeThumbnail(dataUrl: string): Promise<string | null> {
     if (width === 0) return null;
     const canvas = new OffscreenCanvas(width, height);
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('нет 2d-контекста');
+    if (!ctx) throw new Error('no 2d context');
     ctx.drawImage(bitmap, 0, 0, width, height);
     const blob = await encodeWithinLimit((quality) => canvas.convertToBlob({ type: 'image/jpeg', quality }));
     return blob ? bytesToBase64(new Uint8Array(await blob.arrayBuffer())) : null;

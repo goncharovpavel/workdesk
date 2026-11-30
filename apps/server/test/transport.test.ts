@@ -1,8 +1,11 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createStreamTransport, fetchTransport, redactKey } from '../src/ai/transport';
 import { AiHttpError, AiNetworkError, type StreamEvent } from '../src/ai/types';
+import { bindTestLanguage } from './stack';
+
+beforeAll(() => bindTestLanguage('ru'));
 
 /** HTTP-транспорт против локального сервера: перенаправления не выполняются, ключ не попадает в текст ошибки. */
 

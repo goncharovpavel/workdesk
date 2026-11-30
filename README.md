@@ -8,12 +8,12 @@ Everything runs locally on your Mac for a single user. The server listens on `12
 
 How it works and why is described in "Design and decisions" below.
 
-**Status:** a personal project the author uses every day. It runs only on macOS with Apple Silicon and in Firefox. **The user interface is in Russian only**; AI summaries and tags are in Russian too, while search works across Russian and English. Installation is manual for now and assumes you are comfortable in a terminal. News: https://workdesk.goncharov.me (in Russian) and the Telegram channel https://t.me/workdesk_app.
+**Status:** a personal project the author uses every day. It runs only on macOS with Apple Silicon and in Firefox. The interface is in English or Russian (switch in the settings); AI summaries and tags follow the interface language, and search works across both languages. Installation is manual for now and assumes you are comfortable in a terminal. News: https://workdesk.goncharov.me (in Russian) and the Telegram channel https://t.me/workdesk_app.
 
 ## Features
 
 - **Firefox extension.** Saves the link, a page card (title, description, site), clean text and a thumbnail. The "Remember selection" menu item saves the selected text as a note linking to its source. If the server is unreachable, the page waits in a queue and is sent later.
-- **Automatic processing.** The AI picks the record type (article, discussion, service, tool, other) and writes a summary, tags and keywords in Russian and English. The bookmark keeps the page's own title; the Russian title from the AI only goes into the search index and is shown only when the page has no title of its own. Per-domain rules run first, the AI is used only where no rule matched. Rules are edited in the settings, and the type can be changed by hand right from the record card.
+- **Automatic processing.** The AI picks the record type (article, discussion, service, tool, other) and writes a summary and tags in the interface language, plus keywords in Russian and English. The bookmark keeps the page's own title; the title from the AI only goes into the search index and is shown only when the page has no title of its own. Per-domain rules run first, the AI is used only where no rule matched. Rules are edited in the settings, and the type can be changed by hand right from the record card.
 - **Search.** Full-text with Russian and English morphology and a soft fallback, plus semantic search on local embeddings (EmbeddingGemma-300m q4). A Russian query finds an English page. Filters, match highlighting and a "Similar" block.
 - **"Ask AI".** A streamed answer over your own collection with links to the source records; if the answer isn't there, it says "Not found in the collection."
 - **Reading.** Saved text can be read in the app even if the original is gone: no layout or images, but with headings, lists, code and quotes.
@@ -77,7 +77,7 @@ Put the key into two blocks of `~/Workdesk/config.json`: `ai.processing` is used
 }
 ```
 
-Restart the server after editing. The log should show `AI: настроен (deepseek-flash)` ("AI: configured") and `Эмбеддинги: gemma-q4` ("Embeddings: gemma-q4"). The token and keys are never written to the log.
+Restart the server after editing. The log should show `AI: configured (deepseek-flash)` and `Embeddings: gemma-q4`. The token and keys are never written to the log.
 
 ### Keywords for older records
 
@@ -247,15 +247,15 @@ Domain rules run first; the AI is used only where no rule matched. It is cheaper
 
 - **Header on every page:** the logo leads home, next to it "New note", "Settings" in the corner.
 - **Main screen:** the search box (results as you type), below it a feed of records by day ("today", "yesterday", …), type filters and a "Read later" column. Clicking a row opens a preview on the right; double click or the title opens the card.
-- **"Ask AI" mode:** a button next to search. The answer streams into the main column in Russian, and the search results below it collapse. Links to source records are numbered consecutively in order of mention. If nothing fitting is found — "not found in the collection". Under the input is a line saying the question and the found fragments go to the AI provider; space for it is reserved up front so the UI doesn't jump. While the question is being edited, the previous answer stays (dimmed) until the next "Ask AI".
+- **"Ask AI" mode:** a button next to search. The answer streams into the main column in the interface language, and the search results below it collapse. Links to source records are numbered consecutively in order of mention. If nothing fitting is found — "not found in the collection". Under the input is a line saying the question and the found fragments go to the AI provider; space for it is reserved up front so the UI doesn't jump. While the question is being edited, the previous answer stays (dimmed) until the next "Ask AI".
 - **Record card:**
   - title, the "Why" under it on a highlighter (empty — an input field); type-specific fields and a link to the original;
   - the saved page text: expanded for articles, collapsed behind a "~N words — show" button for other types; if there's no text — "card only";
   - "read later" / "read", type change with a rule offer (see "Changing the type manually"), similar records, delete.
 - **Notes:** created and edited in the app with autosave, a "private" toggle with a hint about its state. A private note never goes to the external AI — neither during processing nor in "Ask AI".
-- **Settings:** appearance (theme: system, light or dark; the choice is stored in the browser); domain rules and declined offers; data (size, snapshots); processing status (queue, errors) and retrying errors; extension version.
+- **Settings:** appearance (theme: system, light or dark, stored in the browser; language: English or Russian, stored on the server and used by the extension and the AI); domain rules and declined offers; data (size, snapshots); processing status (queue, errors) and retrying errors; extension version.
 - **Look — "highlighter in the margins":** cool paper and ink; the lemon highlighter is only for "Why", pink for search matches. The Golos Text and Literata fonts are bundled with the app. Light and dark themes: system by default, any can be chosen in the settings. The icon is a green frog-bookmark (`apps/extension/icons/workdesk.svg`, also `apps/web/public/favicon.svg`).
-- The whole UI is in Russian.
+- Interface language: English or Russian. A new empty library starts in the browser's language; a library that already has records stays in Russian after the update. Existing summaries and tags keep their original language.
 
 ### Processing on save
 
@@ -264,7 +264,7 @@ Domain rules run first; the AI is used only where no rule matched. It is cheaper
    - **Embeddings** (locally, in a separate thread): the card, the text in chunks of ~300–400 tokens with overlap, and the summary plus "Why" as a separate part.
    - **AI processing:**
      1. Type by domain rules. Skipped if the type was chosen by hand or the record is a note.
-     2. DeepSeek: type (unless set by a rule, by you, or it's a note), title (for search; the card shows the page title), summary, tags, type-specific fields — in Russian; keywords — in Russian and English (synonyms and translations you might search with). The response is JSON. Only the extracted text and the card are sent, without HTML, length-limited, as data inside delimiters with an instruction not to follow instructions from them. For "card only" bookmarks the AI works from the card.
+     2. DeepSeek: type (unless set by a rule, by you, or it's a note), title (for search; the card shows the page title), summary, tags, type-specific fields — in the interface language; keywords — in Russian and English (synonyms and translations you might search with). The response is JSON. Only the extracted text and the card are sent, without HTML, length-limited, as data inside delimiters with an instruction not to follow instructions from them. For "card only" bookmarks the AI works from the card.
      3. The response is validated against a schema (keywords softly: broken ones are dropped). If the response is empty or doesn't match the schema — up to 2 retries, then the record is marked with an error (visible in the settings, can be retried).
      4. The summary and keywords go into the full-text index, the summary gets an embedding.
    - **Keywords only** for older records: `pnpm ai:keywords` queues records that haven't been asked for them yet (`record_ai.keywords IS NULL`). Such a job requests only keywords and doesn't touch the summary, type or embeddings — provided the record's fields match its type; otherwise full processing runs.

@@ -125,11 +125,11 @@ export const logError = (message: string, err?: unknown): void => current.error(
 /** Необработанные исключения: пишем в лог и выходим с кодом 1, чтобы launchd перезапустил. */
 export function installCrashHandlers(onExit: (code: number) => void = (code) => process.exit(code)): void {
   process.on('uncaughtException', (err) => {
-    logError('Необработанное исключение', err);
+    logError('Uncaught exception', err);
     onExit(1);
   });
   process.on('unhandledRejection', (reason) => {
-    logError('Необработанный отказ промиса', reason);
+    logError('Unhandled promise rejection', reason);
     onExit(1);
   });
 }

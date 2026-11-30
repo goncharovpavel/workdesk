@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { RULE_TYPES, TYPE_LABELS, type FullRecord, type ProcessingState, type RuleSuggestion, type RuleType, type TypeSource } from '@workdesk/shared';
+import { RULE_TYPES, type FullRecord, type ProcessingState, type RuleSuggestion, type RuleType, type TypeSource } from '@workdesk/shared';
 import { changeType } from '../api';
 import { typeSourceLabel } from '../format';
+import { m } from '../i18n';
 import { RuleSuggestionBlock } from './RuleSuggestion';
 
 export type TypeChange = { type: RuleType; typeSource: 'manual'; processing: ProcessingState };
@@ -48,14 +49,14 @@ export function TypeControl({ record, onChange }: { record: FullRecord; onChange
     <div className="type-control">
       <div className="type-line">
         <label className="type-row">
-          <span className="type-caption">Тип:</span>
-          <select className="type-select" value={type ?? ''} disabled={busy} onChange={(e) => choose(e.target.value)} aria-label="Тип записи">
+          <span className="type-caption">{m().rules.typeCaption}</span>
+          <select className="type-select" value={type ?? ''} disabled={busy} onChange={(e) => choose(e.target.value)} aria-label={m().rules.typeLabelAria}>
             <option value="" disabled>
-              не определён
+              {m().rules.typeNone}
             </option>
             {RULE_TYPES.map((t) => (
               <option key={t} value={t}>
-                {TYPE_LABELS[t]}
+                {m().types[t]}
               </option>
             ))}
           </select>
@@ -63,7 +64,7 @@ export function TypeControl({ record, onChange }: { record: FullRecord; onChange
         <span className="type-sep">·</span>
         <span className="type-source">{typeSourceLabel(source, type)}</span>
       </div>
-      {failed ? <p className="hint problem type-error">Тип не изменён: сервер недоступен</p> : null}
+      {failed ? <p className="hint problem type-error">{m().rules.typeFailed}</p> : null}
       {suggestion ? (
         <RuleSuggestionBlock
           key={`${suggestion.kind}:${suggestion.domain}:${suggestion.type}`}

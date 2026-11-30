@@ -7,6 +7,7 @@ import {
   truncateUtf8,
   type CapturePayload,
 } from '@workdesk/shared';
+import { m } from '../i18n';
 import type { PageSnapshot } from '../page/index';
 import type { ErrorReason } from './badge';
 
@@ -67,7 +68,7 @@ export async function captureTab(tab: TabInfo, captureId: string, deps: CaptureD
   try {
     shot = await deps.captureVisible(tab.windowId);
   } catch (err) {
-    deps.log?.(`скриншот: ${message(err)}`);
+    deps.log?.(`screenshot: ${message(err)}`);
     throw new CaptureError('restricted');
   }
   let switched = false;
@@ -84,7 +85,7 @@ export async function captureTab(tab: TabInfo, captureId: string, deps: CaptureD
       thumb = await deps.makeThumbnail(shot);
       thumbNote = thumb ? 'ok' : 'too_large';
     } catch (err) {
-      deps.log?.(`миниатюра: ${message(err)}`);
+      deps.log?.(`thumbnail: ${message(err)}`);
       thumbNote = 'failed';
     }
   }
@@ -93,14 +94,14 @@ export async function captureTab(tab: TabInfo, captureId: string, deps: CaptureD
   try {
     snap = await deps.injectPage(tab.id);
   } catch (err) {
-    deps.log?.(`внедрение: ${message(err)}`);
+    deps.log?.(`injection: ${message(err)}`);
     // Ушли со страницы — activeTab снят или документ выгружается: это «страница сменилась», а не запрет Firefox.
     const now = await deps.tabState(tab.id).catch(() => ({ url: undefined, status: undefined }));
     const same = now.url !== undefined && withoutHash(now.url) === withoutHash(url) && now.status !== 'loading';
     throw new CaptureError(same ? 'restricted' : 'page_changed');
   }
   if (withoutHash(snap.href) !== withoutHash(url)) throw new CaptureError('page_changed');
-  if (snap.error) deps.log?.(`снимок: ${snap.error}`);
+  if (snap.error) deps.log?.(`snapshot: ${snap.error}`);
 
   let cleaned: string;
   try {
@@ -129,9 +130,4 @@ export async function captureTab(tab: TabInfo, captureId: string, deps: CaptureD
 }
 
 /** Пометка в подсказке кнопки, если миниатюры нет. */
-export const THUMB_NOTES: Record<ThumbNote, string | undefined> = {
-  ok: undefined,
-  tab_switched: 'без миниатюры: вкладка сменилась',
-  too_large: 'без миниатюры: слишком большая',
-  failed: 'без миниатюры',
-};
+export const thumbNoteText = (note: ThumbNote): string | undefined => (note === 'ok' ? undefined : m().thumb[note]);

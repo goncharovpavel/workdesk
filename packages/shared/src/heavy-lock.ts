@@ -132,7 +132,7 @@ export async function acquireHeavyLock(options: HeavyLockOptions = {}): Promise<
     const holder = readHolder(dir);
     if (holder === null) continue;
     if (typeof holder === 'number' && holder > 0 && !isAlive(holder)) {
-      log(`[lock] ${label}: замок брошен (PID ${holder} мёртв), снимаю`);
+      log(`[lock] ${label}: lock abandoned (PID ${holder} is dead), removing`);
       reapStale(dir, holder);
       continue;
     }
@@ -142,19 +142,19 @@ export async function acquireHeavyLock(options: HeavyLockOptions = {}): Promise<
     }
     const waited = Date.now() - started;
     if (waited >= maxWaitMs) {
-      throw new Error(`[lock] ${label}: замок занят дольше ${Math.round(maxWaitMs / 60000)} мин (PID ${holder})`);
+      throw new Error(`[lock] ${label}: lock held for over ${Math.round(maxWaitMs / 60000)} min (PID ${holder})`);
     }
     if (!announced) {
-      log(`[lock] ${label}: замок занят (PID ${holder}), жду`);
+      log(`[lock] ${label}: lock is held (PID ${holder}), waiting`);
       announced = true;
     } else {
-      log(`[lock] ${label}: жду уже ${Math.round(waited / 1000)} с`);
+      log(`[lock] ${label}: waiting for ${Math.round(waited / 1000)} s`);
     }
     await new Promise((resolve) => setTimeout(resolve, pollMs));
   }
 
   const waitedMs = Date.now() - started;
-  log(`[lock] ${label}: замок взят, ожидание ${(waitedMs / 1000).toFixed(1)} с`);
+  log(`[lock] ${label}: lock acquired, waited ${(waitedMs / 1000).toFixed(1)} s`);
   let released = false;
   const release = (): void => {
     if (released) return;

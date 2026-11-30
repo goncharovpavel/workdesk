@@ -1,4 +1,4 @@
-import { SEMANTIC_READY_TEXT } from './format';
+import { semanticReadyText } from './format';
 
 /**
  * Тихий повтор поиска после загрузки смысловой модели: раз в 1,5 с спрашиваем `/api/search/warm`,
@@ -108,5 +108,5 @@ export class SemanticWaiter {
 export type SemanticReady = { replace: boolean; text: string | null };
 
 export function semanticReadyAction(hasSelection: boolean): SemanticReady {
-  return hasSelection ? { replace: false, text: SEMANTIC_READY_TEXT } : { replace: true, text: null };
+  return hasSelection ? { replace: false, text: semanticReadyText() } : { replace: true, text: null };
 }

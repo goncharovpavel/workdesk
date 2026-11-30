@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Workdesk",
-  "version": "0.6.3",
-  "description": "Сохраняет страницу в личную память Workdesk: ссылка, карточка, текст и миниатюра.",
+  "version": "0.7.0",
+  "default_locale": "en",
+  "description": "__MSG_extensionDescription__",
   "browser_specific_settings": {
     "gecko": {
       "id": "workdesk@local.workdesk",
@@ -26,7 +27,7 @@
   },
   "action": {
     "default_icon": "icons/workdesk.svg",
-    "default_title": "Сохранить страницу в Workdesk",
+    "default_title": "__MSG_actionTitle__",
     "default_popup": "popup.html"
   },
   "commands": {
@@ -34,7 +35,7 @@
       "suggested_key": {
         "default": "MacCtrl+Shift+S"
       },
-      "description": "Сохранить страницу в Workdesk"
+      "description": "__MSG_commandSavePage__"
     }
   },
   "options_ui": {

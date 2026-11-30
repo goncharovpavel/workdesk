@@ -81,10 +81,10 @@ export function loadConfig(home: string = defaultHome(), options: LoadConfigOpti
     try {
       raw = JSON.parse(fs.readFileSync(file, 'utf8'));
     } catch (err) {
-      throw new Error(`Не удалось прочитать конфиг ${file}: ${(err as Error).message}`);
+      throw new Error(`Could not read config ${file}: ${(err as Error).message}`);
     }
     if (!isRecord(raw)) {
-      throw new Error(`Не удалось прочитать конфиг ${file}: ожидался JSON-объект`);
+      throw new Error(`Could not read config ${file}: expected a JSON object`);
     }
     // Пустой токен считаем отсутствующим.
     if (raw.token === '') delete raw.token;

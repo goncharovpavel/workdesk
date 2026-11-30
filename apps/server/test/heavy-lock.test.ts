@@ -48,7 +48,7 @@ describe('замок на тяжёлые шаги', () => {
   it('замок с живым PID чужого процесса держится; по таймауту ошибка', async () => {
     fs.mkdirSync(dir);
     fs.writeFileSync(path.join(dir, 'pid'), String(process.ppid));
-    await expect(acquireHeavyLock({ ...quiet, dir, maxWaitMs: 100 })).rejects.toThrow(/занят/);
+    await expect(acquireHeavyLock({ ...quiet, dir, maxWaitMs: 100 })).rejects.toThrow(/lock held/);
     expect(fs.existsSync(dir)).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BAD_DOMAIN_TEXT,
+  badDomainText,
   dativeRecords,
   genitiveRecords,
   recordsWillGet,
@@ -14,7 +14,7 @@ import {
   ruleSuggestionText,
   typeSourceLabel,
 } from '../src/format';
-import { FILTER_LABELS, FILTER_PARAM, filterButtonText, filterFromParam } from '../src/components/Filters';
+import { filterLabels, FILTER_PARAM, filterButtonText, filterFromParam } from '../src/components/Filters';
 
 describe('подписи источника типа', () => {
   it('правило, AI, вручную, ещё не определён', () => {
@@ -51,7 +51,7 @@ describe('тексты предложения правила', () => {
 
 describe('тексты редактора правил', () => {
   it('400, 409, тот же тип, применение и удаление', () => {
-    expect(BAD_DOMAIN_TEXT).toBe('Неверный домен: нужен адрес вида example.com');
+    expect(badDomainText()).toBe('Неверный домен: нужен адрес вида example.com');
     expect(rulesConflictText('example.org', 'tool', 'service')).toBe('«example.org» уже в «инструмент». Перенести в «сервис»?');
     expect(rulesExistsText('example.org', 'article')).toBe('«example.org» уже в «статья».');
     expect([1, 3, 5, 11, 21].map((n) => rulesEditorApplyText(n, 'example.com', 'service'))).toEqual([
@@ -67,7 +67,7 @@ describe('тексты редактора правил', () => {
 
 describe('фильтры', () => {
   it('подписи в порядке ленты', () => {
-    expect(FILTER_LABELS.map(([f, label]) => `${f}:${label}`)).toEqual([
+    expect(filterLabels().map(([f, label]) => `${f}:${label}`)).toEqual([
       'all:Все',
       'article:Статьи',
       'discussion:Обсуждения',

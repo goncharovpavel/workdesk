@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { StorageResponse } from '@workdesk/shared';
 import { HttpError, createBackup } from '../api';
+import { m } from '../i18n';
 import {
-  BACKUP_BUSY_TEXT,
-  BACKUP_EMPTY_TEXT,
-  STORAGE_HINT,
+  backupBusyText,
+  backupEmptyText,
+  storageHint,
   backupDoneText,
   backupFailureText,
   formatBytes,
@@ -49,46 +50,46 @@ export function StorageSection({
 
   return (
     <section className="settings-section storage-section">
-      <h2>Данные</h2>
+      <h2>{m().settings.dataTitle}</h2>
       {storage ? (
         <>
           <p className="storage-path-line">
-            Папка данных: <code className="storage-path">{storage.dataDir}</code>
+            {m().settings.dataDir}<code className="storage-path">{storage.dataDir}</code>
           </p>
           <ul className="storage-facts">
             <li data-storage="database" data-bytes={storage.database.bytes}>
-              База — {formatBytes(storage.database.bytes)}
+              {m().settings.database} — {formatBytes(storage.database.bytes)}
             </li>
             <li data-storage="thumbs" data-bytes={storage.thumbs.bytes}>
-              Миниатюры — {formatBytes(storage.thumbs.bytes)}, {storage.thumbs.files} {pluralFiles(storage.thumbs.files)}
+              {m().settings.thumbs} — {formatBytes(storage.thumbs.bytes)}, {storage.thumbs.files} {pluralFiles(storage.thumbs.files)}
             </li>
             <li data-storage="backups" data-bytes={storage.backups.bytes}>
               {storageSnapshotsText(storage.backups.bytes, storage.backups.daily.length + storage.backups.preMigration.length)}
             </li>
             <li data-storage="logs" data-bytes={storage.logs.bytes}>
-              Логи — {formatBytes(storage.logs.bytes)}
+              {m().settings.logs} — {formatBytes(storage.logs.bytes)}
             </li>
             <li data-storage="total" data-bytes={storage.totalBytes}>
-              Всего — {formatBytes(storage.totalBytes)}
+              {m().settings.total} — {formatBytes(storage.totalBytes)}
             </li>
             <li data-storage="disk">
-              Свободно на диске — {formatBytes(storage.disk.freeBytes)} из {formatBytes(storage.disk.totalBytes)}
+              {m().settings.free} — {formatBytes(storage.disk.freeBytes)} {m().settings.of} {formatBytes(storage.disk.totalBytes)}
             </li>
           </ul>
           <p className="storage-last">
-            {storage.backup.lastAt ? `Последний снимок: ${formatDateTime(storage.backup.lastAt)}` : BACKUP_EMPTY_TEXT}
+            {storage.backup.lastAt ? m().settings.lastBackup(formatDateTime(storage.backup.lastAt)) : backupEmptyText()}
           </p>
           {storage.backup.lastError ? <p className="storage-error problem">{storage.backup.lastError}</p> : null}
           <div className="storage-actions">
             <button type="button" className="storage-backup" disabled={busy} onClick={snapshot}>
-              {busy ? BACKUP_BUSY_TEXT : 'Сделать снимок сейчас'}
+              {busy ? backupBusyText() : m().settings.backupNow}
             </button>
             {message ? <span className="storage-message">{message}</span> : null}
           </div>
-          <p className="hint storage-hint">{STORAGE_HINT}</p>
+          <p className="hint storage-hint">{storageHint()}</p>
         </>
       ) : failed ? null : (
-        <p className="hint">Загружаю…</p>
+        <p className="hint">{m().common.loading}</p>
       )}
     </section>
   );

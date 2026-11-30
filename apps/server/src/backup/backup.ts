@@ -3,6 +3,7 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import type { BackupInfo } from '@workdesk/shared';
 import { listMigrations, MIGRATIONS_DIR } from '../db/migrate';
+import { t } from '../i18n';
 import { logError, logInfo, logWarn } from '../log';
 
 /**
@@ -174,7 +175,7 @@ function checkSnapshot(file: string, expectedVersion: number): void {
     const check = snap.pragma('quick_check', { simple: true });
     if (check !== 'ok') throw new Error(`quick_check = ${String(check)}`);
     const version = (snap.prepare('SELECT max(version) FROM schema_migrations').pluck().get() as number | null) ?? 0;
-    if (version !== expectedVersion) throw new Error(`версия схемы ${version}, ожидалась ${expectedVersion}`);
+    if (version !== expectedVersion) throw new Error(`schema version ${version}, expected ${expectedVersion}`);
   } finally {
     snap.close();
   }
@@ -254,7 +255,7 @@ export class BackupManager {
       const needed = dbBytes + this.minFreeBytes;
       const disk = await this.statfs(this.dataDir);
       if (disk.freeBytes < needed) {
-        const message = `Снимок пропущен: мало места на диске (свободно ${disk.freeBytes}, нужно ${needed})`;
+        const message = t().backupSkipped(disk.freeBytes, needed);
         this.setError(message);
         return { ok: false, error: 'disk_full', free: disk.freeBytes, needed };
       }
@@ -268,12 +269,12 @@ export class BackupManager {
       prune(this.backupsDir, DAILY_RE, this.dailyLimit);
       this.lastError = null;
       const info: BackupInfo = { name, createdAt: new Date(this.now()).toISOString(), bytes: fileSize(target) };
-      this.log(`Снимок базы: ${name} (${info.bytes} байт)`);
+      this.log(`Database snapshot: ${name} (${info.bytes} bytes)`);
       this.onSaved?.();
       return { ok: true, info };
     } catch (err) {
       removeWithSidecars(tmp);
-      const message = `Снимок не сделан: ${(err as Error).message}`;
+      const message = t().backupFailed((err as Error).message);
       this.setError(message);
       return { ok: false, error: 'failed', message };
     } finally {
@@ -295,7 +296,7 @@ export class BackupManager {
   start(): void {
     if (this.timer) return;
     const removed = cleanupTmpFiles(this.backupsDir);
-    if (removed > 0) logWarn(`Удалено временных файлов снимков: ${removed}`);
+    if (removed > 0) logWarn(`Removed temporary snapshot files: ${removed}`);
     this.firstTimer = setTimeout(() => {
       void this.checkSchedule();
     }, SCHEDULE_FIRST_MS);
@@ -354,11 +355,11 @@ export function snapshotBeforeMigration(
       /* временного файла могло не быть */
     }
     const reason = (err as Error).message.replace(/\.+$/, '');
-    throw new Error(`Не удалось сделать снимок перед миграцией: ${reason}. База не изменена.`);
+    throw new Error(`Could not take a snapshot before the migration: ${reason}. The database is unchanged.`);
   }
   prune(backupsDir, PRE_MIGRATION_RE, PRE_MIGRATION_LIMIT);
   const info: BackupInfo = { name, createdAt: new Date(now()).toISOString(), bytes: fileSize(file) };
-  log(`Снимок перед миграцией: ${name} (${info.bytes} байт)`);
+  log(`Snapshot before migration: ${name} (${info.bytes} bytes)`);
   return info;
 }
 

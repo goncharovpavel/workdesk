@@ -371,7 +371,7 @@ describe('скрипт ai:keywords', () => {
 
     const dry = cli(home, true);
     expect(dry.code).toBe(0);
-    expect(dry.out).toBe('Записей без ключевых слов: 1 (приватных и коротких заметок пропущено: 2). Уже в очереди: 1. Поставлено задач: 0 (проверка)');
+    expect(dry.out).toBe('Items without keywords: 1 (private items and short notes skipped: 2). Already queued: 1. Jobs queued: 0 (dry run)');
     expect(dry.out).not.toContain('Секретный заголовок-ZZZ');
     expect(dry.out).not.toContain('example.com');
     expect(jobSnapshot(t.db)).toEqual(before);
@@ -379,7 +379,7 @@ describe('скрипт ai:keywords', () => {
 
     const real = cli(home, false);
     expect(real.code).toBe(0);
-    expect(real.out).toBe('Записей без ключевых слов: 1 (приватных и коротких заметок пропущено: 2). Уже в очереди: 1. Поставлено задач: 1. Их выполнит запущенный сервер Workdesk, по одной.');
+    expect(real.out).toBe('Items without keywords: 1 (private items and short notes skipped: 2). Already queued: 1. Jobs queued: 1. The running Workdesk server will process them one by one.');
     expect(real.out).not.toContain('Секретный заголовок-ZZZ');
     expect(real.out).not.toContain('example.com');
     expect(t.s.jobs.get(eligible, 'ai')).toMatchObject({ status: 'pending', contentRev: t.s.repo.get(eligible)!.content_rev });
@@ -391,7 +391,7 @@ describe('скрипт ai:keywords', () => {
     // Повторный запуск без выполнения задач: выбирать нечего, в очереди уже две задачи.
     const again = cli(home, false);
     expect(again.code).toBe(0);
-    expect(again.out).toBe('Записей без ключевых слов: 0 (приватных и коротких заметок пропущено: 2). Уже в очереди: 2. Поставлено задач: 0. Их выполнит запущенный сервер Workdesk, по одной.');
+    expect(again.out).toBe('Items without keywords: 0 (private items and short notes skipped: 2). Already queued: 2. Jobs queued: 0. The running Workdesk server will process them one by one.');
     expect(t.s.jobs.get(eligible, 'ai')).toMatchObject({ status: 'pending' });
     fs.rmSync(home, { recursive: true, force: true });
   });
@@ -406,9 +406,9 @@ describe('скрипт ai:keywords', () => {
     writeHome(home, t.dataDir);
 
     const first = cli(home, false);
-    expect(first.out).toContain('Уже в очереди: 0. Поставлено задач: 1.');
+    expect(first.out).toContain('Already queued: 0. Jobs queued: 1.');
     const second = cli(home, false);
-    expect(second.out).toBe('Записей без ключевых слов: 0 (приватных и коротких заметок пропущено: 0). Уже в очереди: 1. Поставлено задач: 0. Их выполнит запущенный сервер Workdesk, по одной.');
+    expect(second.out).toBe('Items without keywords: 0 (private items and short notes skipped: 0). Already queued: 1. Jobs queued: 0. The running Workdesk server will process them one by one.');
     expect(t.s.jobs.get(id, 'ai')).toMatchObject({ status: 'pending' });
     // Постановка не изменила версию, с которой задача уже стоит.
     const job = t.s.jobs.get(id, 'ai')!;
@@ -428,7 +428,7 @@ describe('скрипт ai:keywords', () => {
 
     const result = cli(home, false);
     expect(result.code).toBe(0);
-    expect(result.out).toBe('Записей без ключевых слов: 1 (приватных и коротких заметок пропущено: 0). Уже в очереди: 0. Поставлено задач: 1. Их выполнит запущенный сервер Workdesk, по одной.');
+    expect(result.out).toBe('Items without keywords: 1 (private items and short notes skipped: 0). Already queued: 0. Jobs queued: 1. The running Workdesk server will process them one by one.');
     expect(t.s.jobs.get(id, 'ai')).toMatchObject({ status: 'pending', attempts: 0, lastError: null });
     expect(t.s.jobs.get(id, 'ai')?.contentRev).toBe(t.s.repo.get(id)!.content_rev);
     fs.rmSync(home, { recursive: true, force: true });

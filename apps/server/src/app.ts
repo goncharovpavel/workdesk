@@ -21,6 +21,9 @@ import { trackExtension } from './extension-version';
 import { logError } from './log';
 import { createServices, type Services } from './services';
 import { registerThumbs } from './thumbs';
+import { bindLanguage } from './settings/language';
+import { captureLanguage, registerLanguage } from './settings/routes';
+import { t } from './i18n';
 
 const VERSION: string = JSON.parse(
   fs.readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8'),
@@ -36,11 +39,13 @@ export type AppDeps = {
 
 export function createApp({ config, db, webDistDir, services }: AppDeps): Hono {
   const s = services ?? createServices(db, config);
+  bindLanguage(db);
   const app = new Hono();
   const schemaVersionQuery = db.prepare('SELECT max(version) FROM schema_migrations').pluck();
 
   app.use('*', accessControl({ port: config.port, token: config.token }));
   app.use('*', trackExtension(s.extension));
+  app.use('*', captureLanguage());
 
   app.get('/api/health', (c) => {
     const schemaVersion = (schemaVersionQuery.get() as number | null) ?? 0;
@@ -62,6 +67,7 @@ export function createApp({ config, db, webDistDir, services }: AppDeps): Hono {
   registerRules(app, s);
   registerBackups(app, { storage: s.storage, backup: s.backup });
   registerThumbs(app, { dataDir: config.dataDir });
+  registerLanguage(app);
 
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
   app.onError((err, c) => {
@@ -75,7 +81,7 @@ export function createApp({ config, db, webDistDir, services }: AppDeps): Hono {
     '*',
     serveStatic({ root }),
     serveStatic({ root, path: 'index.html' }),
-    (c) => c.text('Интерфейс не собран: выполните pnpm build:web', 503),
+    (c) => c.text(t().webNotBuilt, 503),
   );
 
   return app;

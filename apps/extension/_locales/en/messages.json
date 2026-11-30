@@ -1,0 +1,11 @@
+{
+  "extensionDescription": {
+    "message": "Saves a page to your personal Workdesk memory: link, card, text and thumbnail."
+  },
+  "actionTitle": {
+    "message": "Save page to Workdesk"
+  },
+  "commandSavePage": {
+    "message": "Save page to Workdesk"
+  }
+}

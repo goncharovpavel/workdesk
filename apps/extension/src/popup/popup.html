@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Workdesk</title>
@@ -68,18 +68,18 @@
 </style>
 </head>
 <body>
-<div id="status" role="status" data-tone="busy"><span id="status-icon" aria-hidden="true" hidden></span><span id="status-text">Сохраняю…</span></div>
+<div id="status" role="status" data-tone="busy"><span id="status-icon" aria-hidden="true" hidden></span><span id="status-text" data-i18n="popup.saving"></span></div>
 <div id="page" class="page-line" hidden></div>
 <div id="note" class="line" hidden></div>
 <div id="since" class="line" hidden></div>
 <div id="comments" class="line" hidden></div>
-<label for="why" id="why-field"><div class="why-label">Зачем?</div>
-<textarea id="why" maxlength="1000" placeholder="Необязательно. Enter — готово" spellcheck="true"></textarea></label>
-<label class="check" id="read-later-field"><input id="read-later" type="checkbox"> Прочитать позже</label>
+<label for="why" id="why-field"><div class="why-label" data-i18n="popup.why"></div>
+<textarea id="why" maxlength="1000" data-i18n-placeholder="popup.whyPlaceholder" spellcheck="true"></textarea></label>
+<label class="check" id="read-later-field"><input id="read-later" type="checkbox"> <span data-i18n="popup.readLater"></span></label>
 <div class="row">
-  <a id="open" href="#" hidden>Открыть в Workdesk</a>
-  <button id="update" type="button" hidden>Обновить закладку</button>
-  <button id="settings" type="button" hidden>Открыть настройки</button>
+  <a id="open" href="#" hidden data-i18n="popup.open"></a>
+  <button id="update" type="button" hidden data-i18n="popup.update"></button>
+  <button id="settings" type="button" hidden data-i18n="popup.settings"></button>
 </div>
 <script src="popup.js"></script>
 </body>

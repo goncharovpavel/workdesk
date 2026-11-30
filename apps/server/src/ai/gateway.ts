@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { t } from '../i18n';
 import { fetchTransport, streamTransport } from './transport';
 import type { ChatMessage, ChatResponse, StreamEvent, StreamTransport, Transport } from './types';
 
@@ -12,7 +13,7 @@ export type AiEndpoint = { baseUrl: string; apiKey: string; model: string };
 
 export class PrivateRecordError extends Error {
   constructor(readonly recordIds: string[]) {
-    super(`запрос к AI отменён: приватные или удалённые записи (${recordIds.length})`);
+    super(t().aiPrivateCancelled(recordIds.length));
     this.name = 'PrivateRecordError';
   }
 }
@@ -64,9 +65,9 @@ export class AiGateway {
   }
 
   async chat(req: GatewayRequest): Promise<ChatResponse> {
-    if (req.recordIds.length === 0) throw new Error('запрос к AI без списка записей');
+    if (req.recordIds.length === 0) throw new Error('AI request without a record list');
     const ep = this.endpoint();
-    if (ep.apiKey.trim() === '') throw new Error('AI не настроен');
+    if (ep.apiKey.trim() === '') throw new Error(t().aiNotConfigured);
     // Последняя проверка — синхронно, прямо перед вызовом транспорта: между ней и отправкой нет await.
     const blocked = this.blocked(req.recordIds);
     if (blocked.length > 0) throw new PrivateRecordError(blocked);
@@ -81,9 +82,9 @@ export class AiGateway {
    * прямо перед созданием потока транспорта — между ними нет `await`.
    */
   async *chatStream(req: GatewayRequest): AsyncGenerator<StreamEvent> {
-    if (req.recordIds.length === 0) throw new Error('запрос к AI без списка записей');
+    if (req.recordIds.length === 0) throw new Error('AI request without a record list');
     const ep = this.endpoint();
-    if (ep.apiKey.trim() === '') throw new Error('AI не настроен');
+    if (ep.apiKey.trim() === '') throw new Error(t().aiNotConfigured);
     const blocked = this.blocked(req.recordIds);
     if (blocked.length > 0) throw new PrivateRecordError(blocked);
     req.beforeSend?.();

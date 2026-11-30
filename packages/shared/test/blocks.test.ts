@@ -35,15 +35,15 @@ describe('validateBlocks', () => {
   });
 
   it('не по порядку', () => {
-    expect(validateBlocks([paragraph(10, 15), paragraph(0, 8)], TEXT)).toMatchObject({ ok: false, error: expect.stringContaining('порядку') });
+    expect(validateBlocks([paragraph(10, 15), paragraph(0, 8)], TEXT)).toMatchObject({ ok: false, error: expect.stringContaining('order') });
   });
 
   it('неизвестный тип', () => {
-    expect(validateBlocks([{ type: 'table', start: 0, end: 5 }], TEXT)).toMatchObject({ ok: false, error: expect.stringContaining('тип') });
+    expect(validateBlocks([{ type: 'table', start: 0, end: 5 }], TEXT)).toMatchObject({ ok: false, error: expect.stringContaining('type') });
   });
 
   it('уровень заголовка 5', () => {
-    expect(validateBlocks([{ type: 'heading', start: 0, end: 5, level: 5 }], TEXT)).toMatchObject({ ok: false, error: expect.stringContaining('уровень') });
+    expect(validateBlocks([{ type: 'heading', start: 0, end: 5, level: 5 }], TEXT)).toMatchObject({ ok: false, error: expect.stringContaining('level') });
   });
 
   it('depth 4', () => {
@@ -53,11 +53,11 @@ describe('validateBlocks', () => {
   it('лимит блоков', () => {
     const many = Array.from({ length: LIMITS.blocks + 1 }, (_, i) => paragraph(i, i + 1));
     const text = 'x'.repeat(LIMITS.blocks + 1);
-    expect(validateBlocks(many, text)).toMatchObject({ ok: false, error: expect.stringContaining('больше') });
+    expect(validateBlocks(many, text)).toMatchObject({ ok: false, error: expect.stringContaining('over') });
   });
 
   it('code вне блока и больше лимита отрезков', () => {
-    expect(validateBlocks([paragraph(0, 5, [[3, 8]])], TEXT)).toMatchObject({ ok: false, error: expect.stringContaining('вне блока') });
+    expect(validateBlocks([paragraph(0, 5, [[3, 8]])], TEXT)).toMatchObject({ ok: false, error: expect.stringContaining('outside the block') });
     const spans = Array.from({ length: LIMITS.blockCode + 1 }, (_, i): CodeSpan => [i * 2, i * 2 + 1]);
     expect(validateBlocks([paragraph(0, TEXT.length, spans)], TEXT)).toMatchObject({ ok: false, error: expect.stringContaining('code') });
   });

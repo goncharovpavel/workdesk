@@ -1,6 +1,7 @@
 import type { JobKind } from '@workdesk/shared';
 import { logError } from '../log';
 import type { Job, JobQueue } from './queue';
+import { t } from '../i18n';
 
 /**
  * Цикл одного вида задач: берёт по одной задаче с наступившим `run_after`. Будится при постановке,
@@ -52,8 +53,8 @@ export class Runner {
       await this.handle(job);
     } catch (err) {
       // Обработчик сам пишет итог; сюда попадает только неожиданный сбой — повтор по расписанию.
-      this.log(`[workdesk] задача ${this.kind} ${job.recordId}: ${(err as Error).message}`);
-      this.queue.fail(job, `сбой обработки: ${(err as Error).message}`, { retryable: true });
+      this.log(`[workdesk] job ${this.kind} ${job.recordId}: ${(err as Error).message}`);
+      this.queue.fail(job, t().jobFailed((err as Error).message), { retryable: true });
     } finally {
       this.current = null;
     }
@@ -79,7 +80,7 @@ export class Runner {
         try {
           worked = await this.tick();
         } catch (err) {
-          this.log(`[workdesk] цикл ${this.kind}: ${(err as Error).message}`);
+          this.log(`[workdesk] loop ${this.kind}: ${(err as Error).message}`);
         }
         if (!worked && this.running) await this.sleep();
       }

@@ -188,7 +188,7 @@ describe('эмбеддинги записи', () => {
 
   it('modelPrecheck: не arm64 и нет файлов — понятная причина', () => {
     expect(modelPrecheck('gemma-q4', '/нет/такой/папки', 'x64')).toMatch(/arm64/);
-    expect(modelPrecheck('gemma-q4', '/нет/такой/папки', 'arm64')).toMatch(/нет файлов модели.*model_q4\.onnx/);
+    expect(modelPrecheck('gemma-q4', '/нет/такой/папки', 'arm64')).toMatch(/model files missing.*model_q4\.onnx/);
   });
 });
 

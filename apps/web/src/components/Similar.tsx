@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SimilarResponse } from '@workdesk/shared';
 import { fetchSimilar } from '../api';
-import { SIMILAR_EMPTY_TEXT, SIMILAR_PENDING_TEXT, SIMILAR_TITLE, SIMILAR_UNAVAILABLE_TEXT, listDate, recordMeta } from '../format';
+import { similarEmptyText, similarPendingText, similarTitle, similarUnavailableText, listDate, recordMeta } from '../format';
 import { Link } from './Link';
 import { MetaParts } from './MetaParts';
 
@@ -34,13 +34,13 @@ export function Similar({ recordId }: { recordId: string }) {
 
   return (
     <section className="similar">
-      <h2>{SIMILAR_TITLE}</h2>
+      <h2>{similarTitle()}</h2>
       {result === null ? null : result.state === 'pending' ? (
-        <p className="hint similar-state">{SIMILAR_PENDING_TEXT}</p>
+        <p className="hint similar-state">{similarPendingText()}</p>
       ) : result.state === 'unavailable' ? (
-        <p className="hint similar-state">{SIMILAR_UNAVAILABLE_TEXT}</p>
+        <p className="hint similar-state">{similarUnavailableText()}</p>
       ) : result.items.length === 0 ? (
-        <p className="hint similar-state">{SIMILAR_EMPTY_TEXT}</p>
+        <p className="hint similar-state">{similarEmptyText()}</p>
       ) : (
         <ul className="similar-list">
           {result.items.map((item) => {

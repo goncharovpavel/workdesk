@@ -5,7 +5,8 @@ import { deliver, deliverMeta, deliverSelection, sendOutcomeOf, type DeliverDeps
 import { parseMessage, type BackgroundMessage, type SaveResult } from './messages';
 import { Queue, type SendOutcome } from './queue';
 import { replaceHeld, saveMeta, saveTab, type SaveEnv } from './save';
-import { MENU_ITEMS, MENU_SAVE_PAGE } from './menus';
+import { LANGUAGE_KEY, initLanguage, rememberLanguage } from '../i18n';
+import { MENU_SAVE_PAGE, menuItems } from './menus';
 import { MENU_REMEMBER_SELECTION, readSelection, rememberSelection, type SelectionDeps } from './selection';
 import { loadSettings } from './settings';
 import { openStore, type QueueOp } from './store';
@@ -17,7 +18,12 @@ const FLUSH_ALARM = 'flush';
 const SERVER_ORIGINS = ['http://localhost/*', 'http://127.0.0.1/*'];
 const log = (message: string): void => console.log(`[workdesk] ${message}`);
 
-const deliverDeps: DeliverDeps = { fetch: (url, init) => fetch(url, init), sleep: (ms) => new Promise((r) => setTimeout(r, ms)) };
+const deliverDeps: DeliverDeps = {
+  fetch: (url, init) => fetch(url, init),
+  sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+  // Язык приложения приходит заголовком любого ответа сервера; смену подхватывает `storage.onChanged` ниже.
+  onLanguage: (value) => void rememberLanguage(browser.storage.local, value).catch(() => undefined),
+};
 
 async function sendOp(op: QueueOp, options: { retry: boolean }): Promise<SendOutcome> {
   const settings = await loadSettings(browser.storage.local);
@@ -57,7 +63,7 @@ const captureDeps = (): CaptureDeps => ({
   makeThumbnail,
   injectPage: async (tabId) => {
     const [result] = await browser.scripting.executeScript({ target: { tabId }, files: ['page.js'] });
-    if (!result || result.error || !result.result) throw new Error('снимок страницы не получен');
+    if (!result || result.error || !result.result) throw new Error('page snapshot not received');
     return result.result as PageSnapshot;
   },
   tabState: async (tabId) => {
@@ -128,8 +134,8 @@ browser.runtime.onMessage.addListener((message: unknown, sender: browser.runtime
   const msg = parseMessage(message);
   if (!msg) return undefined;
   return handle(msg).catch((err: unknown) => {
-    log(`сообщение ${msg.type}: ${err instanceof Error ? err.message : String(err)}`);
-    throw new Error('ошибка фона');
+    log(`message ${msg.type}: ${err instanceof Error ? err.message : String(err)}`);
+    throw new Error('background error');
   });
 });
 
@@ -141,7 +147,7 @@ browser.menus.onClicked.addListener((info, tab) => {
       { tabId: tab.id, frameId: info.frameId ?? 0, selectionText: info.selectionText, tabUrl: tab.url, tabTitle: tab.title },
       env,
       selectionDeps,
-    ).catch((err: unknown) => log(`выделение: ${err instanceof Error ? err.message : String(err)}`));
+    ).catch((err: unknown) => log(`selection: ${err instanceof Error ? err.message : String(err)}`));
     return;
   }
   if (info.menuItemId !== MENU_SAVE_PAGE) return;
@@ -153,17 +159,30 @@ browser.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === FLUSH_ALARM) void queue.flush();
 });
 
+function createMenus(): Promise<void> {
+  return browser.menus.removeAll().then(() => {
+    for (const item of menuItems()) browser.menus.create({ ...item, contexts: [...item.contexts] });
+  });
+}
+
+/** Язык плагина: из `storage.local`, до первого ответа сервера — язык Firefox. */
+const languageReady = initLanguage(browser.storage.local, () => browser.i18n.getUILanguage()).catch(() => undefined);
+
 function startup(): void {
-  void browser.menus
-    .removeAll()
-    .then(() => {
-      for (const item of MENU_ITEMS) browser.menus.create({ ...item, contexts: [...item.contexts] });
-    });
+  void languageReady.then(createMenus);
   void queue
     .pruneHeld()
     .catch(() => 0)
     .then(() => queue.flush());
 }
+
+// Язык сменился (сервер прислал новый): пункты меню и подсказка кнопки — заново.
+browser.storage.onChanged.addListener((changes) => {
+  if (!(LANGUAGE_KEY in changes)) return;
+  void initLanguage(browser.storage.local, () => browser.i18n.getUILanguage())
+    .then(() => Promise.all([createMenus(), queue.status().then((s) => showQueueCount(browser.action, s.count))]))
+    .catch(() => undefined);
+});
 
 // Фон загружен (в том числе после выгрузки event page): alarm сверяется с очередью.
 void queue.settle().catch(() => undefined);

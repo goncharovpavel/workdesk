@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   AiHttpError,
   AiNetworkError,
@@ -31,14 +32,14 @@ export async function fetchTransport(req: ChatRequest): Promise<ChatResponse> {
     });
   } catch (err) {
     const e = err as Error;
-    if (e.name === 'TimeoutError' || e.name === 'AbortError') throw new AiNetworkError(`AI: нет ответа за ${Math.round(req.timeoutMs / 1000)} с`);
-    throw new AiNetworkError(`AI: сеть недоступна (${e.message})`);
+    if (e.name === 'TimeoutError' || e.name === 'AbortError') throw new AiNetworkError(t().aiNoReply(Math.round(req.timeoutMs / 1000)));
+    throw new AiNetworkError(t().aiNetwork(e.message));
   }
   let text: string;
   try {
     text = await res.text();
   } catch (err) {
-    throw new AiNetworkError(`AI: ответ оборвался (${(err as Error).message})`);
+    throw new AiNetworkError(t().aiReplyBroken((err as Error).message));
   }
   if (!res.ok) {
     let detail = '';
@@ -54,7 +55,7 @@ export async function fetchTransport(req: ChatRequest): Promise<ChatResponse> {
   try {
     body = JSON.parse(text);
   } catch {
-    throw new AiNetworkError('AI: ответ API не JSON');
+    throw new AiNetworkError(t().aiNotJson);
   }
   const choice = Array.isArray(body.choices) ? body.choices[0] : undefined;
   const content = typeof choice?.message?.content === 'string' ? choice.message.content : null;
@@ -66,7 +67,7 @@ export async function fetchTransport(req: ChatRequest): Promise<ChatResponse> {
 }
 
 function abortError(): Error {
-  const err = new Error('AI: запрос отменён');
+  const err = new Error(t().aiAborted);
   err.name = 'AbortError';
   return err;
 }
@@ -102,11 +103,11 @@ export function createStreamTransport(options: { idleMs?: number; totalMs?: numb
 
     const classify = (err: unknown): Error => {
       if (abortKind === 'external' || req.signal?.aborted) return abortError();
-      if (abortKind === 'idle') return new AiNetworkError('AI: не отвечает');
-      if (abortKind === 'total') return new AiNetworkError(`AI: ответ дольше ${Math.round(totalMs / 1000)} с`);
+      if (abortKind === 'idle') return new AiNetworkError(t().aiSilent);
+      if (abortKind === 'total') return new AiNetworkError(t().aiTooLong(Math.round(totalMs / 1000)));
       const e = err as Error;
-      if (e.name === 'TimeoutError' || e.name === 'AbortError') return new AiNetworkError(`AI: нет ответа за ${Math.round(totalMs / 1000)} с`);
-      return new AiNetworkError(`AI: сеть недоступна (${e.message})`);
+      if (e.name === 'TimeoutError' || e.name === 'AbortError') return new AiNetworkError(t().aiNoReply(Math.round(totalMs / 1000)));
+      return new AiNetworkError(t().aiNetwork(e.message));
     };
 
     let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
@@ -145,8 +146,8 @@ export function createStreamTransport(options: { idleMs?: number; totalMs?: numb
         throw new AiHttpError(res.status, redactKey(detail, req.apiKey).slice(0, 300));
       }
       const contentType = res.headers.get('content-type')?.toLowerCase() ?? '';
-      if (!contentType.includes('text/event-stream')) throw new AiNetworkError('AI: ответ не потоковый');
-      if (!res.body) throw new AiNetworkError('AI: ответ без тела');
+      if (!contentType.includes('text/event-stream')) throw new AiNetworkError(t().aiNotStream);
+      if (!res.body) throw new AiNetworkError(t().aiNoBody);
 
       reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -179,7 +180,7 @@ export function createStreamTransport(options: { idleMs?: number; totalMs?: numb
           else if (typeof parsed.error === 'object' && typeof (parsed.error as { message?: unknown }).message === 'string') {
             detail = (parsed.error as { message: string }).message;
           }
-          throw new AiNetworkError(`AI: ошибка потока${detail ? `: ${redactKey(detail, req.apiKey).slice(0, 300)}` : ''}`);
+          throw new AiNetworkError(t().aiStreamError(detail ? `: ${redactKey(detail, req.apiKey).slice(0, 300)}` : ''));
         }
         const events: StreamEvent[] = [];
         const choice = Array.isArray(parsed.choices) ? parsed.choices[0] : undefined;
@@ -213,7 +214,7 @@ export function createStreamTransport(options: { idleMs?: number; totalMs?: numb
       if (!done && buffer.trim() !== '') {
         for (const event of handleLine(buffer)) yield event;
       }
-      if (!done && finishReason === null) throw new AiNetworkError('AI: ответ оборван');
+      if (!done && finishReason === null) throw new AiNetworkError(t().aiStreamCut);
       finished = true;
       yield { type: 'done', finishReason, model };
     } finally {

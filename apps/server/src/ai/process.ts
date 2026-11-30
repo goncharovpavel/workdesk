@@ -5,6 +5,8 @@ import type { RecordRow, RecordsRepo } from '../records/repo';
 import { PrivateRecordError, type AiGateway } from './gateway';
 import { buildKeywordsMessages, buildMessages, type PromptInput } from './prompt';
 import { AiHttpError, AiNetworkError } from './types';
+import { t } from '../i18n';
+import { getLanguage } from '../settings/language';
 
 /**
  * Задача `ai` целиком: запрос (через шлюз), проверка ответа по схеме с повторами, запись результата одной транзакцией.
@@ -107,7 +109,8 @@ export class AiProcessor {
       return this.runKeywords(job, row, input);
     }
 
-    const messages = buildMessages(input);
+    const lang = getLanguage();
+    const messages = buildMessages(input, lang);
     let result: AiResult | null = null;
     let model = this.gateway.model();
     let lastProblem = '';
@@ -131,15 +134,15 @@ export class AiProcessor {
         return this.failure(job, err);
       }
       if (finish === 'length') {
-        lastProblem = 'ответ обрезан (finish_reason: length)';
+        lastProblem = t().aiCutOff;
         continue;
       }
-      const checked = validateAiResult(content ?? '', { askType, knownType: row.type, note, selectionNote: row.note_source === 'selection' });
+      const checked = validateAiResult(content ?? '', { askType, knownType: row.type, note, selectionNote: row.note_source === 'selection', lang });
       if (checked.ok) result = checked.value;
       else lastProblem = checked.error;
     }
     if (result === null) {
-      this.jobs.fail(job, `ответ AI не по схеме (${SCHEMA_RETRIES + 1} запроса): ${lastProblem}`, { retryable: false });
+      this.jobs.fail(job, t().aiSchema(SCHEMA_RETRIES + 1, lastProblem), { retryable: false });
       return 'error';
     }
     if (this.write(job, result, model, { askedType: askType, type: row.type })) return 'done';
@@ -149,7 +152,7 @@ export class AiProcessor {
 
   /** Запрос только за ключевыми словами: остальные поля результата не трогаются, векторы не пересчитываются. */
   private async runKeywords(job: Job, row: RecordRow, input: PromptInput): Promise<AiOutcome> {
-    const messages = buildKeywordsMessages(input);
+    const messages = buildKeywordsMessages(input, getLanguage());
     let keywords: string[] | null = null;
     let lastProblem = '';
     for (let i = 0; i <= SCHEMA_RETRIES && keywords === null; i++) {
@@ -170,7 +173,7 @@ export class AiProcessor {
         return this.failure(job, err);
       }
       if (finish === 'length') {
-        lastProblem = 'ответ обрезан (finish_reason: length)';
+        lastProblem = t().aiCutOff;
         continue;
       }
       const checked = validateKeywordsResult(content ?? '');
@@ -178,7 +181,7 @@ export class AiProcessor {
       else lastProblem = checked.error;
     }
     if (keywords === null) {
-      this.jobs.fail(job, `ответ AI не по схеме (${SCHEMA_RETRIES + 1} запроса): ${lastProblem}`, { retryable: false });
+      this.jobs.fail(job, t().aiSchema(SCHEMA_RETRIES + 1, lastProblem), { retryable: false });
       return 'error';
     }
     if (this.writeKeywords(job, keywords)) return 'done';

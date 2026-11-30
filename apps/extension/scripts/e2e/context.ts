@@ -448,7 +448,7 @@ export class Browser {
   }
 
   /** Ждёт, пока статус окошка не станет итоговым (не «Сохраняю…»/«Обновляю…»). */
-  async waitPopup(timeoutMs = 30_000, done = (s: PopupState) => s.open && s.status !== 'Сохраняю…' && s.status !== 'Обновляю…'): Promise<PopupState> {
+  async waitPopup(timeoutMs = 30_000, done = (s: PopupState) => s.open && s.status !== '' && s.status !== 'Сохраняю…' && s.status !== 'Обновляю…'): Promise<PopupState> {
     const deadline = Date.now() + timeoutMs;
     let last = await this.popupState();
     while (!done(last) && Date.now() < deadline) {

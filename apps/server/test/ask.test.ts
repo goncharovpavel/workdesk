@@ -77,7 +77,7 @@ describe('потоковый шлюз', () => {
     const id = await saveBookmark(t.app);
     await expect(
       t.s.answers.chatStream({ recordIds: [], messages: [{ role: 'user', content: 'x' }], maxTokens: 10, json: false, timeoutMs: 1000 }).next(),
-    ).rejects.toThrow(/без списка записей/);
+    ).rejects.toThrow(/without a record list/);
     await expect(
       t.s.answers.chatStream({ recordIds: [id], messages: [{ role: 'user', content: 'x' }], maxTokens: 10, json: false, timeoutMs: 1000 }).next(),
     ).rejects.toThrow(/не настроен/);

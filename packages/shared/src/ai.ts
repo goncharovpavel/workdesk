@@ -1,4 +1,5 @@
 import { isRecord } from './capture';
+import type { Lang } from './lang';
 
 /** Типы записей, результат AI-обработки, его проверка и ответы API обработки. */
 
@@ -12,24 +13,8 @@ export type RuleType = (typeof RULE_TYPES)[number];
 /** Откуда тип: правило домена, AI, ручной выбор (этап 6), вид «заметка». */
 export type TypeSource = 'rule' | 'ai' | 'manual' | 'note';
 
-export const TYPE_LABELS: Record<RecordType, string> = {
-  article: 'статья',
-  discussion: 'обсуждение',
-  service: 'сервис',
-  tool: 'инструмент',
-  note: 'заметка',
-  other: 'другое',
-};
-
 export const PRICING = ['free', 'paid', 'freemium', 'open-source'] as const;
 export type Pricing = (typeof PRICING)[number];
-
-export const PRICING_LABELS: Record<Pricing, string> = {
-  free: 'бесплатный',
-  paid: 'платный',
-  freemium: 'бесплатный с платными функциями',
-  'open-source': 'open-source',
-};
 
 /** Поля по типу: сервис и инструмент — what, useFor, pricing; обсуждение — about, keyPoints. */
 export type AiFields = {
@@ -86,9 +71,18 @@ export type AiValidateOptions = {
   note: boolean;
   /** Заметка из выделения: просим и сохраняем заголовок. */
   selectionNote?: boolean;
+  /** Язык пересказа: `ru` (по умолчанию) или `en`. */
+  lang?: Lang;
 };
 
 const CYRILLIC = /\p{Script=Cyrillic}/u;
+const CYRILLIC_G = /\p{Script=Cyrillic}/gu;
+const LATIN_G = /\p{Script=Latin}/gu;
+
+/** Английский пересказ: кириллицы не больше, чем латиницы. */
+function isEnglishText(text: string): boolean {
+  return (text.match(CYRILLIC_G)?.length ?? 0) <= (text.match(LATIN_G)?.length ?? 0);
+}
 
 function cleanString(value: unknown, max: number): string | null {
   if (typeof value !== 'string') return null;
@@ -122,19 +116,19 @@ function cleanKeywords(value: unknown): string[] {
 export function validateAiResult(raw: unknown, opts: AiValidateOptions): { ok: true; value: AiResult } | Fail {
   let body: unknown = raw;
   if (typeof raw === 'string') {
-    if (raw.trim() === '') return fail('пустой ответ');
+    if (raw.trim() === '') return fail('empty response');
     try {
       body = JSON.parse(raw);
     } catch {
-      return fail('ответ не JSON');
+      return fail('response is not JSON');
     }
   }
-  if (!isRecord(body)) return fail('ответ не объект');
+  if (!isRecord(body)) return fail('response is not an object');
 
   let type: RecordType | null = opts.knownType;
   const result: AiResult = { title: null, summary: '', tags: [], fields: {}, keywords: [] };
   if (opts.askType && !opts.note) {
-    if (typeof body.type !== 'string' || !(RULE_TYPES as readonly string[]).includes(body.type)) return fail('неверный type');
+    if (typeof body.type !== 'string' || !(RULE_TYPES as readonly string[]).includes(body.type)) return fail('invalid type');
     type = body.type as RuleType;
     result.type = type as RuleType;
   }
@@ -142,46 +136,48 @@ export function validateAiResult(raw: unknown, opts: AiValidateOptions): { ok: t
 
   if (!opts.note || opts.selectionNote === true) {
     const title = cleanString(body.title, AI_LIMITS.title);
-    if (title === null) return fail('неверный title');
+    if (title === null) return fail('invalid title');
     result.title = title;
   }
 
   const summary = cleanString(body.summary, AI_LIMITS.summary);
-  if (summary === null) return fail('неверный summary');
-  if (!CYRILLIC.test(summary)) return fail('summary не на русском');
+  if (summary === null) return fail('invalid summary');
+  if (opts.lang === 'en') {
+    if (!isEnglishText(summary)) return fail('summary is not in English');
+  } else if (!CYRILLIC.test(summary)) return fail('summary is not in Russian');
   result.summary = summary;
 
-  if (!Array.isArray(body.tags)) return fail('неверные tags');
+  if (!Array.isArray(body.tags)) return fail('invalid tags');
   const tags: string[] = [];
   for (const t of body.tags) {
     const tag = cleanString(t, AI_LIMITS.tag);
-    if (tag === null) return fail('неверный тег');
+    if (tag === null) return fail('invalid tag');
     const lower = tag.toLowerCase();
     if (!tags.includes(lower)) tags.push(lower);
   }
-  if (tags.length < 1 || tags.length > AI_LIMITS.tags) return fail(`тегов ${tags.length}, нужно 1–${AI_LIMITS.tags}`);
+  if (tags.length < 1 || tags.length > AI_LIMITS.tags) return fail(`${tags.length} tags, need 1–${AI_LIMITS.tags}`);
   result.tags = tags;
 
   if (type === 'service' || type === 'tool') {
     const what = cleanString(body.what, AI_LIMITS.field);
     const useFor = cleanString(body.useFor, AI_LIMITS.field);
-    if (what === null) return fail('неверный what');
-    if (useFor === null) return fail('неверный useFor');
+    if (what === null) return fail('invalid what');
+    if (useFor === null) return fail('invalid useFor');
     let pricing: Pricing | null = null;
     if (body.pricing !== undefined && body.pricing !== null) {
-      if (typeof body.pricing !== 'string' || !(PRICING as readonly string[]).includes(body.pricing)) return fail('неверный pricing');
+      if (typeof body.pricing !== 'string' || !(PRICING as readonly string[]).includes(body.pricing)) return fail('invalid pricing');
       pricing = body.pricing as Pricing;
     }
     result.fields = { what, useFor, pricing };
   } else if (type === 'discussion') {
     const about = cleanString(body.about, AI_LIMITS.field);
-    if (about === null) return fail('неверный about');
+    if (about === null) return fail('invalid about');
     const rawPoints = body.keyPoints ?? [];
-    if (!Array.isArray(rawPoints) || rawPoints.length > AI_LIMITS.keyPoints) return fail('неверные keyPoints');
+    if (!Array.isArray(rawPoints) || rawPoints.length > AI_LIMITS.keyPoints) return fail('invalid keyPoints');
     const keyPoints: string[] = [];
     for (const p of rawPoints) {
       const point = cleanString(p, AI_LIMITS.keyPoint);
-      if (point === null) return fail('неверный пункт keyPoints');
+      if (point === null) return fail('invalid keyPoints item');
       keyPoints.push(point);
     }
     result.fields = { about, keyPoints };
@@ -197,16 +193,16 @@ export function validateAiResult(raw: unknown, opts: AiValidateOptions): { ok: t
 export function validateKeywordsResult(raw: unknown): { ok: true; value: string[] } | Fail {
   let body: unknown = raw;
   if (typeof raw === 'string') {
-    if (raw.trim() === '') return fail('пустой ответ');
+    if (raw.trim() === '') return fail('empty response');
     try {
       body = JSON.parse(raw);
     } catch {
-      return fail('ответ не JSON');
+      return fail('response is not JSON');
     }
   }
-  if (!isRecord(body)) return fail('ответ не объект');
+  if (!isRecord(body)) return fail('response is not an object');
   const keywords = cleanKeywords(body.keywords);
-  if (keywords.length === 0) return fail('нет keywords');
+  if (keywords.length === 0) return fail('no keywords');
   return { ok: true, value: keywords };
 }
 
@@ -251,7 +247,7 @@ export type RuleItem = { domain: string; type: RuleType; createdAt: string };
 
 export function validateRetryRequest(body: unknown): { ok: true; value: RetryRequest } | Fail {
   if (body === undefined || body === null) return { ok: true, value: {} };
-  if (!isRecord(body)) return fail('тело не объект');
+  if (!isRecord(body)) return fail('body is not an object');
   const value: RetryRequest = {};
   if (body.recordId !== undefined) {
     if (typeof body.recordId !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(body.recordId)) return fail('recordId');

@@ -1,5 +1,7 @@
-import { TYPE_LABELS, type AskMode, type AskSource, type ListItem } from '@workdesk/shared';
+import { type Lang, type AskMode, type AskSource, type ListItem } from '@workdesk/shared';
 import { sanitize } from '../ai/prompt';
+import { t } from '../i18n';
+import { getLanguage } from '../settings/language';
 import type { EmbedService } from '../embed/service';
 import type { RecordsRepo } from '../records/repo';
 import { searchRecords, type VectorHit } from '../search/hybrid';
@@ -36,6 +38,8 @@ export type AskContextDeps = {
   aiConfigured?: boolean;
   /** Строгий поиск без мягкого добора — для замера. */
   soft?: boolean;
+  /** Язык подписей источника; по умолчанию — сохранённый в базе. */
+  lang?: Lang;
 };
 
 const DELIMITERS: [RegExp, string][] = [
@@ -62,13 +66,14 @@ function headChars(text: string, max: number): string {
   return cut;
 }
 
-function sourceBlock(s: Omit<AskContextSource, 'block'>): string {
-  const lines = [`<<<SOURCE ${s.n}`, `Заголовок: ${sanitizeAsk(s.title)}`];
-  if (s.host) lines.push(`Сайт: ${sanitizeAsk(s.host)}`);
-  if (s.type !== '') lines.push(`Тип: ${s.type}`);
-  if (s.summary) lines.push(`Пересказ: ${sanitizeAsk(s.summary)}`);
+function sourceBlock(s: Omit<AskContextSource, 'block'>, lang: Lang): string {
+  const label = t(lang).askLabels;
+  const lines = [`<<<SOURCE ${s.n}`, `${label.title}: ${sanitizeAsk(s.title)}`];
+  if (s.host) lines.push(`${label.site}: ${sanitizeAsk(s.host)}`);
+  if (s.type !== '') lines.push(`${label.type}: ${s.type}`);
+  if (s.summary) lines.push(`${label.summary}: ${sanitizeAsk(s.summary)}`);
   s.fragments.forEach((fragment, i) => {
-    lines.push(i === 0 ? 'Фрагмент:' : 'Фрагмент 2:');
+    lines.push(`${i === 0 ? label.fragment : label.fragment2}:`);
     lines.push(sanitizeAsk(fragment));
   });
   lines.push(`SOURCE ${s.n}>>>`);
@@ -115,6 +120,7 @@ function visibleIds(repo: RecordsRepo, ids: string[]): Set<string> {
 }
 
 export async function buildAskContext(deps: AskContextDeps, question: string): Promise<AskContext> {
+  const lang = deps.lang ?? getLanguage();
   const parsed = parseQuery(question);
   // Вопрос из одних служебных слов не о чем искать: источников нет, AI не вызывается.
   if (parsed.content.length === 0) return { mode: 'fts', sources: [], chars: 0 };
@@ -152,11 +158,11 @@ export async function buildAskContext(deps: AskContextDeps, question: string): P
       host: item.host ?? null,
       kind: item.kind,
       // Тип не определён — строки «Тип:» в сообщении модели нет.
-      type: item.type ? TYPE_LABELS[item.type] : '',
+      type: item.type ? t(lang).typeLabels[item.type] : '',
       summary,
       fragments,
     };
-    const block = sourceBlock(partial);
+    const block = sourceBlock(partial, lang);
     // Не помещается — запись не берётся, список обрывается.
     if (chars + block.length > ASK_CONTEXT_CHARS) break;
     chars += block.length;

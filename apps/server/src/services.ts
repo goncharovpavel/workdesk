@@ -15,6 +15,7 @@ import { NotesRepo } from './notes/repo';
 import { RecordsRepo } from './records/repo';
 import { RulesRepo } from './rules/repo';
 import { StorageService } from './storage';
+import { bindLanguage } from './settings/language';
 
 /**
  * Всё, что живёт в процессе сервера: репозитории, очередь, AI, эмбеддинги и два цикла (embed, ai).
@@ -85,6 +86,7 @@ export function backfill(repo: RecordsRepo): number {
 }
 
 export function createServices(db: Database.Database, config: Config, o: ServicesOptions = {}): Services {
+  bindLanguage(db);
   const jobs = new JobQueue(db, { now: o.now, retryDelaysMs: o.retryDelaysMs });
   let repo: RecordsRepo;
   const rules = new RulesRepo(db, { schedule: (id) => repo.schedule(id, { embed: false }) });

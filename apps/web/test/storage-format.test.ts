@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BACKUP_BUSY_TEXT,
-  BACKUP_EMPTY_TEXT,
-  EMBED_STATE_LABELS,
-  STORAGE_HINT,
+  backupBusyText,
+  backupEmptyText,
+  embedStateLabel,
+  storageHint,
   backupDoneText,
   backupFailureText,
   embedStateText,
@@ -78,7 +78,7 @@ describe('склонения и строки раздела «Данные»', (
   });
 
   it('смысловой поиск: четыре состояния, модель в скобках, причина у недоступной', () => {
-    expect(EMBED_STATE_LABELS.loaded).toBe('модель загружена');
+    expect(embedStateLabel('loaded')).toBe('модель загружена');
     expect(embedStateText({ model: 'gemma-q4', state: 'loaded', reason: null })).toBe('модель загружена (gemma-q4)');
     expect(embedStateText({ model: 'gemma-q4', state: 'loading', reason: null })).toBe('модель загружается… (gemma-q4)');
     expect(embedStateText({ model: 'gemma-q4', state: 'idle', reason: null })).toBe('модель не загружена — загрузится при первом поиске (gemma-q4)');
@@ -93,8 +93,8 @@ describe('склонения и строки раздела «Данные»', (
   it('последний снимок и подсказка', () => {
     expect(formatDateTime(new Date(2026, 2, 1, 14, 5).toISOString())).toBe('1 марта 2026, 14:05');
     expect(formatDateTime(null)).toBe('');
-    expect(BACKUP_EMPTY_TEXT).toBe('Снимков ещё нет');
-    expect(STORAGE_HINT).toBe(
+    expect(backupEmptyText()).toBe('Снимков ещё нет');
+    expect(storageHint()).toBe(
       'Снимок базы делается раз в сутки, хранятся последние 3. Миниатюры в снимок не входят. Копию папки данных на другой диск (Time Machine) делайте сами.',
     );
   });
@@ -106,6 +106,6 @@ describe('тексты кнопки снимка', () => {
     expect(backupFailureText(409)).toBe('Снимок уже делается');
     expect(backupFailureText(507, 1536)).toBe('Мало места на диске: свободно 1,5 КБ');
     expect(backupFailureText(0)).toBe('Снимок не сделан: сервер недоступен');
-    expect(BACKUP_BUSY_TEXT).toBe('Делаю снимок…');
+    expect(backupBusyText()).toBe('Делаю снимок…');
   });
 });

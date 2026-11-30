@@ -23,7 +23,7 @@ async function state(b: Browser): Promise<ThemeState> {
     paper: getComputedStyle(document.body).backgroundColor,
     attr: document.documentElement.getAttribute('data-theme'),
     stored: localStorage.getItem(${JSON.stringify(KEY)}),
-    pressed: [...document.querySelectorAll('.theme-option[aria-pressed="true"]')].map((el) => el.textContent.trim()),
+    pressed: [...document.querySelectorAll('.theme-option:not(.language-option)[aria-pressed="true"]')].map((el) => el.textContent.trim()),
     firstH2: document.querySelector('main h2')?.textContent?.trim() ?? '',
   };`);
 }
@@ -33,7 +33,7 @@ async function waitPaper(b: Browser, paper: string): Promise<boolean> {
 }
 
 async function clickOption(b: Browser, label: string): Promise<void> {
-  await b.content(`[...document.querySelectorAll('.theme-option')].find((el) => el.textContent.trim() === arguments[0])?.click(); return true;`, [label]);
+  await b.content(`[...document.querySelectorAll('.theme-option:not(.language-option)')].find((el) => el.textContent.trim() === arguments[0])?.click(); return true;`, [label]);
 }
 
 export async function themeCheck(b: Browser): Promise<{ ok: boolean; checks: Checks; screenshots: string[] }> {

@@ -38,7 +38,7 @@ export type QueueDeps = {
 
 export class QueueFullError extends Error {
   constructor() {
-    super('очередь переполнена');
+    super('queue is full');
     this.name = 'QueueFullError';
   }
 }
@@ -172,10 +172,10 @@ export class Queue {
           return { kind: 'delivered', response: outcome.response };
         case 'drop':
           await this.deps.store.deleteOp(fresh.opId);
-          this.deps.log?.(`очередь: ${fresh.kind} удалена: ${outcome.error}`);
+          this.deps.log?.(`queue: ${fresh.kind} dropped: ${outcome.error}`);
           return { kind: 'dropped', error: outcome.error, status: outcome.status };
         default: {
-          const error = outcome.kind === 'bad_token' ? 'неверный токен' : outcome.error;
+          const error = outcome.kind === 'bad_token' ? 'code:bad_token' : outcome.error;
           // Операцию могли слить (meta) за время отправки: берём текущую версию.
           const current = (await this.deps.store.getOp(fresh.opId)) ?? fresh;
           await this.deps.store.putOp({ ...current, attempts: current.attempts + 1, lastError: error });
@@ -243,7 +243,7 @@ export class Queue {
         todo.splice(i, 1);
         const result = await this.sendOne(op, { retry: false });
         if (result.kind === 'queued' || result.kind === 'bad_token') {
-          report.stoppedBy = result.kind === 'bad_token' ? 'неверный токен' : result.error;
+          report.stoppedBy = result.kind === 'bad_token' ? 'code:bad_token' : result.error;
           break;
         }
         if (result.kind === 'delivered') report.sent += 1;

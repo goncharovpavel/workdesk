@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en" data-i18n-title="htmlTitle.options">
 <head>
 <meta charset="utf-8">
-<title>Workdesk — настройки</title>
+<title>Workdesk</title>
 <style>
   @font-face {
     font-family: 'Golos Text Variable';
@@ -68,21 +68,21 @@
 </head>
 <body>
 <h1>Workdesk</h1>
-<label for="server">Адрес сервера</label>
+<label for="server" data-i18n="options.server"></label>
 <input id="server" type="url" placeholder="http://127.0.0.1:4791" autocomplete="off" spellcheck="false">
-<label for="token">Токен</label>
+<label for="token" data-i18n="options.token"></label>
 <input id="token" type="password" autocomplete="off" spellcheck="false">
-<p class="hint">Токен — поле "token" в ~/Workdesk/config.json (или в config.json вашей папки Workdesk).</p>
+<p class="hint" data-i18n="options.tokenHint"></p>
 <div class="row">
-  <button id="save" type="button">Сохранить</button>
-  <button id="check" type="button">Проверить соединение</button>
-  <button id="grant" type="button" hidden>Выдать доступ</button>
+  <button id="save" type="button" data-i18n="options.save"></button>
+  <button id="check" type="button" data-i18n="options.check"></button>
+  <button id="grant" type="button" hidden data-i18n="options.grant"></button>
 </div>
 <div id="status" role="status"></div>
-<h2>Очередь</h2>
-<div class="row"><span id="queue">В очереди: …</span><button id="flush" type="button">Отправить сейчас</button></div>
+<h2 data-i18n="options.queueTitle"></h2>
+<div class="row"><span id="queue" data-i18n="options.queueLoading"></span><button id="flush" type="button" data-i18n="options.flush"></button></div>
 <div id="queue-error" class="note" hidden></div>
-<p class="note">При сохранении адрес, карточка, текст страницы и миниатюра отправляются только на ваш сервер Workdesk на этом Mac.</p>
+<p class="note" data-i18n="options.privacy"></p>
 <script src="options.js"></script>
 </body>
 </html>

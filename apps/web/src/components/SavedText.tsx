@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { validateBlocks, type CodeSpan, type TextBlock } from '@workdesk/shared';
 import { paragraphs } from '../format';
+import { m } from '../i18n';
 
 /**
  * Сохранённый текст карточки: блоки разметки из плагина или обычные абзацы старой записи.
@@ -66,7 +67,7 @@ function CodeBlock({ code }: { code: string }) {
       });
   };
 
-  const label = state === 'done' ? 'Скопировано' : state === 'error' ? 'Не удалось скопировать' : 'Копировать';
+  const label = state === 'done' ? m().copy.done : state === 'error' ? m().copy.error : m().copy.idle;
   return (
     <div className="code-block">
       <div className="code-actions">

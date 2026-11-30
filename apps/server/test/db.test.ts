@@ -27,12 +27,12 @@ describe('openDb', () => {
     const db = openDb(file);
     try {
       // Сначала проверяем то, что сделал сам openDb, и только потом вызываем migrate.
-      expect(db.prepare('SELECT count(*) FROM schema_migrations').pluck().get()).toBe(10);
-      expect(db.prepare('SELECT name FROM schema_migrations ORDER BY version').pluck().all()).toEqual(['init', 'records', 'capture_meta', 'notes', 'ai', 'types', 'text_blocks', 'ai_sent', 'why_part', 'ai_keywords']);
+      expect(db.prepare('SELECT count(*) FROM schema_migrations').pluck().get()).toBe(11);
+      expect(db.prepare('SELECT name FROM schema_migrations ORDER BY version').pluck().all()).toEqual(['init', 'records', 'capture_meta', 'notes', 'ai', 'types', 'text_blocks', 'ai_sent', 'why_part', 'ai_keywords', 'ui_language']);
       expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'app_meta'").get()).toBeTruthy();
       expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'records_fts'").get()).toBeTruthy();
-      expect(migrate(db)).toBe(10);
-      expect(db.prepare('SELECT count(*) FROM schema_migrations').pluck().get()).toBe(10);
+      expect(migrate(db)).toBe(11);
+      expect(db.prepare('SELECT count(*) FROM schema_migrations').pluck().get()).toBe(11);
     } finally {
       db.close();
     }
@@ -129,7 +129,7 @@ describe('миграция 003 на базе этапа 2', () => {
           ('c3', 'rec2', 'saved', '2026-01-02T00:00:00Z');`);
       expect(() => db.prepare("INSERT INTO captures VALUES ('x', 'rec1', 'updated', 'now')").run()).toThrow(/CHECK/);
 
-      expect(migrate(db)).toBe(10);
+      expect(migrate(db)).toBe(11);
       expect(db.prepare('SELECT capture_id, record_id, status FROM captures ORDER BY capture_id').all()).toEqual([
         { capture_id: 'c1', record_id: 'rec1', status: 'saved' },
         { capture_id: 'c2', record_id: 'rec1', status: 'exists' },
@@ -169,7 +169,7 @@ describe('миграция 004 на базе этапа 3a', () => {
         INSERT INTO captures VALUES ('c1', 'rec1', 'saved', '2026-01-01T00:00:00Z'), ('c2', 'rec1', 'updated', '2026-01-03T00:00:00Z'),
           ('c3', 'rec1', 'updated', '2026-01-04T00:00:00Z'), ('c4', 'rec2', 'saved', '2026-01-02T00:00:00Z'), ('c5', 'rec2', 'exists', '2026-01-06T00:00:00Z');`);
 
-      expect(migrate(db)).toBe(10);
+      expect(migrate(db)).toBe(11);
       expect(db.prepare('SELECT id, private, note_source, refreshed_at, why, read_later_at FROM records ORDER BY id').all()).toEqual([
         { id: 'rec1', private: 0, note_source: null, refreshed_at: '2026-01-04T00:00:00Z', why: 'зачем', read_later_at: null },
         { id: 'rec2', private: 0, note_source: null, refreshed_at: null, why: null, read_later_at: '2026-01-02T00:00:00Z' },
@@ -201,7 +201,7 @@ describe('миграция 005 на базе этапа 3b', () => {
           ('n1', 'note', '2026-01-02T00:00:00Z', '2026-01-02T00:00:00Z', 1, 'app'),
           ('n2', 'note', '2026-01-03T00:00:00Z', '2026-01-03T00:00:00Z', 0, 'selection');`);
 
-      expect(migrate(db)).toBe(10);
+      expect(migrate(db)).toBe(11);
       expect(db.prepare('SELECT id, type, type_source, content_rev FROM records ORDER BY id').all()).toEqual([
         { id: 'n1', type: 'note', type_source: 'note', content_rev: 1 },
         { id: 'n2', type: 'note', type_source: 'note', content_rev: 1 },
@@ -254,7 +254,7 @@ describe('миграция 007 на базе этапа 6', () => {
 
     const upgraded = openDb(file);
     try {
-      expect(upgraded.prepare('SELECT max(version) FROM schema_migrations').pluck().get()).toBe(10);
+      expect(upgraded.prepare('SELECT max(version) FROM schema_migrations').pluck().get()).toBe(11);
       expect(upgraded.prepare('SELECT record_id, text, blocks FROM record_texts ORDER BY record_id').all()).toEqual([
         { record_id: 'n1', text: 'Текст заметки без разметки.', blocks: null },
         { record_id: 'rec1', text: 'Текст закладки с заголовком.', blocks: null },
@@ -262,7 +262,7 @@ describe('миграция 007 на базе этапа 6', () => {
       // Снимок старой схемы лежит рядом с базой и содержит прежние тексты.
       const snapshots = listPreMigrationSnapshots(path.join(tmp, 'backups'));
       expect(snapshots).toHaveLength(1);
-      expect(snapshots[0]!.name).toMatch(/^pre-migration-v6-to-v10-/);
+      expect(snapshots[0]!.name).toMatch(/^pre-migration-v6-to-v11-/);
       const snapshotDb = new Database(path.join(tmp, 'backups', snapshots[0]!.name), { readonly: true });
       try {
         expect(snapshotDb.prepare('SELECT record_id, text FROM record_texts ORDER BY record_id').all()).toEqual([
@@ -308,7 +308,7 @@ describe('миграция 009 на базе этапа 10a', () => {
       db.prepare('INSERT INTO chunk_vecs (rowid, embedding) VALUES (?, ?)').run(10n, vecA);
       db.prepare('INSERT INTO chunk_vecs (rowid, embedding) VALUES (?, ?)').run(11n, vecB);
 
-      expect(migrate(db)).toBe(10);
+      expect(migrate(db)).toBe(11);
       expect(db.prepare('SELECT id, record_id, part, ord, text, rev FROM chunks ORDER BY id').all()).toEqual([
         { id: 10, record_id: 'rec1', part: 'text', ord: 0, text: 'первый текст', rev: 1 },
         { id: 11, record_id: 'rec2', part: 'card', ord: 0, text: 'второй текст', rev: 1 },
@@ -361,7 +361,7 @@ describe('миграция 010 на базе этапа 10b', () => {
       const ftsBefore = db.prepare('SELECT rowid, title, description, body FROM records_fts ORDER BY rowid').all();
       const jobsBefore = db.prepare('SELECT record_id, kind, status, content_rev, attempts FROM jobs ORDER BY record_id, kind').all();
 
-      expect(migrate(db)).toBe(10);
+      expect(migrate(db)).toBe(11);
       expect(db.prepare("SELECT type FROM pragma_table_info('record_ai') WHERE name = 'keywords'").pluck().get()).toBe('TEXT');
       expect(db.prepare('SELECT record_id, keywords FROM record_ai ORDER BY record_id').all()).toEqual([
         { record_id: 'n1', keywords: null },
@@ -401,7 +401,7 @@ describe('миграция 008 на базе этапа 9c', () => {
           ('rec2', 'ai', 'done', 1, 0, 0, '2026-02-02T10:00:00Z'),
           ('rec3', 'ai', 'error', 1, 3, 0, '2026-02-03T10:00:00Z'),
           ('n1', 'ai', 'done', 1, 0, 0, '2026-02-04T10:00:00Z');`);
-      expect(migrate(db)).toBe(10);
+      expect(migrate(db)).toBe(11);
       expect(db.prepare('SELECT id, ai_sent_at FROM records ORDER BY id').all()).toEqual([
         { id: 'n1', ai_sent_at: '2026-02-04T10:00:00Z' },
         { id: 'rec1', ai_sent_at: '2026-02-01T10:00:00Z' },

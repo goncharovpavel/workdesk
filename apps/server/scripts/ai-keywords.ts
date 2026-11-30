@@ -13,8 +13,8 @@ import { NOTE_AI_MIN_CHARS } from '../src/records/repo';
  * Запуск: pnpm ai:keywords [-- --dry-run].
  */
 
-export const STALE_SCHEMA = 'Схема базы старая: сначала перезапустите сервер (pnpm autostart:restart), он обновит базу.';
-export const AI_OFF = 'AI не настроен: ключевые слова получить не у кого.';
+export const STALE_SCHEMA = 'The database schema is old: restart the server first (pnpm autostart:restart), it will update the database.';
+export const AI_OFF = 'AI is not configured: there is nothing to ask for keywords.';
 
 export type KeywordsCliOptions = {
   home?: string;
@@ -117,8 +117,8 @@ export function runKeywordsCli(options: KeywordsCliOptions = {}): number {
     }
 
     const queued = dryRun ? 0 : result.rows.length;
-    const tail = dryRun ? 'Поставлено задач: 0 (проверка)' : `Поставлено задач: ${queued}. Их выполнит запущенный сервер Workdesk, по одной.`;
-    out(`Записей без ключевых слов: ${result.rows.length} (приватных и коротких заметок пропущено: ${result.skipped}). Уже в очереди: ${result.pending}. ${tail}`);
+    const tail = dryRun ? 'Jobs queued: 0 (dry run)' : `Jobs queued: ${queued}. The running Workdesk server will process them one by one.`;
+    out(`Items without keywords: ${result.rows.length} (private items and short notes skipped: ${result.skipped}). Already queued: ${result.pending}. ${tail}`);
     return 0;
   } finally {
     db.close();

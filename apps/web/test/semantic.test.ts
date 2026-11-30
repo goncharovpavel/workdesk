@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SEMANTIC_MAX_MS, SEMANTIC_POLL_MS, SemanticWaiter, semanticReadyAction, type WarmReply } from '../src/semantic';
-import { SEMANTIC_READY_TEXT } from '../src/format';
+import { semanticReadyText } from '../src/format';
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -150,7 +150,7 @@ describe('SemanticWaiter', () => {
   });
 
   it('выбрана запись — «готово, обновить» вместо замены списка', () => {
-    expect(semanticReadyAction(true)).toEqual({ replace: false, text: SEMANTIC_READY_TEXT });
+    expect(semanticReadyAction(true)).toEqual({ replace: false, text: semanticReadyText() });
     expect(semanticReadyAction(false)).toEqual({ replace: true, text: null });
   });
 });

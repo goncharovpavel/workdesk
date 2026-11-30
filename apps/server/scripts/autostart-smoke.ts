@@ -153,7 +153,7 @@ async function run(): Promise<{ steps: Steps; notes: string[] }> {
   };
   fs.writeFileSync(path.join(home, 'config.json'), JSON.stringify(config, null, 2), { mode: 0o600 });
   process.env.WORKDESK_HOME = home;
-  if (!process.env.WORKDESK_MODELS_DIR) throw new Error('WORKDESK_MODELS_DIR не задан: эмбеддинги в проверке не запустятся');
+  if (!process.env.WORKDESK_MODELS_DIR) throw new Error('WORKDESK_MODELS_DIR is not set: embeddings will not run in the check');
 
   const options = { label, plistDir, home, waitMs: 60_000, pollMs: 500 };
 
@@ -175,7 +175,7 @@ async function run(): Promise<{ steps: Steps; notes: string[] }> {
     steps.plutil = false;
   }
   if (!steps.install || !steps.healthAfterInstall || !steps.pidFound || pid1 === null || !steps.plistExists || !steps.plutil) {
-    notes.push('установка не завершилась');
+    notes.push('install did not finish');
     return { steps, notes };
   }
 
@@ -185,7 +185,7 @@ async function run(): Promise<{ steps: Steps; notes: string[] }> {
   steps.noteCreated = created.status === 201;
   steps.embedDone = await waitEmbedDone(180_000);
   if (!steps.noteCreated || !steps.embedDone) {
-    notes.push('эмбеддинг под launchd не дошёл до done');
+    notes.push('embedding under launchd did not reach done');
     return { steps, notes };
   }
 
@@ -195,7 +195,7 @@ async function run(): Promise<{ steps: Steps; notes: string[] }> {
   const pid2 = await waitPid((pid) => typeof pid === 'number' && pid !== pid1, 30_000);
   steps.restartedPidChanged = pid2 !== null && pid2 !== pid1;
   if (!steps.restartedHealth || !steps.restartedPidChanged || pid2 === null) {
-    notes.push('launchd не перезапустил сервер после kill -9');
+    notes.push('launchd did not restart the server after kill -9');
     return { steps, notes };
   }
 
@@ -205,7 +205,7 @@ async function run(): Promise<{ steps: Steps; notes: string[] }> {
   const pid3 = await waitPid((pid) => typeof pid === 'number' && pid !== pid2, 20_000);
   steps.restartPidChanged = pid3 !== null && pid3 !== pid2;
   if (!steps.restart || !steps.healthAfterRestart || !steps.restartPidChanged) {
-    notes.push('restart не сменил PID');
+    notes.push('restart did not change the PID');
     return { steps, notes };
   }
 
@@ -213,7 +213,7 @@ async function run(): Promise<{ steps: Steps; notes: string[] }> {
   const lines: string[] = [];
   steps.statusCode = await status({ ...options, stdout: (line) => lines.push(line), stderr: (line) => lines.push(line) });
   const textStatus = lines.join('\n');
-  steps.statusLoaded = textStatus.includes('загружен');
+  steps.statusLoaded = textStatus.includes('launchd: loaded');
   steps.statusPid = textStatus.includes(`PID ${pid3}`);
   let node: string | null = null;
   try {
@@ -232,7 +232,7 @@ async function run(): Promise<{ steps: Steps; notes: string[] }> {
   steps.plistGone = !fs.existsSync(plistPath);
   steps.portFree = await waitPortFree(10_000);
   steps.dataKept = fs.existsSync(dataDir) && fs.existsSync(path.join(home, 'config.json'));
-  if (!steps.labelGone || !steps.plistGone || !steps.portFree || !steps.dataKept) notes.push('uninstall оставил хвосты');
+  if (!steps.labelGone || !steps.plistGone || !steps.portFree || !steps.dataKept) notes.push('uninstall left leftovers');
   return { steps, notes };
 }
 
@@ -287,7 +287,7 @@ async function main(): Promise<void> {
     process.removeListener('SIGTERM', onSignal);
     writeReport(report);
     console.log(`[autostart-smoke] ${JSON.stringify({ ok: report.ok, steps: report.steps ?? null, labelGone: report.labelGone })}`);
-    console.log(`отчёт: ${REPORT_FILE}`);
+    console.log(`report: ${REPORT_FILE}`);
   };
   const onSignal = (_signal: string): void => {
     void (async () => {

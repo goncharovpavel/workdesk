@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { m } from '../i18n';
 
 /** Меню «⋯» для карточки и заметки: Esc, клик снаружи, стрелки и Enter. */
 
 export type MenuItem = { label: string; onSelect(): void; disabled?: boolean; danger?: boolean };
 
-export function Menu({ items, label = 'Ещё' }: { items: MenuItem[]; label?: string }) {
+export function Menu({ items, label = m().common.more }: { items: MenuItem[]; label?: string }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);

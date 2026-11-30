@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react
 import type { ListItem, RecordFilter } from '@workdesk/shared';
 import { fetchFeed, fetchReadLater, fetchSearch, warmSearch } from '../api';
 import { AskPanel } from '../components/AskPanel';
+import { m } from '../i18n';
 import { FILTER_PARAM, Filters, filterLabel } from '../components/Filters';
 import { HomeLogoTitle } from '../components/HomeLogo';
 import { Link } from '../components/Link';
 import { ReadLaterSide } from '../components/ReadLaterSide';
 import { RecordItem } from '../components/RecordItem';
 import { RecordPreview } from '../components/RecordPreview';
-import { SEMANTIC_READY_TEXT, feedGroups, listDate, safeHref, semanticNotice } from '../format';
+import { semanticReadyText, feedGroups, listDate, safeHref, semanticNotice } from '../format';
 import { shortcutFor } from '../keys';
 import { navigate, rememberSearch } from '../router';
 import { appendMore, homeReset } from '../search-state';
@@ -35,19 +36,19 @@ export function searchUrl(q: string, filter: RecordFilter): string {
   return s ? `/?${s}` : '/';
 }
 
-const EMPTY_HINT: Record<RecordFilter, string> = {
-  all: 'Пока ничего не сохранено. Нажмите кнопку Workdesk на панели Firefox или напишите заметку.',
-  notes: 'Заметок пока нет.',
-  readLater: 'Нет записей с отметкой «прочитать позже».',
-  article: 'Статей пока нет.',
-  discussion: 'Обсуждений пока нет.',
-  service: 'Сервисов пока нет.',
-  tool: 'Инструментов пока нет.',
-  other: 'Других записей пока нет.',
+const emptyHint = (filter: RecordFilter): string => {
+  const t = m().search;
+  return {
+    all: t.emptyAll,
+    notes: t.emptyNotes,
+    readLater: t.emptyReadLater,
+    article: t.emptyArticle,
+    discussion: t.emptyDiscussion,
+    service: t.emptyService,
+    tool: t.emptyTool,
+    other: t.emptyOther,
+  }[filter];
 };
-
-export const SEARCHING_TEXT = 'Ищу…';
-export const NOT_FOUND_HINT = 'Ничего не нашлось. Попробуйте короче или другими словами.';
 
 const isEditable = (el: Element | null): boolean => {
   if (!el) return false;
@@ -415,9 +416,9 @@ export function Search({ initialQuery, initialFilter }: { initialQuery: string; 
   );
   const emptyText = searching
     ? filter !== 'all'
-      ? `Ничего не нашлось в разделе «${filterLabel(filter)}».`
-      : NOT_FOUND_HINT
-    : EMPTY_HINT[filter];
+      ? m().search.notFoundIn(filterLabel(filter))
+      : m().search.notFound
+    : emptyHint(filter);
   const notice = semanticNotice(state);
 
   return (
@@ -425,10 +426,10 @@ export function Search({ initialQuery, initialFilter }: { initialQuery: string; 
       <div className="top">
         <HomeLogoTitle onHome={resetHome} />
         <Link to="/n/new" className="new-note">
-          Новая заметка
+          {m().search.newNote}
         </Link>
         <Link to="/settings" className="settings-link">
-          Настройки
+          {m().search.settings}
         </Link>
       </div>
       <div className="search-row">
@@ -437,33 +438,33 @@ export function Search({ initialQuery, initialFilter }: { initialQuery: string; 
             ref={input}
             className="search"
             type="search"
-            placeholder="Найти в сохранённом"
+            placeholder={m().search.placeholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
-            aria-label="Поиск"
-            title="/ — поиск, ↑↓ — выбор, Enter — открыть первую или выбранную, Shift+Enter или o — оригинал, ⌘Enter — спросить AI"
+            aria-label={m().search.ariaSearch}
+            title={m().search.shortcuts}
           />
           {loading ? (
             <span className="search-state" aria-live="polite">
-              {SEARCHING_TEXT}
+              {m().search.searching}
             </span>
           ) : null}
         </div>
         <button type="button" className="ask-button" onClick={startAsk} disabled={query.trim() === ''}>
-          Спросить AI
+          {m().search.askAi}
         </button>
       </div>
       <p className={searching ? 'ask-hint' : 'ask-hint ask-hint-hidden'} aria-hidden={searching ? undefined : 'true'}>
-        Вопрос и найденные фрагменты уйдут AI-провайдеру. Приватные записи — нет.
-        {filter !== 'all' ? ' Фильтр к ответу не применяется: AI ищет по всей базе.' : ''}
+        {m().search.askPrivacy}
+        {filter !== 'all' ? m().search.askFilterNote : ''}
       </p>
       <Filters value={filter} onChange={setFilter} readLaterCount={later?.length ?? 0} />
-      {state.status === 'error' ? <p className="hint">Сервер недоступен</p> : null}
+      {state.status === 'error' ? <p className="hint">{m().common.serverUnavailable}</p> : null}
       {notice ? <p className="hint mode-notice">{notice}</p> : null}
       {semanticReady ? (
         <button type="button" className="search-ready" onClick={retryWithSemantic}>
-          {SEMANTIC_READY_TEXT}
+          {semanticReadyText()}
         </button>
       ) : null}
       {state.status === 'ready' && state.items.length === 0 && !loading ? (
@@ -472,12 +473,12 @@ export function Search({ initialQuery, initialFilter }: { initialQuery: string; 
           <div className="empty-actions">
             {searching ? (
               <button type="button" className="ask-button empty-ask" onClick={startAsk}>
-                Спросить AI
+                {m().search.askAi}
               </button>
             ) : null}
             {searching && filter !== 'all' ? (
               <button type="button" className="all-search" onClick={() => setFilter('all')}>
-                Искать во всех
+                {m().search.searchAll}
               </button>
             ) : null}
           </div>
@@ -488,18 +489,18 @@ export function Search({ initialQuery, initialFilter }: { initialQuery: string; 
           <AskPanel question={query} start={askStart} filter={filter} onVisibleChange={setAskVisible} onRun={collapseResults} />
           {askVisible ? (
             <button type="button" className="feed-toggle" onClick={() => setAskCollapsed((v) => !v)}>
-              Совпадения ({state.items.length}) — {askCollapsed ? 'показать' : 'скрыть'}
+              {m().search.matches(state.items.length, askCollapsed)}
             </button>
           ) : null}
           {listHidden ? null : state.search ? (
-            <ul className={loading ? 'list loading' : 'list'} role="listbox" aria-busy={loading ? 'true' : undefined} aria-label="Результаты поиска">
+            <ul className={loading ? 'list loading' : 'list'} role="listbox" aria-busy={loading ? 'true' : undefined} aria-label={m().search.ariaResults}>
               {listItems.map(renderItem)}
             </ul>
           ) : (
             groups.map((group) => (
               <section key={group.key} className="feed-group-block">
                 <h2 className="feed-group">{group.label}</h2>
-                <ul className={loading ? 'list loading' : 'list'} role="listbox" aria-busy={loading ? 'true' : undefined} aria-label="Записи">
+                <ul className={loading ? 'list loading' : 'list'} role="listbox" aria-busy={loading ? 'true' : undefined} aria-label={m().search.ariaRecords}>
                   {group.items.map(renderItem)}
                 </ul>
               </section>
@@ -507,11 +508,11 @@ export function Search({ initialQuery, initialFilter }: { initialQuery: string; 
           )}
           {!searching && state.nextCursor && !listHidden ? (
             <button type="button" className="more" onClick={showMore} disabled={loadingMore}>
-              Показать ещё
+              {m().search.showMore}
             </button>
           ) : null}
         </div>
-        <aside className="feed-side" aria-label="Превью записи или «Прочитать позже»" onDoubleClick={openFromSide}>
+        <aside className="feed-side" aria-label={m().search.ariaSide} onDoubleClick={openFromSide}>
           {previewShown ? <RecordPreview id={selected} onReadLaterChange={readLaterChanged} /> : null}
           {idleSide ? (
             <ReadLaterSide items={laterShown} count={laterShown.length} onSelect={selectFromSide} onShowAll={() => setFilter('readLater')} />

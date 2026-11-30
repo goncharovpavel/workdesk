@@ -13,8 +13,8 @@ export type Chunk = { text: string; tokenStart: number; tokenEnd: number };
 
 /** Окна из `size` токенов с шагом `size - overlap`. Последнее окно не короче перекрытия, лишнего хвоста нет. */
 export function chunkWindows(total: number, size: number = CHUNK_TOKENS, overlap: number = CHUNK_OVERLAP): Array<[number, number]> {
-  if (size <= 0) throw new Error('size должен быть положительным');
-  if (overlap < 0 || overlap >= size) throw new Error('overlap должен быть в диапазоне [0, size)');
+  if (size <= 0) throw new Error('size must be positive');
+  if (overlap < 0 || overlap >= size) throw new Error('overlap must be in the range [0, size)');
   const windows: Array<[number, number]> = [];
   if (total <= 0) return windows;
   const step = size - overlap;

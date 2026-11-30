@@ -46,6 +46,8 @@ fs.copyFileSync(path.join(root, 'manifest.json'), path.join(dist, 'manifest.json
 fs.copyFileSync(path.join(root, 'src/options/options.html'), path.join(dist, 'options.html'));
 fs.copyFileSync(path.join(root, 'src/popup/popup.html'), path.join(dist, 'popup.html'));
 fs.cpSync(path.join(root, 'icons'), path.join(dist, 'icons'), { recursive: true });
+// Описание и подпись команды для about:addons: на языке Firefox, запасной — en (`default_locale`).
+fs.cpSync(path.join(root, '_locales'), path.join(dist, '_locales'), { recursive: true });
 
 // Golos Text — те же файлы, что у веб-интерфейса: только cyrillic и latin, без сети.
 const fontPackage = path.dirname(createRequire(import.meta.url).resolve('@fontsource-variable/golos-text/package.json'));
@@ -58,6 +60,6 @@ for (const subset of ['cyrillic', 'latin']) {
 
 const sizes = fs
   .readdirSync(dist)
-  .map((name) => `${name} ${(fs.statSync(path.join(dist, name)).size / 1024).toFixed(0)} КБ`)
+  .map((name) => `${name} ${(fs.statSync(path.join(dist, name)).size / 1024).toFixed(0)} KB`)
   .join(', ');
 console.log(`extension build: ${sizes}`);

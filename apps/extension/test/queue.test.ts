@@ -50,8 +50,8 @@ describe('очередь: итоги отправки', () => {
     const h = harness(() => ({ kind: 'bad_token' }));
     const op = await h.queue.add('capture', payload());
     expect(await h.queue.deliverNow(op)).toEqual({ kind: 'bad_token' });
-    expect((await h.store.allOps())[0]).toMatchObject({ lastError: 'неверный токен' });
-    expect(await h.queue.status()).toMatchObject({ count: 1, lastError: 'неверный токен' });
+    expect((await h.store.allOps())[0]).toMatchObject({ lastError: 'code:bad_token' });
+    expect(await h.queue.status()).toMatchObject({ count: 1, lastError: 'code:bad_token' });
   });
 
   it.each([400, 413])('%i → операция удалена', async (status) => {
@@ -220,7 +220,7 @@ describe('очередь: лимиты', () => {
     const { bytes } = await h.queue.status();
     expect(bytes).toBeGreaterThan(48_000_000);
     expect(bytes).toBeLessThanOrEqual(MAX_BYTES);
-    await expect(h.queue.add('capture', payload({ text: big }))).rejects.toThrow('очередь переполнена');
+    await expect(h.queue.add('capture', payload({ text: big }))).rejects.toThrow('queue is full');
     // Небольшое ещё помещается.
     await h.queue.add('capture', payload());
   });

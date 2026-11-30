@@ -3,6 +3,7 @@ import type { Job, JobQueue } from '../jobs/queue';
 import type { RecordsRepo } from '../records/repo';
 import { EmbedUnavailableError, type EmbedService } from './service';
 import { vecBlob } from './vec';
+import { t } from '../i18n';
 
 /**
  * Задача `embed`: досчитывает только устаревшие части записи.
@@ -113,7 +114,7 @@ export class EmbedIndexer {
         this.jobs.release(job);
         return 'waiting';
       }
-      this.jobs.fail(job, `эмбеддинги: ${err instanceof Error ? err.message : String(err)}`, { retryable: true });
+      this.jobs.fail(job, t().embedFailed(err instanceof Error ? err.message : String(err)), { retryable: true });
       return 'retry';
     }
   }

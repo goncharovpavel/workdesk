@@ -1,10 +1,12 @@
-import { ASK_NOT_FOUND, createCitationFilter, createNotFoundGate, type AskEvent } from '@workdesk/shared';
+import { createCitationFilter, createNotFoundGate, type AskEvent } from '@workdesk/shared';
 import { PrivateRecordError, type AiGateway } from '../ai/gateway';
 import { STREAM_TOTAL_MS } from '../ai/types';
 import type { EmbedService } from '../embed/service';
 import type { RecordsRepo } from '../records/repo';
 import { buildAskContext, publicSources, type AskContext, type AskContextSource } from './context';
 import { ASK_MAX_TOKENS, buildAskMessages } from './prompt';
+import { t } from '../i18n';
+import { getLanguage } from '../settings/language';
 
 /**
  * «Спросить AI»: поиск источников, поток событий, сверка ссылок, «В базе не найдено», отмена
@@ -23,8 +25,8 @@ export type AskServiceDeps = {
 };
 
 function errorMessage(err: unknown): string {
-  if (err instanceof PrivateRecordError) return 'Приватные записи не отправляются AI';
-  return err instanceof Error && err.message.trim() !== '' ? err.message : 'Не удалось получить ответ';
+  if (err instanceof PrivateRecordError) return t().askPrivate;
+  return err instanceof Error && err.message.trim() !== '' ? err.message : t().askFailed;
 }
 
 export class AskService {
@@ -54,8 +56,9 @@ export class AskService {
   /** Поток событий одного вопроса. Ошибки после начала потока — событием `error`. */
   async *run(question: string, signal?: AbortSignal): AsyncGenerator<AskEvent> {
     let context: AskContext;
+    const lang = getLanguage();
     try {
-      context = await buildAskContext({ repo: this.deps.repo, embed: this.deps.embed, aiConfigured: this.deps.aiConfigured }, question);
+      context = await buildAskContext({ repo: this.deps.repo, embed: this.deps.embed, aiConfigured: this.deps.aiConfigured, lang }, question);
     } catch (err) {
       yield { type: 'error', message: errorMessage(err) };
       return;
@@ -63,7 +66,7 @@ export class AskService {
     if (signal?.aborted) return;
     yield { type: 'sources', mode: context.mode, sources: publicSources(context) };
     if (context.sources.length === 0) {
-      yield { type: 'done', answer: ASK_NOT_FOUND, cited: [], notFound: true, truncated: false };
+      yield { type: 'done', answer: t(lang).askNotFound, cited: [], notFound: true, truncated: false };
       return;
     }
 
@@ -79,7 +82,7 @@ export class AskService {
     try {
       const stream = this.deps.gateway.chatStream({
         recordIds: context.sources.map((s: AskContextSource) => s.recordId),
-        messages: buildAskMessages(question, context.sources),
+        messages: buildAskMessages(question, context.sources, lang),
         maxTokens: ASK_MAX_TOKENS,
         json: false,
         timeoutMs: STREAM_TOTAL_MS,
@@ -134,7 +137,7 @@ export class AskService {
 
     // Пустой поток — не «не найдено»: модель могла истратить лимит на рассуждение.
     if (!sawText && !modelNotFound) {
-      yield { type: 'error', message: finishReason === 'length' ? 'Ответ не получен: модель не уложилась в лимит' : 'Ответ не получен' };
+      yield { type: 'error', message: finishReason === 'length' ? t().askNoAnswerLimit : t().askNoAnswer };
       return;
     }
 
@@ -142,7 +145,7 @@ export class AskService {
     const notFound = modelNotFound || cited.length === 0;
     yield {
       type: 'done',
-      answer: notFound ? ASK_NOT_FOUND : answer,
+      answer: notFound ? t(lang).askNotFound : answer,
       cited,
       notFound,
       truncated: finishReason === 'length',

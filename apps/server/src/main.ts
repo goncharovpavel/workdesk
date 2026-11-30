@@ -37,13 +37,13 @@ async function main(): Promise<void> {
   }
   services.start();
   const embedStatus = services.embed?.status();
-  logInfo(`AI: ${services.gateway.configured() ? `настроен (${services.gateway.model()})` : 'не настроен (нет ключа ai.processing.apiKey)'}`);
-  logInfo(`Эмбеддинги: ${services.embed?.model ?? 'нет'}${embedStatus?.reason ? ` — недоступны: ${embedStatus.reason}` : ''}`);
+  logInfo(`AI: ${services.gateway.configured() ? `configured (${services.gateway.model()})` : 'not configured (no ai.processing.apiKey)'}`);
+  logInfo(`Embeddings: ${services.embed?.model ?? 'none'}${embedStatus?.reason ? ` — unavailable: ${embedStatus.reason}` : ''}`);
   logInfo(`Workdesk: http://localhost:${server.port}`);
   // Сам токен не печатается: он в config.json (права 600).
-  logInfo(`Токен для плагина: поле "token" в ${path.join(home, 'config.json')}`);
+  logInfo(`Extension token: "token" field in ${path.join(home, 'config.json')}`);
   if (process.arch !== 'arm64') {
-    logInfo(`Внимание: Node под ${process.arch}. Эмбеддинги (этап 4) под x64 не запустятся; нужен Node для arm64.`);
+    logInfo(`Warning: Node is ${process.arch}. Embeddings will not run on x64; Node for arm64 is needed.`);
   }
 
   let stopping = false;
@@ -63,6 +63,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err) => {
-  logError('Сервер не запустился', err);
+  logError('Server failed to start', err);
   process.exit(1);
 });

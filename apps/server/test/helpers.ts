@@ -8,6 +8,7 @@ import { TOKEN_HEADER, type CapturePayload } from '@workdesk/shared';
 import { createApp } from '../src/app';
 import type { Config } from '../src/config';
 import { openDb } from '../src/db';
+import { setLanguage } from '../src/settings/language';
 
 export const PORT = 4791;
 export const TOKEN = 'intake-token-0123456789-intake-token-01234';
@@ -23,6 +24,8 @@ export function makeApp(): TestApp {
   fs.mkdirSync(webDistDir);
   fs.writeFileSync(path.join(webDistDir, 'index.html'), '<p>stub</p>');
   const db = openDb(path.join(dataDir, 'workdesk.db'));
+  // Существующие тесты идут по-русски; английский — в тестах языка.
+  setLanguage('ru', db);
   const config: Config = {
     port: PORT,
     dataDir,

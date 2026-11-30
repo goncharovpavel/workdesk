@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { BackgroundMessage, SaveResult } from '../src/background/messages';
 import { parseMessage } from '../src/background/messages';
 import { startPopup, type PopupEnv } from '../src/popup/popup';
-import { BAD_TOKEN_NOTE, BAD_TOKEN_QUEUED_NOTE, BAD_TOKEN_QUEUED_TEXT, BAD_TOKEN_TEXT, QUEUED_NOTE, QUEUED_TEXT, commentsLine, pageLine, popupView, statusText } from '../src/popup/view';
+import { badTokenNote, badTokenQueuedNote, badTokenQueuedText, badTokenText, queuedNote, queuedText, commentsLine, pageLine, popupView, statusText } from '../src/popup/view';
 
 const ID = '11111111-2222-4333-8444-555555555555';
 const HTML = fs.readFileSync(fileURLToPath(new URL('../src/popup/popup.html', import.meta.url)), 'utf8').replace(/<script[^>]*><\/script>/, '');
@@ -32,7 +32,7 @@ describe('view: текст статуса', () => {
 
   it('«Обновляю…» во время обновления', () => {
     expect(statusText(result({ outcome: 'exists' }), 'updating')).toBe('Обновляю…');
-    expect(QUEUED_TEXT).toBe('Сохранено на этом Mac');
+    expect(queuedText()).toBe('Сохранено на этом Mac');
   });
 
   it('«В записи …» и «Сохранено …»: все случаи и склонения', () => {
@@ -78,7 +78,7 @@ describe('view: текст статуса', () => {
     expect(popupView(result({ outcome: 'error', reason: 'failed', recordId: null }))).toMatchObject({ fieldsEnabled: false, showFields: false, showSettings: true, openUrl: null, tone: 'danger', icon: '!', hidePage: true });
     expect(popupView(result({ outcome: 'setup', recordId: null }))).toMatchObject({ fieldsEnabled: false, showFields: false, showSettings: true, tone: 'danger', icon: '!', hidePage: true });
     expect(popupView(result({ outcome: 'saved' }))).toMatchObject({ fieldsEnabled: true, showFields: true, openUrl: 'http://127.0.0.1:4791/r/rec1', showUpdate: false, tone: 'ok', icon: '✓', hidePage: false });
-    expect(popupView(result({ outcome: 'queued' }))).toMatchObject({ showFields: true, tone: 'queued', icon: '◷', note: QUEUED_NOTE });
+    expect(popupView(result({ outcome: 'queued' }))).toMatchObject({ showFields: true, tone: 'queued', icon: '◷', note: queuedNote() });
     expect(popupView(result({ outcome: 'exists' }))).toMatchObject({ showFields: true, tone: 'ok', icon: '✓' });
     const exists = popupView(
       result({
@@ -276,8 +276,8 @@ describe('окошко (jsdom)', () => {
     await tick();
     f.reply(result({ outcome: 'error', reason: 'bad_token', recordId: null }));
     await started;
-    expect(statusOf(f.doc)).toBe(BAD_TOKEN_TEXT);
-    expect($(f.doc, 'note').textContent).toBe(BAD_TOKEN_NOTE);
+    expect(statusOf(f.doc)).toBe(badTokenText());
+    expect($(f.doc, 'note').textContent).toBe(badTokenNote());
     expect($(f.doc, 'note').hidden).toBe(false);
     expect($(f.doc, 'settings').hidden).toBe(false);
     expect(f.doc.activeElement?.id).toBe('settings');
@@ -285,8 +285,8 @@ describe('окошко (jsdom)', () => {
 
   it('неверный токен в очереди: «Ждёт в очереди…» и своя подсказка', async () => {
     const v = popupView(result({ outcome: 'error', reason: 'bad_token_queued', recordId: null }));
-    expect(v.status).toBe(BAD_TOKEN_QUEUED_TEXT);
-    expect(v.note).toBe(BAD_TOKEN_QUEUED_NOTE);
+    expect(v.status).toBe(badTokenQueuedText());
+    expect(v.note).toBe(badTokenQueuedNote());
     expect(v.icon).toBe('!');
     expect(v.tone).toBe('danger');
   });

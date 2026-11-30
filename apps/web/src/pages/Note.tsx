@@ -8,7 +8,8 @@ import { BackLink, useEscapeBack } from '../components/Link';
 import { HomeLogo } from '../components/HomeLogo';
 import { Menu } from '../components/Menu';
 import { Similar } from '../components/Similar';
-import { EMPTY_NOTE_HINT, autosaveLabel, formatDate, isTabularText, noteHeading, privacyNotice, privateHint, safeHref, showsVisibleHeading } from '../format';
+import { emptyNoteHint, autosaveLabel, formatDate, isTabularText, noteHeading, privacyNotice, privateHint, safeHref, showsVisibleHeading } from '../format';
+import { m } from '../i18n';
 import { navigate, searchPath } from '../router';
 
 /**
@@ -21,14 +22,12 @@ export const liveNote = (): string | null => liveNoteId;
 const utf8 = new TextEncoder();
 /** Как часто страница заметки спрашивает, готов ли пересказ AI. */
 const AI_POLL_MS = 5_000;
-export const NOTE_AI_PENDING_TEXT = 'Через минуту после последней правки текст уйдёт AI-провайдеру.';
-
 /** Текст подсказки, где «AI-провайдеру» не рвётся по дефису (в обоих состояниях), без HTML из строки. */
 function PrivateHint({ text }: { text: string }) {
   return (
     <>
-      {text.split(/(AI-провайдеру\.?)/g).map((part, i) =>
-        part.startsWith('AI-провайдеру') ? (
+      {text.split(new RegExp(`(${m().note.noWrap}\\.?)`, 'g')).map((part, i) =>
+        part.startsWith(m().note.noWrap) ? (
           <span key={i} className="nowrap">
             {part}
           </span>
@@ -111,7 +110,7 @@ export function Note({ initial }: { initial: FullRecord | null }) {
             privateRef.current = sentPrivate;
             if (!mounted.current) return;
             setIsPrivate(sentPrivate);
-            setProblem('Не удалось сохранить «Приватная»');
+            setProblem(m().note.privateFailed);
           });
         }
       },
@@ -266,7 +265,7 @@ export function Note({ initial }: { initial: FullRecord | null }) {
       .catch(() => {
         setIsPrivate(!value);
         privateRef.current = !value;
-        setProblem('Не удалось сохранить «Приватная»');
+        setProblem(m().note.privateFailed);
       });
   };
 
@@ -274,11 +273,11 @@ export function Note({ initial }: { initial: FullRecord | null }) {
     if (id === null) return;
     patchRecord(id, { readLater: !readLater })
       .then((r) => setReadLater(r.readLater))
-      .catch(() => setProblem('Не удалось сохранить отметку'));
+      .catch(() => setProblem(m().note.markFailed));
   };
 
   const onDelete = () => {
-    if (!window.confirm('Удалить заметку? Текст удалится без возможности восстановления.')) return;
+    if (!window.confirm(m().note.deleteConfirm)) return;
     saver.current!.stop();
     const current = idRef.current;
     if (current === null) {
@@ -294,7 +293,7 @@ export function Note({ initial }: { initial: FullRecord | null }) {
       .catch(() => {
         // Удаление не удалось — автосохранение снова работает, незаписанная правка уходит.
         saver.current!.resume();
-        setProblem('Не удалось удалить заметку');
+        setProblem(m().note.deleteFailed);
       });
   };
 
@@ -325,17 +324,17 @@ export function Note({ initial }: { initial: FullRecord | null }) {
       <h1 className={visibleHeading ? undefined : 'visually-hidden'}>{title}</h1>
       <div className="note-head">
         <span className="meta">
-          {fromSelection ? 'Из выделения' : 'Заметка'}
-          {created ? ` · сохранено ${created}` : null}
+          {fromSelection ? m().note.fromSelection : m().note.label}
+          {created ? m().note.savedSuffix(created) : null}
         </span>
         <label className="private">
           <input type="checkbox" role="switch" checked={isPrivate} onChange={(e) => onPrivate(e.target.checked)} />
-          <span>Приватная</span>
+          <span>{m().note.private}</span>
         </label>
         <Menu
           items={[
-            { label: readLater ? 'Убрать из «Прочитать позже»' : 'Прочитать позже', disabled: id === null, onSelect: onReadLater },
-            { label: 'Удалить', danger: true, onSelect: onDelete },
+            { label: readLater ? m().note.removeReadLater : m().common.readLater, disabled: id === null, onSelect: onReadLater },
+            { label: m().common.delete, danger: true, onSelect: onDelete },
           ]}
         />
       </div>
@@ -348,7 +347,7 @@ export function Note({ initial }: { initial: FullRecord | null }) {
       <p className="hint private-hint" aria-live="polite">
         <PrivateHint text={privateHint(isPrivate)} />
       </p>
-      {aiPending ? <p className="hint note-ai-pending">{NOTE_AI_PENDING_TEXT}</p> : null}
+      {aiPending ? <p className="hint note-ai-pending">{m().note.aiPending}</p> : null}
       {privateNotice ? <p className={privateNotice.sent ? 'hint private-late' : 'hint private-late private-safe'}>{privateNotice.text}</p> : null}
       {fromSelection ? (
         editing ? (
@@ -363,12 +362,12 @@ export function Note({ initial }: { initial: FullRecord | null }) {
                 e.preventDefault();
                 finishEdit();
               }}
-              placeholder="Текст заметки. Первая строка — заголовок."
-              aria-label="Текст заметки"
+              placeholder={m().note.placeholder}
+              aria-label={m().note.ariaText}
               rows={8}
             />
             <button type="button" className="quote-done" onClick={finishEdit}>
-              Готово
+              {m().note.done}
             </button>
           </>
         ) : (
@@ -376,7 +375,7 @@ export function Note({ initial }: { initial: FullRecord | null }) {
             <figure className={isPrivate ? 'selection-quote private-note' : 'selection-quote'}>
               <blockquote className={isTabularText(text) ? 'quote-text quote-tabular' : 'quote-text'}>{text}</blockquote>
               <figcaption className="source">
-                {'Источник: '}
+                {m().note.source}
                 {sourceHref ? (
                   <a href={sourceHref} target="_blank" rel="noopener noreferrer">
                     {sourceLabel} ↗
@@ -387,7 +386,7 @@ export function Note({ initial }: { initial: FullRecord | null }) {
               </figcaption>
             </figure>
             <button ref={editButton} type="button" className="quote-edit" onClick={() => setEditing(true)}>
-              Редактировать
+              {m().note.edit}
             </button>
           </>
         )
@@ -404,15 +403,15 @@ export function Note({ initial }: { initial: FullRecord | null }) {
             className={isPrivate ? 'note-text private-note' : 'note-text'}
             value={text}
             onChange={(e) => onText(e.target.value)}
-            placeholder="Текст заметки. Первая строка — заголовок."
-            aria-label="Текст заметки"
+            placeholder={m().note.placeholder}
+            aria-label={m().note.ariaText}
             autoFocus={initial === null}
             rows={8}
           />
         </>
       )}
       <p className="autosave" aria-live="polite" data-status={status}>
-        {status === 'empty' ? EMPTY_NOTE_HINT : autosaveLabel(status)}
+        {status === 'empty' ? emptyNoteHint() : autosaveLabel(status)}
       </p>
       {problem ? <p className="hint problem">{problem}</p> : null}
       {id ? <Similar key={`${id}:${savedVersion}`} recordId={id} /> : null}

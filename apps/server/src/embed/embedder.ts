@@ -66,12 +66,12 @@ export async function loadEmbedder(key: EmbeddingModelKey, options: EmbedderOpti
     const batch = texts.length;
     if (spec.pooling === 'sentence_embedding') {
       const sentence = outputs.sentence_embedding;
-      if (!sentence) throw new Error(`модель ${spec.key} не вернула sentence_embedding (есть: ${Object.keys(outputs).join(', ')})`);
+      if (!sentence) throw new Error(`model ${spec.key} did not return sentence_embedding (got: ${Object.keys(outputs).join(', ')})`);
       const dim = sentence.dims[sentence.dims.length - 1] ?? spec.dim;
       return Array.from({ length: batch }, (_, b) => Float32Array.from(sentence.data.subarray(b * dim, (b + 1) * dim)));
     }
     const hidden = outputs.last_hidden_state;
-    if (!hidden) throw new Error(`модель ${spec.key} не вернула last_hidden_state`);
+    if (!hidden) throw new Error(`model ${spec.key} did not return last_hidden_state`);
     const [, tokens = 0, dim = spec.dim] = hidden.dims;
     return meanPoolNormalize(hidden.data, inputs.attention_mask.data, batch, tokens, dim);
   };

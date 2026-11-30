@@ -56,7 +56,7 @@ describe('ежедневный снимок', () => {
       const db = snapshot(file);
       try {
         expect(db.pragma('quick_check', { simple: true })).toBe('ok');
-        expect(db.prepare('SELECT max(version) FROM schema_migrations').pluck().get()).toBe(10);
+        expect(db.prepare('SELECT max(version) FROM schema_migrations').pluck().get()).toBe(11);
         expect(db.prepare('SELECT count(*) FROM records WHERE id IN (?, ?)').pluck().get(bookmark, note)).toBe(2);
         expect(db.prepare('SELECT domain FROM rule_dismissals').pluck().all()).toEqual(['example.com']);
         expect(db.prepare('SELECT count(*) FROM chunk_vecs').pluck().get() as number).toBeGreaterThan(0);
@@ -209,7 +209,7 @@ describe('снимок перед миграцией', () => {
     }
   }
 
-  it('база 001–005 → pre-migration-v5-to-v10 есть, в нём версия 5, в основной 10', () => {
+  it('база 001–005 → pre-migration-v5-to-v11 есть, в нём версия 5, в основной 11', () => {
     const dataDir = path.join(tmp, 'data');
     fs.mkdirSync(dataDir, { recursive: true });
     const file = path.join(dataDir, 'workdesk.db');
@@ -217,11 +217,11 @@ describe('снимок перед миграцией', () => {
 
     const db = openDb(file, { now: () => 1_800_000_000_000 });
     try {
-      expect(db.prepare('SELECT max(version) FROM schema_migrations').pluck().get()).toBe(10);
+      expect(db.prepare('SELECT max(version) FROM schema_migrations').pluck().get()).toBe(11);
     } finally {
       db.close();
     }
-    const backup = fs.readdirSync(path.join(dataDir, 'backups')).find((name) => name.startsWith('pre-migration-v5-to-v10-'));
+    const backup = fs.readdirSync(path.join(dataDir, 'backups')).find((name) => name.startsWith('pre-migration-v5-to-v11-'));
     expect(backup).toBeDefined();
     const snap = snapshot(path.join(dataDir, 'backups', backup!));
     try {
@@ -241,11 +241,11 @@ describe('снимок перед миграцией', () => {
 
     const db = openDb(file);
     try {
-      expect(db.prepare('SELECT max(version) FROM schema_migrations').pluck().get()).toBe(10);
+      expect(db.prepare('SELECT max(version) FROM schema_migrations').pluck().get()).toBe(11);
     } finally {
       db.close();
     }
-    const backup = fs.readdirSync(path.join(dataDir, 'backups')).find((name) => name.startsWith('pre-migration-v5-to-v10-') && name.endsWith('.db'));
+    const backup = fs.readdirSync(path.join(dataDir, 'backups')).find((name) => name.startsWith('pre-migration-v5-to-v11-') && name.endsWith('.db'));
     expect(backup).toBeDefined();
     const snap = snapshot(path.join(dataDir, 'backups', backup!));
     try {
@@ -276,7 +276,7 @@ describe('снимок перед миграцией', () => {
     fs.writeFileSync(stale, 'старый снимок');
     fs.chmodSync(backups, 0o500);
     try {
-      expect(() => openDb(file)).toThrow(/^Не удалось сделать снимок перед миграцией: .+\. База не изменена\.$/);
+      expect(() => openDb(file)).toThrow(/^Could not take a snapshot before the migration: .+\. The database is unchanged\.$/);
     } finally {
       fs.chmodSync(backups, 0o700);
     }

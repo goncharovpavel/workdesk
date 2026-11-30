@@ -1,4 +1,5 @@
 import { parseRecordFilter, type RecordFilter } from '@workdesk/shared';
+import { m } from '../i18n';
 
 /** Фильтр в адресе: `?f=article`, `?f=notes`, `?f=later`; без параметра — все записи. */
 export const FILTER_PARAM: Record<RecordFilter, string | null> = {
@@ -17,22 +18,25 @@ export function filterFromParam(value: string | null): RecordFilter {
   return parseRecordFilter(value) ?? 'all';
 }
 
-export const FILTER_LABELS: [RecordFilter, string][] = [
-  ['all', 'Все'],
-  ['article', 'Статьи'],
-  ['discussion', 'Обсуждения'],
-  ['service', 'Сервисы'],
-  ['tool', 'Инструменты'],
-  ['other', 'Другое'],
-  ['notes', 'Заметки'],
-  ['readLater', 'Прочитать позже'],
-];
+export const filterLabels = (): [RecordFilter, string][] => {
+  const f = m().filters;
+  return [
+    ['all', f.all],
+    ['article', f.article],
+    ['discussion', f.discussion],
+    ['service', f.service],
+    ['tool', f.tool],
+    ['other', f.other],
+    ['notes', f.notes],
+    ['readLater', f.readLater],
+  ];
+};
 
-const TYPE_FILTERS = FILTER_LABELS.filter(([f]) => !['notes', 'readLater'].includes(f));
-const OTHER_FILTERS = FILTER_LABELS.filter(([f]) => ['notes', 'readLater'].includes(f));
+const typeFilters = () => filterLabels().filter(([f]) => !['notes', 'readLater'].includes(f));
+const otherFilters = () => filterLabels().filter(([f]) => ['notes', 'readLater'].includes(f));
 
 export function filterLabel(filter: RecordFilter): string {
-  return FILTER_LABELS.find(([f]) => f === filter)?.[1] ?? '';
+  return filterLabels().find(([f]) => f === filter)?.[1] ?? '';
 }
 
 /** «Прочитать позже · 4»; ноль — без счётчика, больше 99 — «99+». */
@@ -69,8 +73,8 @@ function FilterGroup({
 export function Filters({ value, onChange, readLaterCount = 0 }: { value: RecordFilter; onChange(filter: RecordFilter): void; readLaterCount?: number }) {
   return (
     <div className="filters">
-      <FilterGroup label="Тип записи" items={TYPE_FILTERS} value={value} onChange={onChange} readLaterCount={readLaterCount} />
-      <FilterGroup label="Отбор" items={OTHER_FILTERS} value={value} onChange={onChange} readLaterCount={readLaterCount} />
+      <FilterGroup label={m().filters.typeGroup} items={typeFilters()} value={value} onChange={onChange} readLaterCount={readLaterCount} />
+      <FilterGroup label={m().filters.otherGroup} items={otherFilters()} value={value} onChange={onChange} readLaterCount={readLaterCount} />
     </div>
   );
 }

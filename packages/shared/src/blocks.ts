@@ -31,15 +31,15 @@ function int(value: unknown): value is number {
 /** Проверка `code`: границы внутри блока, по порядку, без пересечений. */
 function validCode(value: unknown, blockStart: number, blockEnd: number): string | null {
   if (value === undefined) return null;
-  if (!Array.isArray(value)) return 'code не массив';
-  if (value.length > LIMITS.blockCode) return `code больше ${LIMITS.blockCode}`;
+  if (!Array.isArray(value)) return 'code is not an array';
+  if (value.length > LIMITS.blockCode) return `code over ${LIMITS.blockCode}`;
   let previous = blockStart;
   for (let i = 0; i < value.length; i += 1) {
     const span = value[i];
-    if (!Array.isArray(span) || span.length !== 2 || !int(span[0]) || !int(span[1])) return `code[${i}] не пара чисел`;
+    if (!Array.isArray(span) || span.length !== 2 || !int(span[0]) || !int(span[1])) return `code[${i}] is not a pair of numbers`;
     const [start, end] = span as [number, number];
-    if (start < blockStart || end > blockEnd || start >= end) return `code[${i}] вне блока`;
-    if (start < previous) return `code[${i}] не по порядку`;
+    if (start < blockStart || end > blockEnd || start >= end) return `code[${i}] outside the block`;
+    if (start < previous) return `code[${i}] out of order`;
     previous = end;
   }
   return null;
@@ -50,42 +50,42 @@ function validCode(value: unknown, blockStart: number, blockEnd: number): string
  * `value` — то, что пришло с сервера или из плагина; `text` — сохранённый плоский текст.
  */
 export function validateBlocks(value: unknown, text: string): ValidationResult<TextBlock[]> {
-  if (!Array.isArray(value)) return { ok: false, error: 'blocks: не массив' };
-  if (value.length > LIMITS.blocks) return { ok: false, error: `blocks: больше ${LIMITS.blocks}` };
+  if (!Array.isArray(value)) return { ok: false, error: 'blocks: not an array' };
+  if (value.length > LIMITS.blocks) return { ok: false, error: `blocks: over ${LIMITS.blocks}` };
   const out: TextBlock[] = [];
   let previousEnd = 0;
   let totalCode = 0;
   for (let i = 0; i < value.length; i += 1) {
     const item = value[i];
-    if (!isRecord(item)) return { ok: false, error: `блок ${i}: не объект` };
+    if (!isRecord(item)) return { ok: false, error: `block ${i}: not an object` };
     const type = item.type;
-    if (typeof type !== 'string' || !(BLOCK_TYPES as readonly string[]).includes(type)) return { ok: false, error: `блок ${i}: неизвестный тип` };
-    if (!int(item.start) || !int(item.end)) return { ok: false, error: `блок ${i}: границы не целые` };
+    if (typeof type !== 'string' || !(BLOCK_TYPES as readonly string[]).includes(type)) return { ok: false, error: `block ${i}: unknown type` };
+    if (!int(item.start) || !int(item.end)) return { ok: false, error: `block ${i}: bounds are not integers` };
     const start = item.start;
     const end = item.end;
-    if (start < 0 || end <= start || end > text.length) return { ok: false, error: `блок ${i}: границы вне текста` };
-    if (start < previousEnd) return { ok: false, error: `блок ${i}: пересечение или не по порядку` };
+    if (start < 0 || end <= start || end > text.length) return { ok: false, error: `block ${i}: bounds outside the text` };
+    if (start < previousEnd) return { ok: false, error: `block ${i}: overlap or out of order` };
     previousEnd = end;
 
     if (type === 'heading') {
-      if (item.level !== 2 && item.level !== 3 && item.level !== 4) return { ok: false, error: `блок ${i}: уровень заголовка` };
-      if (item.code !== undefined) return { ok: false, error: `блок ${i}: code у заголовка` };
+      if (item.level !== 2 && item.level !== 3 && item.level !== 4) return { ok: false, error: `block ${i}: heading level` };
+      if (item.code !== undefined) return { ok: false, error: `block ${i}: code on a heading` };
       out.push({ type, start, end, level: item.level });
       continue;
     }
     if (type === 'code') {
-      if (item.code !== undefined) return { ok: false, error: `блок ${i}: code у блока кода` };
+      if (item.code !== undefined) return { ok: false, error: `block ${i}: code on a code block` };
       out.push({ type, start, end });
       continue;
     }
     if (type === 'item') {
-      if (typeof item.ordered !== 'boolean') return { ok: false, error: `блок ${i}: ordered` };
-      if (!int(item.depth) || item.depth < 0 || item.depth > 3) return { ok: false, error: `блок ${i}: depth` };
+      if (typeof item.ordered !== 'boolean') return { ok: false, error: `block ${i}: ordered` };
+      if (!int(item.depth) || item.depth < 0 || item.depth > 3) return { ok: false, error: `block ${i}: depth` };
     }
     const codeError = validCode(item.code, start, end);
-    if (codeError !== null) return { ok: false, error: `блок ${i}: ${codeError}` };
+    if (codeError !== null) return { ok: false, error: `block ${i}: ${codeError}` };
     totalCode += Array.isArray(item.code) ? item.code.length : 0;
-    if (totalCode > LIMITS.codeSpans) return { ok: false, error: `code: больше ${LIMITS.codeSpans} на запись` };
+    if (totalCode > LIMITS.codeSpans) return { ok: false, error: `code: over ${LIMITS.codeSpans} per item` };
     if (type === 'paragraph') out.push({ type, start, end, ...(item.code === undefined ? {} : { code: item.code as CodeSpan[] }) });
     else if (type === 'quote') out.push({ type, start, end, ...(item.code === undefined ? {} : { code: item.code as CodeSpan[] }) });
     else out.push({ type: 'item', start, end, ordered: item.ordered as boolean, depth: item.depth as 0 | 1 | 2 | 3, ...(item.code === undefined ? {} : { code: item.code as CodeSpan[] }) });

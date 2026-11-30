@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { AskEvent, AskSource } from '@workdesk/shared';
 import {
-  ASK_AI_NOT_CONFIGURED,
-  ASK_CONNECTION_LOST,
-  ASK_FTS_NOTICE,
-  ASK_NOT_FOUND,
-  ASK_SEARCHING,
-  ASK_THINKING,
-  ASK_TRUNCATED,
+  askAiNotConfigured,
+  askConnectionLost,
+  askFtsNotice,
+  askNotFound,
+  askSearching,
+  askThinking,
+  askTruncated,
   INITIAL_ASK_STATE,
   answerCopyText,
   answerParts,
@@ -88,7 +88,7 @@ describe('обрыв потока', () => {
     const got: AskEvent[] = [];
     const end = await readAskStream(streamOf(['{"type":"delta","text":"начало"}\n']), (e) => got.push(e));
     expect(end).toBe('lost');
-    expect(ASK_CONNECTION_LOST).toBe('Соединение оборвалось');
+    expect(askConnectionLost()).toBe('Соединение оборвалось');
     expect(got).toEqual([{ type: 'delta', text: 'начало' }]);
   });
 
@@ -102,16 +102,16 @@ describe('обрыв потока', () => {
 
 describe('подписи состояний', () => {
   it('«Ищу в базе…», «Думает…», «В базе не найдено.», «Ответ оборван»', () => {
-    expect(askStateLabel('searching')).toBe(ASK_SEARCHING);
-    expect(askStateLabel('thinking')).toBe(ASK_THINKING);
+    expect(askStateLabel('searching')).toBe(askSearching());
+    expect(askStateLabel('thinking')).toBe(askThinking());
     expect(askStateLabel('answering')).toBeNull();
-    expect(ASK_NOT_FOUND).toBe('В базе не найдено.');
-    expect(ASK_TRUNCATED).toBe('Ответ оборван');
-    expect(ASK_FTS_NOTICE).toBe('Смысловой поиск недоступен — искал только по словам');
+    expect(askNotFound()).toBe('В базе не найдено.');
+    expect(askTruncated()).toBe('Ответ оборван');
+    expect(askFtsNotice()).toBe('Смысловой поиск недоступен — искал только по словам');
   });
 
   it('409 — инструкция про ключ, 429 — занято', () => {
-    expect(askErrorText(409, null)).toBe(ASK_AI_NOT_CONFIGURED);
+    expect(askErrorText(409, null)).toBe(askAiNotConfigured());
     expect(askErrorText(409, null)).toContain('ai.answers.apiKey');
     expect(askErrorText(429, null)).toMatch(/Слишком много вопросов/);
     expect(askErrorText(500, { error: 'internal' })).toContain('HTTP 500');

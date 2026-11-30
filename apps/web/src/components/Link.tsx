@@ -1,4 +1,5 @@
 import { useEffect, type MouseEvent, type ReactNode } from 'react';
+import { m } from '../i18n';
 import { escapeBack } from '../keys';
 import { goBack, navigate, searchPath } from '../router';
 
@@ -28,7 +29,7 @@ export function BackLink() {
   };
   return (
     <a href={searchPath()} className="back" onClick={onClick}>
-      ← Назад
+      {m().common.back}
     </a>
   );
 }

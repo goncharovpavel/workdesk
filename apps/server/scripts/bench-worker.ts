@@ -27,7 +27,7 @@ parentPort?.on('message', async (message: { id: number; op: string; payload?: un
         parentPort?.postMessage({ id, ok: true, result: undefined });
         break;
       default:
-        throw new Error(`неизвестная операция ${op}`);
+        throw new Error(`unknown operation ${op}`);
     }
   } catch (err) {
     parentPort?.postMessage({ id, ok: false, error: err instanceof Error ? err.message : String(err) });

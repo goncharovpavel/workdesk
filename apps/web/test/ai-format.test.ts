@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FullRecord, ProcessingResponse } from '@workdesk/shared';
 import {
-  FTS_FALLBACK_NOTICE,
+  ftsFallbackNotice,
   aiStateLabel,
   extensionVersionText,
   cardDescription,
@@ -39,7 +39,7 @@ describe('подписи AI', () => {
 
   it('плашка смыслового поиска: loading, unavailable, без поля', () => {
     expect(semanticNotice({ semantic: 'loading' })).toBe('Смысловой поиск загружается — пока по словам');
-    expect(semanticNotice({ semantic: 'unavailable' })).toBe(FTS_FALLBACK_NOTICE);
+    expect(semanticNotice({ semantic: 'unavailable' })).toBe(ftsFallbackNotice());
     expect(semanticNotice({})).toBeNull();
     expect(semanticNotice(null)).toBeNull();
   });

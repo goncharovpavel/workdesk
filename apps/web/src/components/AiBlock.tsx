@@ -1,4 +1,5 @@
 import type { FullRecord } from '@workdesk/shared';
+import { m } from '../i18n';
 import { cardDescription, discussionLabel, fieldRows, keyPoints, processingStatus } from '../format';
 
 /** Теги записи — только текст через « · », без рамок и фона. */
@@ -41,7 +42,7 @@ export function AiBlock({ record, showTags = true }: { record: FullRecord; showT
           ))}
           {comments ? (
             <div>
-              <dt>Комментарии</dt>
+              <dt>{m().record.comments}</dt>
               <dd>{comments}</dd>
             </div>
           ) : null}
@@ -49,7 +50,7 @@ export function AiBlock({ record, showTags = true }: { record: FullRecord; showT
       ) : null}
       {points.length > 0 ? (
         <div className="key-points">
-          <div className="key-points-title">Главные мысли</div>
+          <div className="key-points-title">{m().record.keyPoints}</div>
           <ul>
             {points.map((p, i) => (
               <li key={i}>{p}</li>

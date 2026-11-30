@@ -26,7 +26,7 @@ const MODELS_DIR = process.env.WORKDESK_MODELS_DIR ?? path.join(process.env.HOME
 function defaultArm64Node(): string {
   if (process.env.WORKDESK_ARM64_NODE) return process.env.WORKDESK_ARM64_NODE;
   if (process.arch === 'arm64') return process.execPath;
-  throw new Error('Нужен Node под arm64: запустите бенч под ним или укажите путь в WORKDESK_ARM64_NODE (или --node).');
+  throw new Error('Node for arm64 is required: run the bench under it or set the path in WORKDESK_ARM64_NODE (or --node).');
 }
 const CHILD_TIMEOUT_MS = 20 * 60_000;
 
@@ -35,7 +35,7 @@ function arg(name: string, fallback?: string): string {
   const value = i >= 0 ? process.argv[i + 1] : undefined;
   if (value !== undefined) return value;
   if (fallback !== undefined) return fallback;
-  throw new Error(`нужен параметр --${name}`);
+  throw new Error(`parameter --${name} is required`);
 }
 
 type TestSet = {
@@ -62,7 +62,7 @@ function buildCorpus(dataDir: string, testSet: TestSet, onlyPages: string[] | nu
     if (onlyPages && !onlyPages.includes(page.id)) continue;
     const record = records.find((r) => r.label === page.id && !r.decoy && !r.error);
     if (!record) {
-      excluded.push({ id: page.id, reason: 'нет захвата' });
+      excluded.push({ id: page.id, reason: 'no capture' });
       continue;
     }
     let text = record.text;
@@ -74,14 +74,14 @@ function buildCorpus(dataDir: string, testSet: TestSet, onlyPages: string[] | nu
         if (parsed && parsed.comments > bestComments && parsed.text.trim()) {
           bestComments = parsed.comments;
           text = parsed.text;
-          source = `reddit-json (${parsed.comments} комментариев)`;
+          source = `reddit-json (${parsed.comments} comments)`;
         }
       } catch {
         /* битый ответ: останется текст страницы */
       }
     }
     if (!text.trim()) {
-      excluded.push({ id: page.id, reason: 'нет текста' });
+      excluded.push({ id: page.id, reason: 'no text' });
       continue;
     }
     pages.push({ id: page.id, source, text });
@@ -158,9 +158,9 @@ async function main(): Promise<void> {
   const threads = process.argv.includes('--threads') ? arg('threads') : null;
 
   const lock = await acquireHeavyLock({ label: 'bench-embeddings' });
-  console.log(`[bench] ожидание замка: ${(lock.waitedMs / 1000).toFixed(1)} с`);
+  console.log(`[bench] lock wait: ${(lock.waitedMs / 1000).toFixed(1)} s`);
   fs.mkdirSync(tmp, { recursive: true });
-  fs.appendFileSync(path.join(tmp, 'lock-waits.log'), `${new Date().toISOString()} bench-embeddings ${lock.waitedMs} мс\n`);
+  fs.appendFileSync(path.join(tmp, 'lock-waits.log'), `${new Date().toISOString()} bench-embeddings ${lock.waitedMs} ms\n`);
   const benchDir = path.join(tmp, 'bench');
   fs.mkdirSync(benchDir, { recursive: true });
 
@@ -176,7 +176,7 @@ async function main(): Promise<void> {
     const queries = testSet.queries.filter((q) => pages.some((p) => p.id === q.expect));
     fs.writeFileSync(path.join(benchDir, 'corpus.json'), JSON.stringify({ pages }));
     fs.writeFileSync(path.join(benchDir, 'queries.json'), JSON.stringify(queries));
-    console.log(`[bench] корпус: ${pages.length} страниц, исключено ${excluded.length} (${excluded.map((e) => `${e.id}: ${e.reason}`).join('; ')}), запросов ${queries.length}`);
+    console.log(`[bench] corpus: ${pages.length} pages, excluded ${excluded.length} (${excluded.map((e) => `${e.id}: ${e.reason}`).join('; ')}), queries ${queries.length}`);
 
     // Сборка дочернего процесса и worker: tsx в arm64 Node не работает (esbuild x64), поэтому заранее собираем в JS.
     const buildDir = path.join(SERVER_DIR, 'dist/bench');
@@ -197,7 +197,7 @@ async function main(): Promise<void> {
     });
 
     const state = machineState();
-    console.log(`[bench] состояние машины: ${JSON.stringify(state)}`);
+    console.log(`[bench] machine state: ${JSON.stringify(state)}`);
 
     const results: unknown[] = [];
     const failures: Array<{ config: string; mode: string; error: string }> = [];
@@ -215,13 +215,13 @@ async function main(): Promise<void> {
         const { code, stderr } = await runChild(node, path.join(buildDir, 'bench-child.mjs'), args, path.join(benchDir, `${config}-${mode}.log`));
         const time = parseTime(stderr);
         if (code !== 0 || !fs.existsSync(outFile)) {
-          failures.push({ config, mode, error: `код ${code}: ${stderr.split('\n').filter((l) => !/^\s+[0-9]/.test(l)).slice(-5).join(' ').slice(0, 400)}` });
-          console.log(`[bench] ${config} / ${mode}: ошибка (код ${code})`);
+          failures.push({ config, mode, error: `code ${code}: ${stderr.split('\n').filter((l) => !/^\s+[0-9]/.test(l)).slice(-5).join(' ').slice(0, 400)}` });
+          console.log(`[bench] ${config} / ${mode}: error (code ${code})`);
           continue;
         }
         const result = JSON.parse(fs.readFileSync(outFile, 'utf8')) as Record<string, unknown>;
         results.push({ ...result, timeL: time, wallSec: Number(((Date.now() - started) / 1000).toFixed(1)) });
-        console.log(`[bench] ${config} / ${mode}: готово за ${((Date.now() - started) / 1000).toFixed(0)} с, пик RSS ${time.maxRssMb} МБ`);
+        console.log(`[bench] ${config} / ${mode}: done in ${((Date.now() - started) / 1000).toFixed(0)} s, peak RSS ${time.maxRssMb} MB`);
       }
     }
 
@@ -235,7 +235,7 @@ async function main(): Promise<void> {
     };
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, JSON.stringify(report, null, 2) + '\n');
-    console.log(`[bench] записано ${out}`);
+    console.log(`[bench] written ${out}`);
   } finally {
     lock.release();
   }

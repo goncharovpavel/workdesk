@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import type { EmbeddingsState } from '@workdesk/shared';
 import type { EmbeddingsConfig } from '../config';
+import { en } from '../i18n';
 import { MODELS, type EmbeddingModelKey } from './models';
 import type { EmbedWorkerData, WorkerReply, WorkerRequest } from './worker';
 
@@ -135,7 +136,7 @@ export class QueuedEmbedService implements EmbedService {
   }
 
   private push<T>(run: (b: EmbedBackend) => Promise<T>, front: boolean): Promise<T> {
-    if (this.closed) return Promise.reject(new EmbedUnavailableError('сервис эмбеддингов остановлен'));
+    if (this.closed) return Promise.reject(new EmbedUnavailableError(en.embedStopped));
     const reason = this.unavailableReason();
     if (reason) return Promise.reject(new EmbedUnavailableError(reason));
     return new Promise<T>((resolve, reject) => {
@@ -167,7 +168,7 @@ export class QueuedEmbedService implements EmbedService {
             this.loaded = true;
             this.loadError = null;
           } catch (err) {
-            const reason = `модель не загрузилась: ${err instanceof Error ? err.message : String(err)}`;
+            const reason = en.embedLoadFailed(err instanceof Error ? err.message : String(err));
             this.loadError = { reason, at: this.now() };
             await this.backend.unload().catch(() => undefined);
             // Все ждущие получают ту же причину.
@@ -223,14 +224,14 @@ export class QueuedEmbedService implements EmbedService {
 
   async embedQuery(text: string): Promise<Float32Array> {
     const [v] = await this.push((b) => b.queries([text]), true);
-    if (!v) throw new Error('модель не вернула вектор запроса');
+    if (!v) throw new Error('model returned no query vector');
     return v;
   }
 
   async close(): Promise<void> {
     this.closed = true;
     if (this.idleTimer) clearTimeout(this.idleTimer);
-    for (const t of this.queue.splice(0)) t.reject(new EmbedUnavailableError('сервис эмбеддингов остановлен'));
+    for (const t of this.queue.splice(0)) t.reject(new EmbedUnavailableError(en.embedStopped));
     this.loaded = false;
     await this.backend.unload().catch(() => undefined);
   }
@@ -291,7 +292,7 @@ export class WorkerBackend implements EmbedBackend {
       this.pending.clear();
     };
     worker.on('error', failAll);
-    worker.on('exit', (code) => failAll(new Error(`worker эмбеддингов завершился (код ${code})`)));
+    worker.on('exit', (code) => failAll(new Error(`embeddings worker exited (code ${code})`)));
     this.worker = worker;
     return worker;
   }
@@ -328,19 +329,19 @@ export class WorkerBackend implements EmbedBackend {
 
 /** Причина, по которой модель не запустится, или null. */
 export function modelPrecheck(key: EmbeddingModelKey, modelsDir: string, arch: string = process.arch): string | null {
-  if (arch !== 'arm64') return `Node под ${arch}: эмбеддингам нужен Node для arm64`;
+  if (arch !== 'arm64') return en.embedArch(arch);
   const spec = MODELS[key];
   const dir = path.join(modelsDir, spec.modelId);
   const suffix = spec.dtype === 'q8' ? 'quantized' : spec.dtype;
   const files = ['tokenizer.json', 'config.json', `onnx/model_${suffix}.onnx`];
   const missing = files.filter((f) => !fs.existsSync(path.join(dir, f)));
-  return missing.length > 0 ? `нет файлов модели в ${dir}: ${missing.join(', ')}` : null;
+  return missing.length > 0 ? en.embedMissing(dir, missing.join(', ')) : null;
 }
 
 /** Настоящий сервис: модель из папки моделей, расчёт в worker_threads. */
 export function createEmbedService(config: EmbeddingsConfig, { fake }: { fake?: { dim: number } } = {}): QueuedEmbedService {
   const spec = MODELS[config.model];
-  if (!spec) throw new Error(`неизвестная модель эмбеддингов ${config.model}`);
+  if (!spec) throw new Error(`unknown embeddings model ${config.model}`);
   let checked: { at: number; reason: string | null } | null = null;
   return new QueuedEmbedService({
     model: fake ? `fake-${fake.dim}` : spec.key,

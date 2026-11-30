@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { RuleSuggestion } from '@workdesk/shared';
+import { m } from '../i18n';
 import { addRule, applyRule, dismissRule } from '../api';
-import { RULE_SAVED_TEXT, ruleAppliedText, ruleApplyText, ruleDismissedText, ruleSuggestionText } from '../format';
+import { ruleSavedText, ruleAppliedText, ruleApplyText, ruleDismissedText, ruleSuggestionText } from '../format';
 
 /** Предложение «Всегда так для этого домена?»: создать/перенести правило, применить к сохранённым, отказ. */
 export function RuleSuggestionBlock({ suggestion, onHide }: { suggestion: RuleSuggestion; onHide(): void }) {
@@ -56,13 +57,13 @@ export function RuleSuggestionBlock({ suggestion, onHide }: { suggestion: RuleSu
           <p className="rule-suggestion-text">{ruleSuggestionText(suggestion)}</p>
           <div className="rule-actions">
             <button type="button" className="rule-save" disabled={busy} onClick={save}>
-              {suggestion.kind === 'move' ? 'Перенести' : 'Сделать правилом'}
+              {suggestion.kind === 'move' ? m().rules.move : m().rules.makeRule}
             </button>
             <button type="button" className="rule-no" disabled={busy} onClick={onHide}>
-              Нет
+              {m().common.no}
             </button>
             <button type="button" className="rule-dismiss" disabled={busy} onClick={dismiss}>
-              Не предлагать для {domain}
+              {m().rules.dontSuggest(domain)}
             </button>
           </div>
         </>
@@ -72,17 +73,17 @@ export function RuleSuggestionBlock({ suggestion, onHide }: { suggestion: RuleSu
           <p className="rule-suggestion-text">{ruleApplyText(affected, suggestion.type)}</p>
           <div className="rule-actions">
             <button type="button" className="rule-apply" disabled={busy} onClick={apply}>
-              Применить
+              {m().common.apply}
             </button>
             <button type="button" className="rule-no" disabled={busy} onClick={onHide}>
-              Нет
+              {m().common.no}
             </button>
           </div>
         </>
       ) : null}
-      {phase === 'done' ? <p className="rule-suggestion-text rule-done">{updated === null ? RULE_SAVED_TEXT : ruleAppliedText(updated)}</p> : null}
+      {phase === 'done' ? <p className="rule-suggestion-text rule-done">{updated === null ? ruleSavedText() : ruleAppliedText(updated)}</p> : null}
       {phase === 'dismissed' ? <p className="rule-suggestion-text rule-dismissed">{ruleDismissedText(domain)}</p> : null}
-      {failed ? <p className="hint problem">Не удалось сохранить правило</p> : null}
+      {failed ? <p className="hint problem">{m().rules.saveFailed}</p> : null}
     </div>
   );
 }

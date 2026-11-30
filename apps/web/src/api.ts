@@ -1,4 +1,4 @@
-import type { BackupInfo, DismissResponse, FeedResponse, FullRecord, NoteResponse, ProcessingResponse, RecordFilter, RecordPatchResponse, RetryRequest, RetryResponse, RuleApplyResponse, RuleChangeResponse, RuleType, RulesResponse, SearchResponse, SimilarResponse, StorageResponse, TypeChangeResponse } from '@workdesk/shared';
+import type { Lang, BackupInfo, DismissResponse, FeedResponse, FullRecord, NoteResponse, ProcessingResponse, RecordFilter, RecordPatchResponse, RetryRequest, RetryResponse, RuleApplyResponse, RuleChangeResponse, RuleType, RulesResponse, SearchResponse, SimilarResponse, StorageResponse, TypeChangeResponse } from '@workdesk/shared';
 
 /** Запросы к API своего сервера (same-origin). */
 
@@ -133,4 +133,12 @@ export function dismissRule(domain: string): Promise<DismissResponse> {
 export async function undismissRule(domain: string): Promise<void> {
   const res = await fetch(`/api/rules/dismissed/${encodeURIComponent(domain)}`, { method: 'DELETE' });
   if (!res.ok) throw new HttpError(res.status);
+}
+
+export function fetchLanguage(): Promise<{ language: Lang }> {
+  return getJson('/api/settings/language');
+}
+
+export function saveLanguage(language: Lang): Promise<{ language: Lang }> {
+  return sendJson('PUT', '/api/settings/language', { language });
 }

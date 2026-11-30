@@ -10,11 +10,12 @@ import { SavedText } from '../components/SavedText';
 import { Similar } from '../components/Similar';
 import { TypeControl } from '../components/TypeControl';
 import { collapsesText, countWords, formatDate, pageTextLabel, recordMeta, safeHref, wordCountLabel } from '../format';
+import { m } from '../i18n';
 import { navigate } from '../router';
 import { Note } from './Note';
 
 type FieldState = 'idle' | 'saving' | 'saved' | 'error';
-const FIELD_TEXT: Record<FieldState, string> = { idle: '', saving: 'Сохраняю…', saved: 'Сохранено', error: 'Не сохранено' };
+const fieldText = (state: FieldState): string => ({ idle: '', saving: m().record.fieldSaving, saved: m().record.fieldSaved, error: m().record.fieldError })[state];
 
 /** «Зачем» в карточке: пустое — видимое поле, заполненное — текст на маркере; Enter и потеря фокуса сохраняют. */
 function WhyField({ id, initial, onSaved }: { id: string; initial: string | null; onSaved(why: string | null): void }) {
@@ -63,7 +64,7 @@ function WhyField({ id, initial, onSaved }: { id: string; initial: string | null
               setEditing(true);
             }}
           >
-            Зачем: {sent.current}
+            {m().record.whyFilled(sent.current)}
           </button>
         ) : (
           <button
@@ -75,11 +76,11 @@ function WhyField({ id, initial, onSaved }: { id: string; initial: string | null
               setEditing(true);
             }}
           >
-            + Зачем сохранил
+            {m().record.whyAdd}
           </button>
         )}
         <span className="field-status" data-status={state}>
-          {FIELD_TEXT[state]}
+          {fieldText(state)}
         </span>
       </div>
     );
@@ -87,13 +88,13 @@ function WhyField({ id, initial, onSaved }: { id: string; initial: string | null
 
   return (
     <div className="why why-edit">
-      <span className="why-label">Зачем: </span>
+      <span className="why-label">{m().record.whyLabel}</span>
       <input
         ref={input}
         className="why-input"
         value={value}
         maxLength={1000}
-        placeholder="зачем сохранили — найдётся поиском"
+        placeholder={m().record.whyPlaceholder}
         onChange={(e) => {
           setValue(e.target.value);
           setState('idle');
@@ -107,7 +108,7 @@ function WhyField({ id, initial, onSaved }: { id: string; initial: string | null
         onBlur={commit}
       />
       <span className="field-status" data-status={state}>
-        {FIELD_TEXT[state]}
+        {fieldText(state)}
       </span>
     </div>
   );
@@ -191,8 +192,8 @@ export function Record({ id }: { id: string }) {
   }, [id, pending, state]);
 
   if (state.status === 'loading') return <main><div className="top page-top"><HomeLogo /></div><BackLink /></main>;
-  if (state.status === 'missing') return <main><div className="top page-top"><HomeLogo /></div><BackLink /><p className="hint">Запись не найдена</p></main>;
-  if (state.status === 'error') return <main><div className="top page-top"><HomeLogo /></div><BackLink /><p className="hint">Сервер недоступен</p></main>;
+  if (state.status === 'missing') return <main><div className="top page-top"><HomeLogo /></div><BackLink /><p className="hint">{m().record.notFound}</p></main>;
+  if (state.status === 'error') return <main><div className="top page-top"><HomeLogo /></div><BackLink /><p className="hint">{m().common.serverUnavailable}</p></main>;
 
   const r = state.record;
   if (r.kind === 'note') return <Note initial={r} />;
@@ -201,7 +202,7 @@ export function Record({ id }: { id: string }) {
   const site = r.card.siteName || r.host;
   const published = formatDate(r.card.publishedAt);
   const refreshed = formatDate(r.refreshedAt);
-  const meta = [site, published ? `опубл. ${published}` : '', `сохранено ${formatDate(r.createdAt)}`, refreshed ? `обновлено ${refreshed}` : ''].filter(Boolean).join(' · ');
+  const meta = [site, published ? m().record.metaPublished(published) : '', m().record.metaSaved(formatDate(r.createdAt)), refreshed ? m().record.metaRefreshed(refreshed) : ''].filter(Boolean).join(' · ');
   // Статусы карточки — словами в конце мета; «прочитать позже» показывает переключатель, а не мета.
   const statuses = recordMeta({ ...r, readLater: false, discussion: null }, '').filter((part) => part.status === true);
   const collapsible = collapsesText(r.type);
@@ -226,7 +227,7 @@ export function Record({ id }: { id: string }) {
   };
 
   const onDelete = () => {
-    if (!window.confirm('Удалить запись? Текст и миниатюра удалятся без возможности восстановления.')) return;
+    if (!window.confirm(m().record.deleteConfirm)) return;
     deleteRecord(r.id)
       .then(() => {
         clearAnswer();
@@ -256,25 +257,25 @@ export function Record({ id }: { id: string }) {
           <div className="record-actions">
             {href ? (
               <a className="record-original" href={href} target="_blank" rel="noopener noreferrer">
-                Открыть оригинал ↗
+                {m().record.openOriginal}
               </a>
             ) : null}
             <button type="button" className="read-later" aria-pressed={r.readLater} disabled={laterSaving} onClick={toggleReadLater}>
-              {r.readLater ? '✓ Прочитать позже' : 'Прочитать позже'}
+              {r.readLater ? m().common.readLaterOn : m().common.readLater}
             </button>
-            <Menu items={[{ label: 'Удалить', danger: true, onSelect: onDelete }]} />
-            {laterError ? <span className="read-later-error problem">Не сохранилось, попробуйте ещё раз</span> : null}
+            <Menu items={[{ label: m().common.delete, danger: true, onSelect: onDelete }]} />
+            {laterError ? <span className="read-later-error problem">{m().record.laterError}</span> : null}
           </div>
           <WhyField id={r.id} initial={r.why} onSaved={(why) => update({ why })} />
           <AiBlock record={r} showTags={false} />
-          {r.cardOnly ? <p className="hint">Только карточка: текста на странице не нашлось.</p> : null}
+          {r.cardOnly ? <p className="hint">{m().record.cardOnlyHint}</p> : null}
         </div>
-        <aside className="record-side" aria-label="Сведения о записи">
+        <aside className="record-side" aria-label={m().record.sideLabel}>
           <TypeControl record={r} onChange={(change) => update({ type: change.type, typeSource: change.typeSource, processing: change.processing })} />
           <Tags tags={r.tags} />
           {r.thumbUrl ? (
             <button ref={thumbButton} type="button" className="shot-toggle" aria-expanded={bigThumb} onClick={() => setBigThumb(true)}>
-              <img className="shot" src={r.thumbUrl} alt="Миниатюра страницы" />
+              <img className="shot" src={r.thumbUrl} alt={m().common.thumbAlt} />
             </button>
           ) : null}
           {bigThumb && r.thumbUrl ? (
@@ -282,15 +283,15 @@ export function Record({ id }: { id: string }) {
               className="thumb-dialog"
               role="dialog"
               aria-modal="true"
-              aria-label="Миниатюра страницы"
+              aria-label={m().common.thumbAlt}
               onClick={(e) => {
                 if (e.target === e.currentTarget) closeThumb();
               }}
             >
-              <button ref={closeButton} type="button" className="thumb-close" aria-label="Закрыть" onClick={closeThumb}>
+              <button ref={closeButton} type="button" className="thumb-close" aria-label={m().common.close} onClick={closeThumb}>
                 ×
               </button>
-              <img className="thumb-dialog-image" src={r.thumbUrl} alt="Миниатюра страницы" />
+              <img className="thumb-dialog-image" src={r.thumbUrl} alt={m().common.thumbAlt} />
             </div>
           ) : null}
           <Similar recordId={r.id} />
@@ -298,7 +299,7 @@ export function Record({ id }: { id: string }) {
         {textLabel ? <p className="text-label">{textLabel}</p> : null}
         {!r.cardOnly && collapsible && words > 0 ? (
           <button type="button" className="text-toggle" aria-expanded={expanded} onClick={() => setTextOpen(!expanded)}>
-            {expanded ? 'Скрыть текст' : `${wordCountLabel(words)} — показать`}
+            {expanded ? m().record.hideText : m().record.showText(wordCountLabel(words))}
           </button>
         ) : null}
         {!r.cardOnly && expanded ? (

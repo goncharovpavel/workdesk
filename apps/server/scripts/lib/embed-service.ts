@@ -20,7 +20,7 @@ export interface EmbedService {
 export function inProcessService(key: EmbeddingModelKey, options: ServiceOptions): EmbedService {
   let embedder: Embedder | null = null;
   const need = (): Embedder => {
-    if (!embedder) throw new Error('сервис не загружен');
+    if (!embedder) throw new Error('service is not loaded');
     return embedder;
   };
   return {

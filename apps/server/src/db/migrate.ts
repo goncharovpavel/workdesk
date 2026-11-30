@@ -19,7 +19,7 @@ export function listMigrations(dir: string): Migration[] {
   migrations.sort((a, b) => a.version - b.version);
   for (let i = 1; i < migrations.length; i++) {
     if (migrations[i]!.version === migrations[i - 1]!.version) {
-      throw new Error(`Две миграции с номером ${migrations[i]!.version} в ${dir}`);
+      throw new Error(`Two migrations with number ${migrations[i]!.version} in ${dir}`);
     }
   }
   return migrations;

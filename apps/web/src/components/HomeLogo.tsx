@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import { m } from '../i18n';
 import { navigate } from '../router';
 
 /**
@@ -13,7 +14,7 @@ export function HomeLogo({ onHome }: { onHome?: () => void }) {
     else navigate('/');
   };
   return (
-    <a href="/" className="logo-link" title="На главную" onClick={onClick}>
+    <a href="/" className="logo-link" title={m().common.toHome} onClick={onClick}>
       <img src="/favicon.svg" alt="" className="logo-icon" width="24" height="24" />
       Workdesk
     </a>

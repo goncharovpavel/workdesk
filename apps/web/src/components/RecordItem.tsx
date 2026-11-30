@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react';
 import type { ListItem, RecordFilter } from '@workdesk/shared';
 import { formatDate, recordMeta, withoutTitleEcho } from '../format';
+import { m } from '../i18n';
 import { Highlight } from './Highlight';
 import { Link } from './Link';
 import { MetaParts } from './MetaParts';
@@ -74,7 +75,7 @@ export function RecordItem({
             <MetaParts parts={meta} />
           </div>
         ) : null}
-        {item.why ? <div className="item-why">Зачем: {item.why}</div> : null}
+        {item.why ? <div className="item-why">{m().search.why(item.why)}</div> : null}
         {item.snippet ? (
           <p className={search ? 'snippet snippet-search' : 'snippet'}>
             {item.snippet.ranges.length === 0 ? withoutTitleEcho(item.title, item.snippet.text) : <Highlight snippet={item.snippet} />}

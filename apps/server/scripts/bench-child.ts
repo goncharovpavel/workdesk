@@ -17,7 +17,7 @@ type Query = { q: string; expect: string; kind: string };
 function arg(name: string): string {
   const i = process.argv.indexOf(`--${name}`);
   const value = i >= 0 ? process.argv[i + 1] : undefined;
-  if (value === undefined) throw new Error(`нужен параметр --${name}`);
+  if (value === undefined) throw new Error(`parameter --${name} is required`);
   return value;
 }
 

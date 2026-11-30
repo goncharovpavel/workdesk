@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { MENU_ITEMS } from '../src/background/menus';
+import { menuItems } from '../src/background/menus';
+import { setLang } from '../src/i18n';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -13,6 +14,9 @@ type Manifest = {
   optional_host_permissions?: string[];
   content_scripts?: unknown;
   version?: string;
+  name?: string;
+  description?: string;
+  default_locale?: string;
   action?: { default_popup?: string; default_title?: string };
   commands?: Record<string, { suggested_key?: { default?: string }; description?: string }>;
   background?: { scripts?: string[]; service_worker?: string };
@@ -49,13 +53,13 @@ describe('собранный манифест', () => {
   });
 
   it('фон, окошко, команда _execute_action, настройки, gecko', () => {
-    expect(manifest.version).toBe('0.6.3');
+    expect(manifest.version).toBe('0.7.0');
     expect(manifest.background).toEqual({ scripts: ['background.js'] });
     expect(manifest.action?.default_popup).toBe('popup.html');
     // Кнопка и клавиша открывают окошко; своей команды save-page больше нет.
     expect(Object.keys(manifest.commands ?? {})).toEqual(['_execute_action']);
     expect(manifest.commands?._execute_action?.suggested_key?.default).toBe('MacCtrl+Shift+S');
-    expect(manifest.commands?._execute_action?.description).toBe('Сохранить страницу в Workdesk');
+    expect(manifest.commands?._execute_action?.description).toBe('__MSG_commandSavePage__');
     expect(manifest.options_ui?.page).toBe('options.html');
     expect(manifest.browser_specific_settings?.gecko?.id).toBe('workdesk@local.workdesk');
     expect(manifest.browser_specific_settings?.gecko?.strict_min_version).toBeTruthy();
@@ -69,11 +73,37 @@ describe('собранный манифест', () => {
     expect(gecko.data_collection_permissions?.required).toEqual(['websiteContent', 'browsingActivity']);
   });
 
+  it('локали: default_locale en, __MSG_ в описаниях, _locales в dist с теми же ключами', () => {
+    expect(manifest.default_locale).toBe('en');
+    expect(manifest.name).toBe('Workdesk');
+    expect(manifest.description).toBe('__MSG_extensionDescription__');
+    expect(manifest.action?.default_title).toBe('__MSG_actionTitle__');
+    const read = (lang: string) => JSON.parse(fs.readFileSync(`${ROOT}dist/_locales/${lang}/messages.json`, 'utf8')) as Record<string, { message: string }>;
+    const en = read('en');
+    const ru = read('ru');
+    expect(Object.keys(ru).sort()).toEqual(Object.keys(en).sort());
+    for (const key of ['extensionDescription', 'actionTitle', 'commandSavePage']) {
+      expect(en[key]?.message, key).toBeTruthy();
+      expect(ru[key]?.message, key).toMatch(/[А-Яа-я]/);
+      expect(en[key]?.message, key).not.toMatch(/[А-Яа-я]/);
+    }
+  });
+
   it('пункты меню: «Сохранить страницу» (страница и выделение) и «Запомнить выделенное» (только выделение)', () => {
-    expect(MENU_ITEMS.map((m) => [m.id, m.title, [...m.contexts]])).toEqual([
+    const items = () => menuItems().map((m) => [m.id, m.title, [...m.contexts]]);
+    expect(items()).toEqual([
       ['save-page', 'Сохранить страницу в Workdesk', ['page', 'selection']],
       ['remember-selection', 'Запомнить выделенное', ['selection']],
     ]);
+    setLang('en');
+    try {
+      expect(items()).toEqual([
+        ['save-page', 'Save page to Workdesk', ['page', 'selection']],
+        ['remember-selection', 'Remember selection', ['selection']],
+      ]);
+    } finally {
+      setLang('ru');
+    }
     // Права для меню — то же `menus`, что и в этапе 2.
     expect(manifest.permissions).toContain('menus');
     expect(bundle).toContain('remember-selection');

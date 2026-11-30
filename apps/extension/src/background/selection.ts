@@ -6,7 +6,6 @@ import type { SaveEnv } from './save';
 /** «Запомнить выделенное»: текст выделения → операция `selection` в очереди → заметка на сервере. */
 
 export const MENU_REMEMBER_SELECTION = 'remember-selection';
-export const MENU_REMEMBER_SELECTION_TITLE = 'Запомнить выделенное';
 
 /**
  * Текст выделения в документе кадра. Внедряется в кадр через `scripting.executeScript({ func })`,
@@ -105,7 +104,7 @@ export async function rememberSelection(click: SelectionClick, env: SaveEnv, dep
   }
   const badge = (state: BadgeState) => env.badge(click.tabId, state).catch(() => undefined);
   const fail = async (reason: ErrorReason): Promise<SelectionResult> => {
-    env.log?.(`выделение не сохранено: ${reason}`);
+    env.log?.(`selection not saved: ${reason}`);
     await badge({ kind: 'error', reason });
     return { outcome: 'error', reason };
   };
@@ -126,7 +125,7 @@ export async function rememberSelection(click: SelectionClick, env: SaveEnv, dep
   const text = normalized.text;
   const truncated = normalized.truncated || (source === 'selectionText' && raw.length >= SELECTION_TEXT_MAX);
   // Только длины, без текста: по ним видно, обрезает ли Firefox `selectionText`.
-  env.log?.(`выделение: источник ${source}, ${raw.length} симв., selectionText ${click.selectionText?.length ?? 0} симв.`);
+  env.log?.(`selection: source ${source}, ${raw.length} chars, selectionText ${click.selectionText?.length ?? 0} chars`);
   if (text === '') return fail('empty_selection');
 
   const payload: SelectionPayload = {

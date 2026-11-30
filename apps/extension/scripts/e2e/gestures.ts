@@ -16,7 +16,7 @@ export async function setupOptions(b: Browser, token: string): Promise<string> {
     for (let i = 0; i < 50; i++) {
       await sleep(200);
       status = await b.content<string>(`return document.getElementById('status').textContent;`);
-      if (status && status !== 'Проверяю…') break;
+      if (status && status !== 'Проверяю…' && status !== 'Checking…') break;
     }
     const grantHidden = await b.content<boolean>(`return document.getElementById('grant').hidden;`);
     return `${status}${grantHidden ? '' : ' (видна кнопка «Выдать доступ»)'}`;

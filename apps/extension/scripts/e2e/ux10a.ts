@@ -360,6 +360,7 @@ export async function ux10aCheck(
   const emptyTab = await b.openTab(`${SERVER}/?q=${encodeURIComponent(emptyMarker)}&f=notes`, 1500);
   try {
     checks.emptyHint = await waitTextPart(b, 'p.hint', 'Ничего не нашлось в разделе «Заметки».');
+    await until(async () => ((await b.content<boolean>(`return Boolean(document.querySelector('.empty-ask'));`)) ? true : null), 10_000, 100);
     checks.emptyAskButton = await b.content<boolean>(`const b = document.querySelector('.empty-ask'); return Boolean(b && b.textContent.trim() === 'Спросить AI');`);
     checks.emptyNoPreviewHint = await b.content<boolean>(`return !document.querySelector('.preview-hint') && !document.querySelector('.read-later-hint');`);
     checks.emptyAllSearch = await b.content<boolean>(`return Boolean(document.querySelector('.all-search'));`);

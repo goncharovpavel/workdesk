@@ -31,6 +31,7 @@ import { ux10eCheck } from './e2e/ux10e';
 import { ux10fCheck } from './e2e/ux10f';
 import { ux12bCheck } from './e2e/ux12b';
 import { themeCheck } from './e2e/theme';
+import { langEnCheck, setServerLanguage } from './e2e/lang-en';
 import { ux12aCheck } from './e2e/ux12a';
 import { FAKE_AI_KEY, startFakeAi, type FakeAi } from './lib/fake-ai';
 import { startFirefox } from './lib/firefox';
@@ -64,7 +65,8 @@ const ONLY_12A = process.argv.includes('--only-12a');
 const ONLY_12B = process.argv.includes('--only-12b');
 const ONLY_THEME = process.argv.includes('--only-theme');
 const ONLY_NAV = process.argv.includes('--only-nav');
-const DEBUG_RUN = ONLY_3B || ONLY_4 || ONLY_5 || ONLY_6 || ONLY_7 || ONLY_8 || ONLY_9A || ONLY_9B || ONLY_9C || ONLY_10A || ONLY_10B || ONLY_10C || ONLY_10D || ONLY_10E || ONLY_10F || ONLY_12A || ONLY_12B || ONLY_THEME || ONLY_NAV;
+const ONLY_LANG = process.argv.includes('--only-lang');
+const DEBUG_RUN = ONLY_3B || ONLY_4 || ONLY_5 || ONLY_6 || ONLY_7 || ONLY_8 || ONLY_9A || ONLY_9B || ONLY_9C || ONLY_10A || ONLY_10B || ONLY_10C || ONLY_10D || ONLY_10E || ONLY_10F || ONLY_12A || ONLY_12B || ONLY_THEME || ONLY_NAV || ONLY_LANG;
 
 /** Пик RSS процесса сервера (worker эмбеддингов — поток внутри него), опрос раз в секунду через ps. */
 function rssSampler(pid: () => number | undefined) {
@@ -174,6 +176,8 @@ async function main(): Promise<void> {
     log(`плагин ${await m.installTemporaryAddon(path.join(EXTENSION_DIR, 'dist'))}, Firefox ${String(report.firefox)}`);
     await sleep(1500);
     const b = new Browser(m, fixtures);
+    // Язык по умолчанию на новой базе зависит от браузера: прогон начинается с русского.
+    await setServerLanguage('ru');
     report.buttonArea = await b.pinButton();
     report.options = await setupOptions(b, token);
     log(`настройки: ${String(report.options)}`);
@@ -184,6 +188,15 @@ async function main(): Promise<void> {
       const r4 = await run4(b, fake, pages);
       Object.assign(report, r4, { only4: true });
       report.summary = Object.fromEntries(Object.entries(r4).map(([k, v]) => [k, v.ok ? 'ok' : 'НЕТ']));
+      log(`итог: ${JSON.stringify(report.summary)}`);
+      return;
+    }
+
+    if (ONLY_LANG) {
+      // Отладка: только сценарий языка (переключение, окошко, английский AI).
+      const langEn = await langEnCheck(b, fake);
+      Object.assign(report, { langEn, onlyLang: true, screenshots: langEn.screenshots });
+      report.summary = { 'lang-en': langEn.ok ? 'ok' : 'НЕТ' };
       log(`итог: ${JSON.stringify(report.summary)}`);
       return;
     }
@@ -470,6 +483,10 @@ async function main(): Promise<void> {
     const theme = await themeCheck(b);
     report.theme = theme;
 
+    // 8r. Язык: английский интерфейс, окошко и промпты, возврат на русский.
+    const langEn = await langEnCheck(b, fake);
+    report.langEn = langEn;
+
     // 9. Поиск и скриншоты: главный экран с фильтрами, страница заметки, карточка закладки.
     report.phraseSearch = await phraseSearch(pages);
     if (real.pages.length > 0) report.baseline = await baseline(real.records);
@@ -501,6 +518,7 @@ async function main(): Promise<void> {
       ...stage10f.screenshots,
       ...stage12b.screenshots,
       ...stage12a.screenshots,
+      ...langEn.screenshots,
     ].filter(Boolean);
     report.pagesResult = pages;
     const phrase = report.phraseSearch as { top3: boolean }[];
@@ -549,6 +567,7 @@ async function main(): Promise<void> {
       stage12b: stage12b.ok ? 'ok' : 'НЕТ',
       stage12a: stage12a.ok ? 'ok' : 'НЕТ',
       theme: theme.ok ? 'ok' : 'НЕТ',
+      'lang-en': langEn.ok ? 'ok' : 'НЕТ',
       fakeAiRequests: fake.requests.length,
       fakeAiAborted: fake.aborted,
     };
@@ -612,6 +631,8 @@ async function main(): Promise<void> {
                                       ? 'e2e-only-12b.json'
                                       : ONLY_THEME
                                       ? 'e2e-only-theme.json'
+                                      : ONLY_LANG
+                                      ? 'e2e-only-lang.json'
                                       : ONLY_NAV
                                       ? 'e2e-only-nav.json'
                                       : `e2e-${PAGES}.json`,

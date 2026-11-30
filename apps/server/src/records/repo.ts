@@ -349,7 +349,7 @@ export class RecordsRepo {
   updateBookmark(u: BookmarkUpdate, captureId: string): { previousThumb: string | null } {
     return this.db.transaction(() => {
       const before = this.get(u.id);
-      if (!before) throw new Error('запись исчезла');
+      if (!before) throw new Error('record disappeared');
       this.q.updateRecord.run({
         id: u.id,
         tabTitle: u.tabTitle,

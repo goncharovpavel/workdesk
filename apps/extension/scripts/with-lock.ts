@@ -3,7 +3,7 @@ import { acquireHeavyLock } from '@workdesk/shared/heavy-lock';
 
 /** Запускает команду под общим замком на тяжёлые шаги: `tsx scripts/with-lock.ts <команда> [аргументы]`. */
 const [command, ...args] = process.argv.slice(2);
-if (!command) throw new Error('нужна команда');
+if (!command) throw new Error('a command is required');
 
 const lock = await acquireHeavyLock({ label: command });
 const child = spawn(command, args, { stdio: 'inherit' });

@@ -13,7 +13,7 @@ const META_DIM = 'embed_dim';
 export type VecTableResult = { created: boolean; reindexed: boolean };
 
 export function ensureVecTable(db: Database.Database, jobs: JobQueue, model: string, dim: number): VecTableResult {
-  if (!Number.isInteger(dim) || dim <= 0 || dim > 8192) throw new Error(`неверная размерность ${dim}`);
+  if (!Number.isInteger(dim) || dim <= 0 || dim > 8192) throw new Error(`invalid dimension ${dim}`);
   return db.transaction(() => {
     const meta = (key: string) => db.prepare('SELECT value FROM app_meta WHERE key = ?').pluck().get(key) as string | undefined;
     const exists = db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'chunk_vecs'").get() !== undefined;

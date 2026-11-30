@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ERROR_TEXT, QUEUED_BADGE, RESULT_BADGE_MS, badgeView, showBadge, showQueueCount, type BadgeApi, type BadgeState, type ErrorReason } from '../src/background/badge';
+import { errorText, QUEUED_BADGE, RESULT_BADGE_MS, badgeView, showBadge, showQueueCount, type BadgeApi, type BadgeState, type ErrorReason } from '../src/background/badge';
 import { DEFAULT_SERVER_URL, loadSettings, parseServerUrl, saveSettings, type SettingsStorage } from '../src/background/settings';
 import { encodeWithinLimit, fitWidth } from '../src/background/thumbnail';
 
@@ -27,7 +27,7 @@ describe('значок', () => {
     ['page_changed', 'страница сменилась'],
     ['restricted', 'Firefox не пускает расширения на эту страницу'],
   ] as [ErrorReason, string][])('ошибка %s: причина в подсказке', (reason, text) => {
-    expect(ERROR_TEXT[reason]).toContain(text);
+    expect(errorText(reason)).toContain(text);
     expect(badgeView({ kind: 'error', reason }).title).toContain(text);
   });
 
@@ -35,8 +35,8 @@ describe('значок', () => {
     expect(QUEUED_BADGE).not.toBe(badgeView({ kind: 'saving' }).text);
     expect(badgeView({ kind: 'queued' }).title).toBe('В очереди на этом Mac');
     expect(badgeView({ kind: 'updated' }).title).toBe('Закладка обновлена');
-    expect(ERROR_TEXT.queue_full).toBe('очередь переполнена');
-    expect(ERROR_TEXT.bad_token_queued).toBe('неверный токен, сохранение ждёт в очереди');
+    expect(errorText('queue_full')).toBe('очередь переполнена');
+    expect(errorText('bad_token_queued')).toBe('неверный токен, сохранение ждёт в очереди');
   });
 
   it('глобально — число в очереди, если больше 0', async () => {

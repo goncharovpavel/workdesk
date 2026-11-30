@@ -1,5 +1,6 @@
-import { ASK_NOT_FOUND, type AskEvent, type AskMode, type AskSource, type RecordFilter } from '@workdesk/shared';
+import { type AskEvent, type AskMode, type AskSource, type RecordFilter } from '@workdesk/shared';
 import { lookingText } from './format';
+import { m } from './i18n';
 
 /** Чтение NDJSON «Спросить AI»: строки могут разрываться между кусками сети. */
 
@@ -66,15 +67,14 @@ export async function readAskStream(body: ReadableStream<Uint8Array>, onEvent: (
 
 // ---------- подписи ----------
 
-export const ASK_SEARCHING = 'Ищу в базе…';
-export const ASK_THINKING = 'Думает…';
-export const ASK_CONNECTION_LOST = 'Соединение оборвалось';
-export const ASK_FTS_NOTICE = 'Смысловой поиск недоступен — искал только по словам';
-export const ASK_TRUNCATED = 'Ответ оборван';
-export const ASK_AI_NOT_CONFIGURED =
-  'AI для ответов не настроен: добавьте ключ в `ai.answers.apiKey` в config.json и перезапустите сервер';
-export const ASK_BUSY = 'Слишком много вопросов сразу — подождите немного и повторите';
-export { ASK_NOT_FOUND };
+export const askSearching = (): string => m().ask.searching;
+export const askThinking = (): string => m().ask.thinking;
+export const askConnectionLost = (): string => m().ask.connectionLost;
+export const askFtsNotice = (): string => m().ask.ftsNotice;
+export const askTruncated = (): string => m().ask.truncated;
+export const askAiNotConfigured = (): string => m().ask.notConfigured;
+export const askBusy = (): string => m().ask.busy;
+export const askNotFound = (): string => m().ask.notFound;
 
 export type AskPhase = 'idle' | 'searching' | 'thinking' | 'answering' | 'done' | 'stopped' | 'error';
 
@@ -241,16 +241,16 @@ export function answerCopyText(state: Pick<AskState, 'answer' | 'sources' | 'cit
 
 /** Подпись состояния до текста ответа. */
 export function askStateLabel(phase: AskPhase): string | null {
-  if (phase === 'searching') return ASK_SEARCHING;
-  if (phase === 'thinking') return ASK_THINKING;
+  if (phase === 'searching') return askSearching();
+  if (phase === 'thinking') return askThinking();
   return null;
 }
 
 export function askErrorText(status: number, body: unknown): string {
-  if (status === 409) return ASK_AI_NOT_CONFIGURED;
-  if (status === 429) return ASK_BUSY;
+  if (status === 409) return askAiNotConfigured();
+  if (status === 429) return askBusy();
   const code = typeof body === 'object' && body !== null ? (body as { error?: unknown }).error : undefined;
-  return code === 'body_too_large' ? 'Вопрос слишком длинный' : `Не удалось получить ответ (HTTP ${status})`;
+  return code === 'body_too_large' ? m().ask.tooLong : m().ask.failed(status);
 }
 
 // ---------- ссылки в ответе ----------

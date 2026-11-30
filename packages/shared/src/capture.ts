@@ -183,7 +183,7 @@ export function normalizeCard(raw: RawCard | null | undefined, pageUrl: string):
 
 export class UnsupportedPageError extends Error {
   constructor() {
-    super('эту страницу сохранить нельзя');
+    super('this page cannot be saved');
     this.name = 'UnsupportedPageError';
   }
 }
@@ -258,7 +258,7 @@ function isCount(value: unknown): value is number {
  * Проверка тела `/api/capture`. Текст больше лимита — отдельная ошибка `text_too_large` (сервер отвечает 413).
  */
 export function validateCapturePayload(body: unknown): ValidationResult<CapturePayload> | { ok: false; error: 'text_too_large' } {
-  if (!isRecord(body)) return { ok: false, error: 'тело не объект' };
+  if (!isRecord(body)) return { ok: false, error: 'body is not an object' };
   const b = body;
   if (typeof b.captureId !== 'string' || !CAPTURE_ID.test(b.captureId)) return { ok: false, error: 'captureId' };
   if (typeof b.capturedAt !== 'string' || b.capturedAt.length > 64 || Number.isNaN(Date.parse(b.capturedAt))) return { ok: false, error: 'capturedAt' };
@@ -336,9 +336,9 @@ function extraKey(body: Record<string, unknown>, allowed: readonly string[]): st
 
 /** Проверка тела `/api/capture/meta`: только `captureId`, `why`, `readLater`; лишние поля — ошибка. */
 export function validateMetaPayload(body: unknown): ValidationResult<MetaPayload> {
-  if (!isRecord(body)) return { ok: false, error: 'тело не объект' };
+  if (!isRecord(body)) return { ok: false, error: 'body is not an object' };
   const extra = extraKey(body, ['captureId', 'why', 'readLater']);
-  if (extra !== null) return { ok: false, error: `лишнее поле ${extra}` };
+  if (extra !== null) return { ok: false, error: `extra field ${extra}` };
   if (typeof body.captureId !== 'string' || !CAPTURE_ID.test(body.captureId)) return { ok: false, error: 'captureId' };
   const fields = readMetaFields(body);
   if (!fields.ok) return fields;
@@ -347,9 +347,9 @@ export function validateMetaPayload(body: unknown): ValidationResult<MetaPayload
 
 /** Проверка тела `PATCH /api/records/:id`: те же правила, что у `/api/capture/meta`, без captureId. */
 export function validateRecordPatch(body: unknown): ValidationResult<MetaFieldsInput> {
-  if (!isRecord(body)) return { ok: false, error: 'тело не объект' };
+  if (!isRecord(body)) return { ok: false, error: 'body is not an object' };
   const extra = extraKey(body, ['why', 'readLater']);
-  if (extra !== null) return { ok: false, error: `лишнее поле ${extra}` };
+  if (extra !== null) return { ok: false, error: `extra field ${extra}` };
   return readMetaFields(body);
 }
 

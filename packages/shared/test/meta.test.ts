@@ -28,7 +28,7 @@ describe('validateMetaPayload', () => {
   });
 
   it('лишние и неверные поля', () => {
-    expect(validateMetaPayload({ captureId: ID, recordId: 'x' })).toEqual({ ok: false, error: 'лишнее поле recordId' });
+    expect(validateMetaPayload({ captureId: ID, recordId: 'x' })).toEqual({ ok: false, error: 'extra field recordId' });
     expect(validateMetaPayload({ captureId: 'не-uuid' }).ok).toBe(false);
     expect(validateMetaPayload({ why: 'x' }).ok).toBe(false);
     expect(validateMetaPayload({ captureId: ID, why: 5 }).ok).toBe(false);

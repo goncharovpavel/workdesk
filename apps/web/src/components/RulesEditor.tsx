@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RULE_TYPES, TYPE_LABELS, type RuleType, type RulesResponse } from '@workdesk/shared';
+import { RULE_TYPES, type RuleType, type RulesResponse } from '@workdesk/shared';
 import { addRule, applyRule, deleteRule, fetchRules, HttpError, undismissRule } from '../api';
 import {
-  BAD_DOMAIN_TEXT,
+  badDomainText,
   ruleAppliedText,
   rulesConflictText,
   rulesDeleteText,
   rulesEditorApplyText,
   rulesExistsText,
 } from '../format';
+import { m } from '../i18n';
 
 type Conflict = { domain: string; current: RuleType; next: RuleType };
 type ApplyPrompt = { domain: string; type: RuleType; n: number };
@@ -57,14 +58,14 @@ export function RulesEditor() {
       })
       .catch((err: unknown) => {
         if (err instanceof HttpError && err.status === 400) {
-          setNotice(BAD_DOMAIN_TEXT);
+          setNotice(badDomainText());
         } else if (err instanceof HttpError && err.status === 409) {
           const body = (err.payload ?? {}) as { domain?: unknown; type?: unknown };
           const current = (RULE_TYPES as readonly string[]).includes(String(body.type)) ? (body.type as RuleType) : null;
           if (current) setConflict({ domain: typeof body.domain === 'string' ? body.domain : value, current, next });
-          else setNotice('Не удалось сохранить правило');
+          else setNotice(m().rules.saveFailed);
         } else {
-          setNotice('Не удалось сохранить правило');
+          setNotice(m().rules.saveFailed);
         }
       })
       .finally(() => setBusy(false));
@@ -84,7 +85,7 @@ export function RulesEditor() {
     setBusy(true);
     deleteRule(ruleDomain)
       .then(() => load())
-      .catch(() => setNotice('Не удалось удалить правило'))
+      .catch(() => setNotice(m().rules.deleteFailed))
       .finally(() => setBusy(false));
   };
 
@@ -97,7 +98,7 @@ export function RulesEditor() {
         setApplyPrompt(null);
         load();
       })
-      .catch(() => setNotice('Не удалось применить правило'))
+      .catch(() => setNotice(m().rules.applyFailed))
       .finally(() => setBusy(false));
   };
 
@@ -105,7 +106,7 @@ export function RulesEditor() {
     setBusy(true);
     undismissRule(value)
       .then(() => load())
-      .catch(() => setNotice('Не удалось отменить отказ'))
+      .catch(() => setNotice(m().rules.undismissFailed))
       .finally(() => setBusy(false));
   };
 
@@ -115,9 +116,9 @@ export function RulesEditor() {
   return (
     <div className="rules-editor">
       <p className="hint">
-        Тип по домену ставится без AI. Поддомены наследуют правило, более точное важнее: <code>gist.github.com</code> сильнее <code>github.com</code>.
+        {m().rules.intro} <code>gist.github.com</code> {m().rules.introStronger} <code>github.com</code>.
       </p>
-      {failed ? <p className="hint problem">Сервер недоступен</p> : null}
+      {failed ? <p className="hint problem">{m().common.serverUnavailable}</p> : null}
 
       {rules.length > 0 ? (
         <table className="rules-table">
@@ -130,18 +131,18 @@ export function RulesEditor() {
                     className="rule-select"
                     value={rule.type}
                     disabled={busy}
-                    aria-label={`Тип для ${rule.domain}`}
+                    aria-label={m().rules.typeFor(rule.domain)}
                     onChange={(e) => changeType(rule, e.target.value as RuleType)}
                   >
                     {RULE_TYPES.map((t) => (
                       <option key={t} value={t}>
-                        {TYPE_LABELS[t]}
+                        {m().types[t]}
                       </option>
                     ))}
                   </select>
                 </td>
                 <td>
-                  <button type="button" className="rule-delete" aria-label={`Удалить правило для ${rule.domain}`} disabled={busy} onClick={() => remove(rule.domain)}>
+                  <button type="button" className="rule-delete" aria-label={m().rules.deleteFor(rule.domain)} disabled={busy} onClick={() => remove(rule.domain)}>
                     ×
                   </button>
                 </td>
@@ -150,29 +151,29 @@ export function RulesEditor() {
           </tbody>
         </table>
       ) : null}
-      {data !== null && rules.length === 0 ? <p className="hint">Правил пока нет.</p> : null}
+      {data !== null && rules.length === 0 ? <p className="hint">{m().rules.empty}</p> : null}
 
       <div className="rule-add">
         <input
           className="rule-domain-input"
           value={domain}
           maxLength={2048}
-          placeholder="домен или ссылка"
-          aria-label="Домен или ссылка"
+          placeholder={m().rules.domainPlaceholder}
+          aria-label={m().rules.domainLabel}
           onChange={(e) => setDomain(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') submit();
           }}
         />
-        <select className="rule-add-type" value={type} disabled={busy} aria-label="Тип правила" onChange={(e) => setType(e.target.value as RuleType)}>
+        <select className="rule-add-type" value={type} disabled={busy} aria-label={m().rules.typeLabel} onChange={(e) => setType(e.target.value as RuleType)}>
           {RULE_TYPES.map((t) => (
             <option key={t} value={t}>
-              {TYPE_LABELS[t]}
+              {m().types[t]}
             </option>
           ))}
         </select>
         <button type="button" className="rule-add-button" disabled={busy} onClick={submit}>
-          Добавить
+          {m().rules.add}
         </button>
       </div>
 
@@ -181,10 +182,10 @@ export function RulesEditor() {
           <p>{rulesConflictText(conflict.domain, conflict.current, conflict.next)}</p>
           <div className="rule-actions">
             <button type="button" className="rule-move" disabled={busy} onClick={() => add(conflict.domain, conflict.next, true)}>
-              Перенести
+              {m().rules.move}
             </button>
             <button type="button" className="rule-cancel" disabled={busy} onClick={() => setConflict(null)}>
-              Отмена
+              {m().common.cancel}
             </button>
           </div>
         </div>
@@ -197,10 +198,10 @@ export function RulesEditor() {
           <p>{rulesEditorApplyText(applyPrompt.n, applyPrompt.domain, applyPrompt.type)}</p>
           <div className="rule-actions">
             <button type="button" className="rule-apply" disabled={busy} onClick={apply}>
-              Применить
+              {m().common.apply}
             </button>
             <button type="button" className="rule-later" disabled={busy} onClick={() => setApplyPrompt(null)}>
-              Не сейчас
+              {m().rules.notNow}
             </button>
           </div>
         </div>
@@ -208,13 +209,13 @@ export function RulesEditor() {
 
       {data && data.dismissed.length > 0 ? (
         <div className="dismissed-rules">
-          <h3>Не предлагать правило для</h3>
+          <h3>{m().rules.dismissedTitle}</h3>
           <ul className="dismissed-list">
             {data.dismissed.map((d) => (
               <li key={d.domain} className="dismissed-item" data-domain={d.domain}>
                 <span className="rule-domain">{d.domain}</span>
                 <button type="button" className="undismiss" disabled={busy} onClick={() => undismiss(d.domain)}>
-                  Отменить отказ
+                  {m().rules.undismiss}
                 </button>
               </li>
             ))}

@@ -1,6 +1,6 @@
 import { LIMITS, clampChars, normalizeWhy, type CaptureResponse } from '@workdesk/shared';
 import type { BadgeState, ErrorReason } from './badge';
-import { CaptureError, THUMB_NOTES, captureTab, type CaptureDeps, type TabInfo } from './capture';
+import { CaptureError, thumbNoteText, captureTab, type CaptureDeps, type TabInfo } from './capture';
 import type { MetaMessage, SaveResult } from './messages';
 import { QueueFullError, type OpResult, type Queue } from './queue';
 import type { Settings } from './settings';
@@ -66,7 +66,7 @@ export async function saveTab(tab: TabInfo, env: SaveEnv, options: SaveOptions):
   const saving = env.badge(tab.id, { kind: 'saving' }).catch(() => undefined);
   const fail = async (reason: ErrorReason): Promise<SaveResult> => {
     await saving;
-    env.log?.(`не сохранено: ${reason}`);
+    env.log?.(`not saved: ${reason}`);
     await env.badge(tab.id, { kind: 'error', reason }).catch(() => undefined);
     return { ...withServer, outcome: 'error', reason };
   };
@@ -80,7 +80,7 @@ export async function saveTab(tab: TabInfo, env: SaveEnv, options: SaveOptions):
     await env.queue.abandonCapture(captureId);
     return fail(reasonOf(err));
   }
-  const note = THUMB_NOTES[snap.thumbNote];
+  const note = thumbNoteText(snap.thumbNote);
   const current = snap.payload.discussion;
   const result = delivered(await env.queue.deliverNow(op));
   await saving;

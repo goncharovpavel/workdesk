@@ -71,7 +71,7 @@ describe('sign: ключи', () => {
     const msg = keysError({ WEB_EXT_API_KEY: 'user:12345:678', WEB_EXT_API_SECRET: '' });
     expect(msg).toContain('WEB_EXT_API_SECRET');
     expect(msg).not.toContain('user:12345:678');
-    expect(msg).not.toContain('WEB_EXT_API_KEY и');
+    expect(msg).not.toContain('WEB_EXT_API_KEY and');
   });
 
   it('обе есть — ошибки нет; в команде подписи ключей нет', () => {

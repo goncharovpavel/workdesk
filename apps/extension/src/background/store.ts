@@ -48,7 +48,7 @@ export type QueueStore = {
 const promised = <T>(req: IDBRequest<T>): Promise<T> =>
   new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error('IndexedDB: ошибка запроса'));
+    req.onerror = () => reject(req.error ?? new Error('IndexedDB: request failed'));
   });
 
 function openDb(factory: IDBFactory, name: string): Promise<IDBDatabase> {
@@ -60,8 +60,8 @@ function openDb(factory: IDBFactory, name: string): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains('held')) db.createObjectStore('held', { keyPath: 'captureId' }).createIndex('heldAt', 'heldAt');
     };
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error('IndexedDB: база не открылась'));
-    req.onblocked = () => reject(new Error('IndexedDB: открытие заблокировано'));
+    req.onerror = () => reject(req.error ?? new Error('IndexedDB: database did not open'));
+    req.onblocked = () => reject(new Error('IndexedDB: open blocked'));
   });
 }
 
@@ -86,8 +86,8 @@ export function openStore(factory: IDBFactory = indexedDB, name: string = DB_NAM
     const tx = (await db()).transaction(storeName, mode);
     const done = new Promise<void>((resolve, reject) => {
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error ?? new Error('IndexedDB: транзакция не прошла'));
-      tx.onabort = () => reject(tx.error ?? new Error('IndexedDB: транзакция прервана'));
+      tx.onerror = () => reject(tx.error ?? new Error('IndexedDB: transaction failed'));
+      tx.onabort = () => reject(tx.error ?? new Error('IndexedDB: transaction aborted'));
     });
     const out = body(tx.objectStore(storeName));
     const value = out instanceof Promise ? await out : await promised(out);
@@ -118,7 +118,7 @@ export function openStore(factory: IDBFactory = indexedDB, name: string = DB_NAM
             removed += 1;
             cursor.continue();
           };
-          req.onerror = () => reject(req.error ?? new Error('IndexedDB: курсор'));
+          req.onerror = () => reject(req.error ?? new Error('IndexedDB: cursor'));
         });
       }),
   };

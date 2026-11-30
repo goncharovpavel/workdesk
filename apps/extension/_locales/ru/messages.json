@@ -1,0 +1,11 @@
+{
+  "extensionDescription": {
+    "message": "Сохраняет страницу в личную память Workdesk: ссылка, карточка, текст и миниатюра."
+  },
+  "actionTitle": {
+    "message": "Сохранить страницу в Workdesk"
+  },
+  "commandSavePage": {
+    "message": "Сохранить страницу в Workdesk"
+  }
+}

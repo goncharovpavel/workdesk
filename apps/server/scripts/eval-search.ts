@@ -27,12 +27,12 @@ const arg = (name: string): string | undefined => {
 };
 const TMP = arg('tmp');
 if (!TMP) {
-  console.error('нужен --tmp <папка>');
+  console.error('--tmp <dir> is required');
   process.exit(2);
 }
 const MODELS_DIR = process.env.WORKDESK_MODELS_DIR;
 if (!MODELS_DIR) {
-  console.error('нужна переменная WORKDESK_MODELS_DIR (папка моделей, только чтение)');
+  console.error('WORKDESK_MODELS_DIR is required (models folder, read-only)');
   process.exit(2);
 }
 
@@ -145,20 +145,20 @@ async function corpusMain(): Promise<void> {
   const sideReport = (name: string): string => path.join(path.dirname(mainReport), name);
 
   const corpusText = corpus.pages.map((page) => page.text).join('\n').toLowerCase();
-  if (corpusText.includes(EXTRA_WORD)) throw new Error(`слово «${EXTRA_WORD}» есть в корпусе — добавь к запросам другое`);
+  if (corpusText.includes(EXTRA_WORD)) throw new Error(`the word "${EXTRA_WORD}" is in the corpus — add a different one to the queries`);
   const extraQueries: Query[] = EXTRA_WORD_BASES.map((base) => ({
     q: `${base} взять ${EXTRA_WORD}`,
     expect: testSet.queries.find((query) => query.q === base)?.expect ?? '',
     kind: 'extra-word',
   }));
-  for (const query of extraQueries) if (!query.expect) throw new Error(`нет ожидаемой записи для «${query.q}»`);
+  for (const query of extraQueries) if (!query.expect) throw new Error(`no expected record for "${query.q}"`);
   // Отрицательные с одним общим словом: строгий AND пуст, мягкий находит страницы с этим словом.
   const negativeOverlap: Negative[] = [
     { q: 'аквариум для testers', kind: 'negative-overlap' },
     { q: 'кофеварка production', kind: 'negative-overlap' },
   ];
   for (const overlap of ['testers', 'production']) {
-    if (!corpusText.includes(overlap)) throw new Error(`слова «${overlap}» нет в корпусе`);
+    if (!corpusText.includes(overlap)) throw new Error(`the word "${overlap}" is not in the corpus`);
   }
   const queries: Query[] = [...testSet.queries, ...extraQueries];
   const negatives: Negative[] = [...testSet.negative.map((negative) => ({ q: negative.q, kind: 'negative' })), ...negativeOverlap];
@@ -206,10 +206,10 @@ async function corpusMain(): Promise<void> {
     await s.embedRunner.drain();
     const indexMs = Date.now() - t0;
     const st = s.embed!.status();
-    if (st.state === 'unavailable') throw new Error(`эмбеддинги недоступны: ${st.reason}`);
+    if (st.state === 'unavailable') throw new Error(`embeddings unavailable: ${st.reason}`);
     const counts = s.jobs.counts().embed;
     const chunks = db.prepare('SELECT part, count(*) AS n FROM chunks GROUP BY part').all();
-    console.log(`индексация: ${(indexMs / 1000).toFixed(1)} с, задачи embed ${JSON.stringify(counts)}, фрагменты ${JSON.stringify(chunks)}`);
+    console.log(`indexing: ${(indexMs / 1000).toFixed(1)} s, embed jobs ${JSON.stringify(counts)}, chunks ${JSON.stringify(chunks)}`);
 
     // 3. Запросы: строгий и мягкий fts и hybrid рядом, векторный — один.
     const seqOf = new Map<string, string>([...idOf].map(([key, value]) => [value, key]));
@@ -223,7 +223,7 @@ async function corpusMain(): Promise<void> {
         const started = performance.now();
         const result = await searchRecords(deps, query.q, { limit: 20, mode: modeOf(run), soft: softOf(run) });
         times[run]!.push(performance.now() - started);
-        if (result.mode !== modeOf(run)) throw new Error(`режим ${run} не сработал: ${result.mode}`);
+        if (result.mode !== modeOf(run)) throw new Error(`mode ${run} did not work: ${result.mode}`);
         const i = result.items.findIndex((item) => seqOf.get(item.id) === query.expect);
         rank[run] = i >= 0 ? i + 1 : null;
       }
@@ -374,7 +374,7 @@ async function corpusMain(): Promise<void> {
       evaluated: groupRows.length,
       hitAt3: hitsAt3,
       hitAt3Ratio: r3(hitsAt3 / groupRows.length),
-      target: groupRows.length >= 7 ? '6 из 7' : `${groupRows.length} из ${groupRows.length}`,
+      target: groupRows.length >= 7 ? '6 of 7' : `${groupRows.length} of ${groupRows.length}`,
       targetMet: hitsAt3 >= Math.min(6, groupRows.length),
       lonersWithHitsAtThreshold: lonersWith(SIMILAR_MAX_DISTANCE),
       threshold: SIMILAR_MAX_DISTANCE,
@@ -451,37 +451,37 @@ async function corpusMain(): Promise<void> {
     writeJson(mainReport, report);
 
     // Таблицы.
-    console.log(`\nhit@1 / hit@5 / MRR (порог ${VECTOR_MAX_DISTANCE}); strict = без добора, soft = с добором`);
-    console.log(`| вид | n | fts strict | fts soft | hybrid strict | hybrid soft | vector |`);
+    console.log(`\nhit@1 / hit@5 / MRR (threshold ${VECTOR_MAX_DISTANCE}); strict = no top-up, soft = with top-up`);
+    console.log(`| kind | n | fts strict | fts soft | hybrid strict | hybrid soft | vector |`);
     console.log('|---|---|---|---|---|---|---|');
     const byRun = (run: Run) => summary[run] as { all: Metrics; byKind: Record<string, Metrics>; medianMs: number };
-    console.log(`| всего | ${rows.length} | ${cell(byRun('ftsStrict').all)} | ${cell(byRun('ftsSoft').all)} | ${cell(byRun('hybridStrict').all)} | ${cell(byRun('hybridSoft').all)} | ${cell(byRun('vector').all)} |`);
+    console.log(`| total | ${rows.length} | ${cell(byRun('ftsStrict').all)} | ${cell(byRun('ftsSoft').all)} | ${cell(byRun('hybridStrict').all)} | ${cell(byRun('hybridSoft').all)} | ${cell(byRun('vector').all)} |`);
     for (const kind of kinds) {
       console.log(`| ${kind} | ${byRun('ftsStrict').byKind[kind]!.n} | ${cell(byRun('ftsStrict').byKind[kind]!)} | ${cell(byRun('ftsSoft').byKind[kind]!)} | ${cell(byRun('hybridStrict').byKind[kind]!)} | ${cell(byRun('hybridSoft').byKind[kind]!)} | ${cell(byRun('vector').byKind[kind]!)} |`);
     }
-    console.log(`| медиана, мс | | ${RUNS.map((run) => byRun(run).medianMs.toFixed(1)).join(' | ')} |`);
-    console.log('\nместа по запросам (fts / hybrid, strict → soft):');
+    console.log(`| median, ms | | ${RUNS.map((run) => byRun(run).medianMs.toFixed(1)).join(' | ')} |`);
+    console.log('\nranks per query (fts / hybrid, strict → soft):');
     for (const row of rows) console.log(`  [${row.kind}] ${row.q} → ${row.expect}: fts ${row.rank.ftsStrict} → ${row.rank.ftsSoft}, hybrid ${row.rank.hybridStrict} → ${row.rank.hybridSoft}, vector ${row.rank.vector}; d=${row.expectedDistance}`);
     if (worse.fts.length || worse.hybrid.length) {
-      console.log('\nмягкий хуже строгого:');
+      console.log('\nsoft worse than strict:');
       for (const row of worse.fts) console.log(`  fts [${row.kind}] ${row.q}: ${row.strict} → ${row.soft}`);
       for (const row of worse.hybrid) console.log(`  hybrid [${row.kind}] ${row.q}: ${row.strict} → ${row.soft}`);
     }
-    console.log('\nnegative: результатов fts strict / fts soft / hybrid strict / hybrid soft, лучшее расстояние');
+    console.log('\nnegative: results fts strict / fts soft / hybrid strict / hybrid soft, best distance');
     for (const row of negative) {
       console.log(`  [${row.kind}] ${row.q}: ${row.results.ftsStrict} / ${row.results.ftsSoft} / ${row.results.hybridStrict} / ${row.results.hybridSoft}, ${row.bestDistance}`);
     }
-    console.log(`\nрасстояния: ${JSON.stringify(distances)}`);
-    console.log(`цели: ${JSON.stringify(report.targets)}; пик RSS ${report.index.peakRssMb} МБ`);
-    console.log(`отчёт: ${mainReport}`);
-    console.log(`\n«Спросить AI»: ожидаемая запись в источниках strict ${(askSummary.strict.expectedInSources * 100).toFixed(1)}% (${askRows.filter((row) => row.found.strict).length}/${askRows.length}), soft ${(askSummary.soft.expectedInSources * 100).toFixed(1)}% (${askRows.filter((row) => row.found.soft).length}/${askRows.length})`);
+    console.log(`\ndistances: ${JSON.stringify(distances)}`);
+    console.log(`targets: ${JSON.stringify(report.targets)}; peak RSS ${report.index.peakRssMb} MB`);
+    console.log(`report: ${mainReport}`);
+    console.log(`\nAsk AI: expected item in sources strict ${(askSummary.strict.expectedInSources * 100).toFixed(1)}% (${askRows.filter((row) => row.found.strict).length}/${askRows.length}), soft ${(askSummary.soft.expectedInSources * 100).toFixed(1)}% (${askRows.filter((row) => row.found.soft).length}/${askRows.length})`);
     for (const kind of askKinds) console.log(`  ${kind}: strict ${(askSummary.strict.byKind[kind]!.expectedInSources * 100).toFixed(1)}%, soft ${(askSummary.soft.byKind[kind]!.expectedInSources * 100).toFixed(1)}% (${askSummary.soft.byKind[kind]!.n})`);
-    console.log(`  negative strict/soft: ${askNegatives.map((row) => `${row.q} — ${row.sources.strict}/${row.sources.soft}`).join('; ') || 'нет'}`);
-    console.log(`  средний контекст ${askSummary.avgContextChars} симв., сообщение модели ${askSummary.avgPromptChars} симв.`);
-    console.log(`  цели «Спросить AI»: ${JSON.stringify(askSummary.targets)}`);
-    console.log(`отчёт: ${sideReport('ask-eval.json')}`);
-    console.log(`\n«Похожие»: попадание в группу среди первых 3 — ${hitsAt3}/${groupRows.length} (${(similarSummary.hitAt3Ratio * 100).toFixed(1)}%), одиночки с похожими при ${SIMILAR_MAX_DISTANCE}: ${similarSummary.lonersWithHitsAtThreshold}`);
-    console.log(`отчёт: ${sideReport('similar-eval.json')}`);
+    console.log(`  negative strict/soft: ${askNegatives.map((row) => `${row.q} — ${row.sources.strict}/${row.sources.soft}`).join('; ') || 'none'}`);
+    console.log(`  average context ${askSummary.avgContextChars} chars, model message ${askSummary.avgPromptChars} chars`);
+    console.log(`  Ask AI targets: ${JSON.stringify(askSummary.targets)}`);
+    console.log(`report: ${sideReport('ask-eval.json')}`);
+    console.log(`\nSimilar: group hit in the first 3 — ${hitsAt3}/${groupRows.length} (${(similarSummary.hitAt3Ratio * 100).toFixed(1)}%), loners with similar items at ${SIMILAR_MAX_DISTANCE}: ${similarSummary.lonersWithHitsAtThreshold}`);
+    console.log(`report: ${sideReport('similar-eval.json')}`);
   } finally {
     clearInterval(sampler);
     await s.stop();
@@ -502,7 +502,7 @@ function rankOf(ids: string[], expect: string[]): Rank {
 async function dbMain(dbFile: string): Promise<void> {
   const queriesFile = arg('queries');
   if (!queriesFile) {
-    console.error('для --db нужен --queries <файл.json>');
+    console.error('--db requires --queries <file.json>');
     process.exit(2);
   }
   const sourceFile = path.resolve(dbFile);
@@ -512,18 +512,18 @@ async function dbMain(dbFile: string): Promise<void> {
   const copyFiles = [snapshot, `${snapshot}-wal`, `${snapshot}-shm`].map(realPath);
   const sourceFiles = [sourceFile, `${sourceFile}-wal`, `${sourceFile}-shm`].map(realPath);
   if (copyFiles.includes(realPath(sourceFile)) || /-(?:wal|shm)$/.test(sourceFile)) {
-    console.error(`--db должен указывать на исходную базу, а не на копию или её -wal/-shm: ${dbFile}`);
+    console.error(`--db must point to the original database, not a copy or its -wal/-shm: ${dbFile}`);
     process.exit(2);
   }
   if (sourceFiles.includes(realPath(reportFile)) || copyFiles.includes(realPath(reportFile))) {
-    console.error(`--report не должен совпадать с базой, снимком или их -wal/-shm: ${reportFile}`);
+    console.error(`--report must not match the database, a snapshot or their -wal/-shm: ${reportFile}`);
     process.exit(2);
   }
   const queryFile = readJson<DbQueryFile>(path.resolve(queriesFile));
   const queries = queryFile.queries ?? [];
   const negatives = queryFile.negative ?? [];
   for (const query of queries) {
-    if (typeof query.q !== 'string' || !Array.isArray(query.expect) || typeof query.kind !== 'string') throw new Error('неверный файл запросов');
+    if (typeof query.q !== 'string' || !Array.isArray(query.expect) || typeof query.kind !== 'string') throw new Error('invalid queries file');
   }
 
   const lock = await acquireHeavyLock({ label: 'stage8-eval-db' });
@@ -566,7 +566,7 @@ async function dbMain(dbFile: string): Promise<void> {
       if (nonEmpty) keywords.withKeywords++;
       else keywords.empty++;
     }
-    console.log(`снимок: ${snapshot}; записей без свежих векторов: ${stale}`);
+    console.log(`snapshot: ${snapshot}; items without fresh vectors: ${stale}`);
     console.log(`keywords: ${JSON.stringify(keywords)}`);
     // Миграция 009 ставит embed закладкам с «Зачем»: выполняем задачи до замера и считаем пересчитанные записи.
     const whyPending = db
@@ -580,7 +580,7 @@ async function dbMain(dbFile: string): Promise<void> {
     const drained = await s.embedRunner.drain();
     const jobStatus = db.prepare("SELECT status FROM jobs WHERE record_id = ? AND kind = 'embed'").pluck();
     const whyReindexed = whyPending.filter((id) => jobStatus.get(id) === 'done').length;
-    console.log(`пересчёт «Зачем»: записей ${whyPending.length}, пересчитано ${whyReindexed}; задач embed выполнено ${drained}`);
+    console.log(`recalculating "Why": items ${whyPending.length}, recalculated ${whyReindexed}; embed jobs done ${drained}`);
     const staleAfter = (
       db
         .prepare(
@@ -591,7 +591,7 @@ async function dbMain(dbFile: string): Promise<void> {
         .pluck()
         .get() as number
     ) ?? 0;
-    console.log(`после пересчёта записей без свежих векторов: ${staleAfter}`);
+    console.log(`items without fresh vectors after recalculation: ${staleAfter}`);
     const deps = { repo: s.repo, embed: s.embed, aiConfigured: false, queryTimeoutMs: 30_000 };
     if (queries.length > 0) await searchRecords(deps, 'прогрев', { mode: 'vector' });
 
@@ -600,7 +600,7 @@ async function dbMain(dbFile: string): Promise<void> {
       const rank: Record<string, Rank> = {};
       for (const run of RUNS) {
         const result = await searchRecords(deps, query.q, { limit: 50, mode: modeOf(run), soft: softOf(run) });
-        if (result.mode !== modeOf(run)) throw new Error(`режим ${run} не сработал: ${result.mode}`);
+        if (result.mode !== modeOf(run)) throw new Error(`mode ${run} did not work: ${result.mode}`);
         rank[run] = rankOf(result.items.map((item) => item.id), query.expect);
       }
       const qv = await s.embed!.embedQuery(query.q);
@@ -680,20 +680,20 @@ async function dbMain(dbFile: string): Promise<void> {
     };
     writeJson(reportFile, report);
 
-    console.log(`\nhit@1 / hit@3 / MRR по видам (снимок базы, только ID и места)`);
-    console.log(`| вид | n | fts strict | fts soft | hybrid strict | hybrid soft | vector |`);
+    console.log(`\nhit@1 / hit@3 / MRR by kind (database snapshot, IDs and ranks only)`);
+    console.log(`| kind | n | fts strict | fts soft | hybrid strict | hybrid soft | vector |`);
     console.log('|---|---|---|---|---|---|---|');
     const byRun = (run: Run) => summary[run] as { all: Metrics3; byKind: Record<string, Metrics3> };
-    console.log(`| всего | ${rows.length} | ${cell3(byRun('ftsStrict').all)} | ${cell3(byRun('ftsSoft').all)} | ${cell3(byRun('hybridStrict').all)} | ${cell3(byRun('hybridSoft').all)} | ${cell3(byRun('vector').all)} |`);
+    console.log(`| total | ${rows.length} | ${cell3(byRun('ftsStrict').all)} | ${cell3(byRun('ftsSoft').all)} | ${cell3(byRun('hybridStrict').all)} | ${cell3(byRun('hybridSoft').all)} | ${cell3(byRun('vector').all)} |`);
     for (const kind of kinds) {
       console.log(`| ${kind} | ${byRun('ftsStrict').byKind[kind]!.n} | ${cell3(byRun('ftsStrict').byKind[kind]!)} | ${cell3(byRun('ftsSoft').byKind[kind]!)} | ${cell3(byRun('hybridStrict').byKind[kind]!)} | ${cell3(byRun('hybridSoft').byKind[kind]!)} | ${cell3(byRun('vector').byKind[kind]!)} |`);
     }
-    console.log('\nместа по запросам: fts strict/soft, hybrid strict/soft, вектор; расстояние ожидаемой');
+    console.log('\nranks per query: fts strict/soft, hybrid strict/soft, vector; distance of the expected one');
     for (const row of rows) console.log(`  #${row.n} [${row.kind}] ${row.expect.join(',')}: ${row.rank.ftsStrict}/${row.rank.ftsSoft}, ${row.rank.hybridStrict}/${row.rank.hybridSoft}, ${row.rank.vector}; d=${row.expectedDistance}`);
-    console.log('отрицательные: число результатов fts strict/soft, hybrid strict/soft');
+    console.log('negative: result counts fts strict/soft, hybrid strict/soft');
     for (const row of negativeRows) console.log(`  #${row.n}: ${row.rank.ftsStrict}/${row.rank.ftsSoft}, ${row.rank.hybridStrict}/${row.rank.hybridSoft}`);
-    console.log(`«Спросить AI»: strict ${JSON.stringify(askSummary.strict)}, soft ${JSON.stringify(askSummary.soft)}; отрицательные источники ${JSON.stringify(askSummary.negativeSources)}`);
-    console.log(`отчёт: ${reportFile}`);
+    console.log(`Ask AI: strict ${JSON.stringify(askSummary.strict)}, soft ${JSON.stringify(askSummary.soft)}; negative sources ${JSON.stringify(askSummary.negativeSources)}`);
+    console.log(`report: ${reportFile}`);
   } finally {
     await s.stop();
     db.close();

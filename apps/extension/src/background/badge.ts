@@ -1,3 +1,5 @@
+import { m } from '../i18n';
+
 /** Статусы на значке для вкладки. Причина ошибки — в подсказке кнопки для этой вкладки. */
 
 export type ErrorReason =
@@ -12,25 +14,15 @@ export type ErrorReason =
   | 'empty_selection'
   | 'failed';
 
-export const ERROR_TEXT: Record<ErrorReason, string> = {
-  server_unreachable: 'сервер Workdesk недоступен',
-  bad_token: 'неверный токен',
-  bad_token_queued: 'неверный токен, сохранение ждёт в очереди',
-  too_large: 'страница слишком большая',
-  page_changed: 'страница сменилась, сохраните ещё раз',
-  restricted: 'Firefox не пускает расширения на эту страницу',
-  queue_full: 'очередь переполнена',
-  held_expired: 'снимок страницы устарел, сохраните ещё раз',
-  empty_selection: 'выделение пустое или его не удалось прочитать',
-  failed: 'не удалось сохранить',
-};
+/** Причина ошибки словами — на языке плагина. */
+export const errorText = (reason: ErrorReason): string => m().errors[reason];
 
 export type BadgeState =
   | { kind: 'saving' }
   | { kind: 'saved' | 'exists' | 'updated' | 'queued' | 'noted'; note?: string }
   | { kind: 'error'; reason: ErrorReason };
 
-export const DEFAULT_TITLE = 'Сохранить страницу в Workdesk';
+export const defaultTitle = (): string => m().badge.defaultTitle;
 /** Символ «в очереди»: отличим от «…» (идёт сохранение). */
 export const QUEUED_BADGE = '⇡';
 
@@ -56,19 +48,19 @@ const withNote = (title: string, note: string | undefined): string => (note ? `$
 export function badgeView(state: BadgeState): { text: string; title: string; color: string } {
   switch (state.kind) {
     case 'saving':
-      return { text: '…', title: 'Сохраняю в Workdesk…', color: '#6b7280' };
+      return { text: '…', title: m().badge.saving, color: '#6b7280' };
     case 'saved':
-      return { text: '✓', title: withNote('Сохранено в Workdesk', state.note), color: '#15803d' };
+      return { text: '✓', title: withNote(m().badge.saved, state.note), color: '#15803d' };
     case 'updated':
-      return { text: '✓', title: withNote('Закладка обновлена', state.note), color: '#15803d' };
+      return { text: '✓', title: withNote(m().badge.updated, state.note), color: '#15803d' };
     case 'noted':
-      return { text: '✓', title: 'Выделенное сохранено заметкой', color: '#15803d' };
+      return { text: '✓', title: m().badge.noted, color: '#15803d' };
     case 'exists':
-      return { text: '=', title: withNote('Уже в памяти', state.note), color: '#2563eb' };
+      return { text: '=', title: withNote(m().badge.exists, state.note), color: '#2563eb' };
     case 'queued':
-      return { text: QUEUED_BADGE, title: withNote('В очереди на этом Mac', state.note), color: '#a16207' };
+      return { text: QUEUED_BADGE, title: withNote(m().badge.queued, state.note), color: '#a16207' };
     case 'error':
-      return { text: '!', title: `Не сохранено: ${ERROR_TEXT[state.reason]}`, color: '#b91c1c' };
+      return { text: '!', title: m().badge.notSaved(errorText(state.reason)), color: '#b91c1c' };
   }
 }
 
@@ -99,7 +91,7 @@ export async function showBadge(api: BadgeApi, tabId: number, state: BadgeState,
 export async function showQueueCount(api: BadgeApi, count: number): Promise<void> {
   await Promise.all([
     api.setBadgeText({ text: count > 0 ? String(count) : '' }),
-    api.setTitle({ title: count > 0 ? `${DEFAULT_TITLE} · в очереди: ${count}` : DEFAULT_TITLE }),
+    api.setTitle({ title: count > 0 ? m().badge.inQueue(defaultTitle(), count) : defaultTitle() }),
     api.setBadgeBackgroundColor({ color: '#a16207' }),
   ]);
 }

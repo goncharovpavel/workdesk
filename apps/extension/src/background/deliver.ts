@@ -3,6 +3,7 @@ import {
   CAPTURE_PATH,
   CAPTURE_REPLACE_PATH,
   CAPTURE_SELECTION_PATH,
+  LANGUAGE_HEADER,
   LIMITS,
   TOKEN_HEADER,
   isCaptureResponse,
@@ -37,6 +38,8 @@ export type DeliverDeps = {
   sleep: (ms: number) => Promise<void>;
   timeoutMs?: number;
   retryDelayMs?: number;
+  /** Значение заголовка `x-workdesk-language` из любого ответа сервера. */
+  onLanguage?: (value: string | null) => void;
 };
 
 export type DeliverOptions = {
@@ -51,6 +54,7 @@ async function attempt<T>(url: string, init: RequestInit, deps: DeliverDeps, che
   const timer = setTimeout(() => controller.abort(), deps.timeoutMs ?? DELIVER_TIMEOUT_MS);
   try {
     const res = await deps.fetch(url, { ...init, signal: controller.signal });
+    deps.onLanguage?.(res.headers?.get(LANGUAGE_HEADER) ?? null);
     if (res.status >= 500) return { kind: 'retryable', status: res.status };
     if (!res.ok) return { kind: 'fatal', status: res.status };
     const body: unknown = await res.json();
@@ -123,6 +127,6 @@ export function deliverMeta(settings: Settings, payload: MetaPayload, deps: Deli
 export function sendOutcomeOf(err: unknown): SendOutcome {
   if (!(err instanceof DeliveryError)) return { kind: 'retryable', error: err instanceof Error ? err.message : String(err) };
   if (err.status === 401) return { kind: 'bad_token' };
-  if (err.reason === 'server_unreachable') return { kind: 'retryable', error: err.status === null ? 'сервер недоступен' : `сервер: ${err.status}` };
-  return { kind: 'drop', error: err.status === null ? err.reason : `ответ ${err.status}`, status: err.status };
+  if (err.reason === 'server_unreachable') return { kind: 'retryable', error: err.status === null ? 'code:server_unreachable' : `code:server_status:${err.status}` };
+  return { kind: 'drop', error: err.status === null ? err.reason : `response ${err.status}`, status: err.status };
 }

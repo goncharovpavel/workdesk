@@ -6,7 +6,7 @@ describe('cleanUrl', () => {
     '%s → ошибка',
     (url) => {
       expect(() => cleanUrl(url)).toThrow(UnsupportedPageError);
-      expect(() => cleanUrl(url)).toThrow('эту страницу сохранить нельзя');
+      expect(() => cleanUrl(url)).toThrow('this page cannot be saved');
     },
   );
 

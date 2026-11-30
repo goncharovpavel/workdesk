@@ -17,7 +17,7 @@ const REPO_ROOT = path.resolve(EXTENSION_DIR, '../..');
 const ARTIFACTS_DIR = path.join(EXTENSION_DIR, 'web-ext-artifacts');
 const WEB_EXT = path.join(EXTENSION_DIR, 'node_modules/.bin/web-ext');
 export const KEY_VARS = ['WEB_EXT_API_KEY', 'WEB_EXT_API_SECRET'] as const;
-export const INSTRUCTIONS = 'README.md, раздел «Плагин Firefox», «Постоянная установка»';
+export const INSTRUCTIONS = 'README.md, section "Firefox extension", "Permanent install"';
 
 /** Корневые файлы, без которых исходники не собрать. */
 const ROOT_FILES = new Set(['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', 'tsconfig.base.json', '.nvmrc']);
@@ -42,7 +42,7 @@ export function sourceFiles(files: readonly string[]): string[] {
 export function keysError(env: NodeJS.ProcessEnv): string | null {
   const missing = KEY_VARS.filter((name) => !env[name]?.trim());
   if (missing.length === 0) return null;
-  return `Нет ${missing.join(' и ')} в окружении. Ключи берутся на https://addons.mozilla.org/developers/addon/api/key/, порядок — ${INSTRUCTIONS}.`;
+  return `Missing ${missing.join(' and ')} in the environment. Get the keys at https://addons.mozilla.org/developers/addon/api/key/, steps are in ${INSTRUCTIONS}.`;
 }
 
 /** Аргументы `web-ext sign` (ключей среди них нет: web-ext берёт их из окружения). */
@@ -68,7 +68,7 @@ Third-party code: @mozilla/readability (bundled into page.js, unmodified).
 
 ---
 
-Исходники плагина Workdesk ${version}. Сборка — две команды выше, результат — \`apps/extension/dist/\`.
+Workdesk extension sources ${version}. The build is the two commands above, the result is \`apps/extension/dist/\`.
 `;
 }
 
@@ -81,7 +81,7 @@ type LintReport = { summary: { errors: number; warnings: number; notices: number
 function lint(): LintReport {
   const res = spawnSync(WEB_EXT, ['lint', '--source-dir', 'dist', '--output', 'json'], { cwd: EXTENSION_DIR, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const start = res.stdout.indexOf('{');
-  if (start < 0) throw new Error(`web-ext lint: нет отчёта (${res.stderr.slice(0, 300)})`);
+  if (start < 0) throw new Error(`web-ext lint: no report (${res.stderr.slice(0, 300)})`);
   return JSON.parse(res.stdout.slice(start)) as LintReport;
 }
 
@@ -116,20 +116,20 @@ async function main(): Promise<void> {
   if (!check) {
     const dirty = run('git', ['status', '--porcelain', '--', ...SOURCE_DIRS, ...ROOT_FILES], REPO_ROOT).trim();
     if (dirty) {
-      console.error(`[sign] стоп: в исходниках плагина есть незакоммиченные изменения или новые файлы:\n${dirty}\nЗакоммитьте их или уберите и запустите снова.`);
+      console.error(`[sign] stop: the extension sources have uncommitted changes or new files:\n${dirty}\nCommit or remove them and run again.`);
       process.exit(1);
     }
   }
   const version = (JSON.parse(fs.readFileSync(path.join(EXTENSION_DIR, 'manifest.json'), 'utf8')) as { version: string }).version;
-  console.log(`[sign] версия ${version}. Mozilla не подпишет ту же версию дважды: перед каждой подписью поднимите version в manifest.json.`);
+  console.log(`[sign] version ${version}. Mozilla will not sign the same version twice: bump version in manifest.json before each signing.`);
 
   // 1. Обычная сборка и lint: 0 ошибок, иначе стоп.
   run(process.execPath, ['--import', 'tsx', 'scripts/build.ts'], EXTENSION_DIR);
   const report = lint();
-  console.log(`[sign] web-ext lint: ошибок ${report.summary.errors}, предупреждений ${report.summary.warnings}, заметок ${report.summary.notices}`);
-  for (const w of report.warnings) console.log(`  предупреждение ${w.code} ${w.file ?? ''}`);
+  console.log(`[sign] web-ext lint: errors ${report.summary.errors}, warnings ${report.summary.warnings}, notices ${report.summary.notices}`);
+  for (const w of report.warnings) console.log(`  warning ${w.code} ${w.file ?? ''}`);
   if (report.summary.errors > 0) {
-    console.error('[sign] стоп: web-ext lint нашёл ошибки');
+    console.error('[sign] stop: web-ext lint found errors');
     process.exit(1);
   }
 
@@ -140,22 +140,22 @@ async function main(): Promise<void> {
   const files = sourceFiles(listed);
   const archive = makeArchive(files, version);
   const inArchive = run('zipinfo', ['-1', archive], REPO_ROOT).trim().split('\n');
-  console.log(`[sign] архив исходников: ${path.relative(REPO_ROOT, archive)} (${(fs.statSync(archive).size / 1024).toFixed(0)} КБ, файлов ${inArchive.length})`);
+  console.log(`[sign] source archive: ${path.relative(REPO_ROOT, archive)} (${(fs.statSync(archive).size / 1024).toFixed(0)} KB, ${inArchive.length} files)`);
   for (const f of inArchive) console.log(`  ${f}`);
 
   // 3. Подпись.
   const args = signArgs(path.relative(EXTENSION_DIR, archive));
-  console.log(`[sign] команда (из apps/extension, ключи — из окружения): web-ext ${args.join(' ')}`);
+  console.log(`[sign] command (from apps/extension, keys come from the environment): web-ext ${args.join(' ')}`);
   if (check) {
-    console.log(`[sign] --check: загрузки в Mozilla не было.${keys ? ` Для подписи: ${keys}` : ''}`);
+    console.log(`[sign] --check: nothing was uploaded to Mozilla.${keys ? ` To sign: ${keys}` : ''}`);
     return;
   }
   const res = spawnSync(WEB_EXT, args, { cwd: EXTENSION_DIR, stdio: 'inherit' });
   if (res.status !== 0) {
-    console.error('[sign] web-ext sign завершился с ошибкой');
+    console.error('[sign] web-ext sign failed');
     process.exit(res.status ?? 1);
   }
-  console.log(`[sign] готово: подписанный .xpi — в ${path.relative(REPO_ROOT, ARTIFACTS_DIR)}/`);
+  console.log(`[sign] done: the signed .xpi is in ${path.relative(REPO_ROOT, ARTIFACTS_DIR)}/`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

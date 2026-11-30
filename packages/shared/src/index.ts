@@ -12,3 +12,4 @@ export * from './ask';
 export * from './domains';
 export * from './rules';
 export * from './storage';
+export * from './lang';

@@ -5,10 +5,11 @@ import type { EmbedService } from '../embed/service';
 import { similarRecords } from '../similar/similar';
 import { removeThumb, thumbUrl } from '../thumbs';
 import { parseTags, type RecordRow, type RecordsRepo } from './repo';
+import { t } from '../i18n';
 
 /** Заголовок закладки — как на странице: карточка → вкладка; AI-заголовок — только если у страницы его нет; затем хост. */
 export function displayTitle(row: Pick<RecordRow, 'title' | 'tab_title' | 'ai_title' | 'host'>): string {
-  return row.title || row.tab_title || row.ai_title || row.host || 'Без названия';
+  return row.title || row.tab_title || row.ai_title || row.host || t().untitled;
 }
 
 export type ViewOptions = { aiConfigured?: boolean };
@@ -57,10 +58,10 @@ export function toListItem(row: RecordRow, { aiConfigured = true }: ViewOptions 
     row.kind === 'note'
       ? row.note_source === 'selection'
         ? {
-            title: selectionNoteTitle({ aiTitle: freshAiTitle, tabTitle: row.tab_title, text: row.note_head ?? '' }),
+            title: selectionNoteTitle({ aiTitle: freshAiTitle, tabTitle: row.tab_title, text: row.note_head ?? '', fallback: t().noteFallback }),
             description: selectionNoteDescription(row.note_head ?? ''),
           }
-        : noteParts(row.note_head ?? '')
+        : noteParts(row.note_head ?? '', t().noteFallback)
       : null;
   return {
     id: row.id,

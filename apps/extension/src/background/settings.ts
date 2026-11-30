@@ -32,6 +32,6 @@ export async function loadSettings(storage: SettingsStorage): Promise<Settings> 
 
 export async function saveSettings(storage: SettingsStorage, settings: Settings): Promise<void> {
   const serverUrl = parseServerUrl(settings.serverUrl);
-  if (!serverUrl) throw new Error('адрес сервера: только http://localhost:<порт> или http://127.0.0.1:<порт>');
+  if (!serverUrl) throw new Error('server address: only http://localhost:<port> or http://127.0.0.1:<port>');
   await storage.set({ serverUrl, token: settings.token.trim() });
 }

@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type Database from 'better-sqlite3';
+import Database from 'better-sqlite3';
 import type { Hono } from 'hono';
-import type { CaptureResponse, FullRecord } from '@workdesk/shared';
+import type { CaptureResponse, FullRecord, Lang } from '@workdesk/shared';
 import type { ChatRequest, ChatResponse, StreamEvent, StreamTransport, Transport } from '../src/ai/types';
 import { createApp } from '../src/app';
 import type { Config } from '../src/config';
 import { openDb } from '../src/db';
+import { bindLanguage, setLanguage } from '../src/settings/language';
 import { fakeChunks, fakeVector } from '../src/embed/fake';
 import { QueuedEmbedService, type EmbedBackend } from '../src/embed/service';
 import { createServices, type Services, type ServicesOptions } from '../src/services';
@@ -114,7 +115,7 @@ export type Stack = {
   close(): Promise<void>;
 };
 
-export type StackOptions = Partial<ServicesOptions> & { apiKey?: string; answersKey?: string; backend?: FakeBackend; noEmbed?: boolean; dbFile?: string };
+export type StackOptions = Partial<ServicesOptions> & { apiKey?: string; answersKey?: string; backend?: FakeBackend; noEmbed?: boolean; dbFile?: string; language?: Lang | null };
 
 export function makeStack(o: StackOptions = {}): Stack {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'workdesk-s4-'));
@@ -124,6 +125,8 @@ export function makeStack(o: StackOptions = {}): Stack {
   fs.mkdirSync(webDistDir);
   fs.writeFileSync(path.join(webDistDir, 'index.html'), '<p>stub</p>');
   const db = openDb(o.dbFile ?? path.join(dataDir, 'workdesk.db'));
+  // Существующие тесты идут по-русски; английский — в тестах языка.
+  if (o.language !== null) setLanguage(o.language ?? 'ru', db);
   const config: Config = {
     port: PORT,
     dataDir,
@@ -203,3 +206,11 @@ export async function getRecord(app: Hono, id: string): Promise<FullRecord> {
 }
 
 export const LONG_NOTE = 'Длинная заметка про планы на выходные и ежевичное варенье. '.repeat(6);
+
+/** Привязывает к `getLanguage()` отдельную базу с заданным языком — для тестов модулей без своей базы. */
+export function bindTestLanguage(lang: Lang = 'ru'): void {
+  const db = new Database(':memory:');
+  db.exec('CREATE TABLE app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+  setLanguage(lang, db);
+  bindLanguage(db);
+}

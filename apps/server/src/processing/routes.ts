@@ -4,13 +4,14 @@ import { validateRetryRequest, type ProcessingResponse, type RetryResponse } fro
 import { toListItem } from '../records/routes';
 import { builtExtensionVersion } from '../extension-version';
 import type { Services } from '../services';
+import { embedReasonText, en } from '../i18n';
 
 /** `/api/processing`, `/api/processing/retry` — API интерфейса (same-origin, токен плагина — 403). */
 
 export const ERRORS_LIMIT = 50;
 
 export function processingStatus(s: Services): ProcessingResponse {
-  const embedStatus = s.embed?.status() ?? { state: 'unavailable' as const, reason: 'эмбеддинги не настроены' };
+  const embedStatus = s.embed?.status() ?? { state: 'unavailable' as const, reason: en.embedNotConfigured };
   const seen = s.extension.get();
   const errors = s.jobs.errors(ERRORS_LIMIT).map((e) => {
     const row = s.repo.get(e.recordId);
@@ -19,7 +20,7 @@ export function processingStatus(s: Services): ProcessingResponse {
   return {
     // Ключ никогда не отдаётся.
     ai: { configured: s.gateway.configured(), model: s.gateway.model() },
-    embeddings: { model: s.embed?.model ?? s.config.embeddings?.model ?? '', state: embedStatus.state, reason: embedStatus.reason },
+    embeddings: { model: s.embed?.model ?? s.config.embeddings?.model ?? '', state: embedStatus.state, reason: embedReasonText(embedStatus.reason) },
     jobs: s.jobs.counts(),
     records: s.jobs.recordCounts(),
     errors,

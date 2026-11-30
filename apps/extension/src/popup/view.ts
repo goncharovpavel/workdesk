@@ -1,5 +1,6 @@
 import type { Discussion, StoredInfo } from '@workdesk/shared';
-import { ERROR_TEXT } from '../background/badge';
+import { errorText } from '../background/badge';
+import { getLang, locale, m, plural } from '../i18n';
 import type { SaveResult } from '../background/messages';
 
 /** Текст окошка по итогу: чистые функции. */
@@ -32,30 +33,22 @@ export type PopupView = {
   hidePage: boolean;
 };
 
-export const QUEUED_TEXT = 'Сохранено на этом Mac';
-export const QUEUED_NOTE = 'Отправлю в Workdesk, когда сервер запустится.';
-export const BAD_TOKEN_TEXT = 'Страница не сохранена: неверный токен';
-export const BAD_TOKEN_NOTE = 'Исправьте токен в настройках и нажмите кнопку Workdesk ещё раз.';
-export const BAD_TOKEN_QUEUED_TEXT = 'Ждёт в очереди: неверный токен';
-export const BAD_TOKEN_QUEUED_NOTE = 'Исправьте токен в настройках — сохранение уйдёт само.';
-
-const DATE = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+export const queuedText = (): string => m().popup.queued;
+export const queuedNote = (): string => m().popup.queuedNote;
+export const badTokenText = (): string => m().popup.badToken;
+export const badTokenNote = (): string => m().popup.badTokenNote;
+export const badTokenQueuedText = (): string => m().popup.badTokenQueued;
+export const badTokenQueuedNote = (): string => m().popup.badTokenQueuedNote;
 
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return '';
   const ms = Date.parse(iso);
-  return Number.isNaN(ms) ? '' : DATE.format(new Date(ms)).replace(/\s*г\.$/, '');
+  if (Number.isNaN(ms)) return '';
+  return m().date.stripYear(new Intl.DateTimeFormat(locale(getLang()), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ms)));
 }
 
-function plural(n: number): string {
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return 'комментарий';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'комментария';
-  return 'комментариев';
-}
-
-const genitive = (n: number): string => (n % 10 === 1 && n % 100 !== 11 ? 'комментария' : 'комментариев');
+const commentsNoun = (n: number): string => plural(getLang(), n, m().plural.comments);
+const commentsNounOf = (n: number): string => plural(getLang(), n, m().plural.commentsOf);
 
 /**
  * «В записи 24 из 141 комментария.» / «Сохранено 31 из 141 комментария.».
@@ -67,17 +60,18 @@ export function commentsLine(
   mode: 'exists' | 'saved' = 'exists',
 ): string | null {
   if (!stored) return null;
+  const t = m().popup;
   if (mode === 'saved') {
     return stored.totalComments === null
-      ? `Сохранено ${stored.savedComments} ${plural(stored.savedComments)}.`
-      : `Сохранено ${stored.savedComments} из ${stored.totalComments} ${genitive(stored.totalComments)}.`;
+      ? t.commentsSaved(stored.savedComments, commentsNoun(stored.savedComments))
+      : t.commentsSavedOf(stored.savedComments, stored.totalComments, commentsNounOf(stored.totalComments));
   }
   const head =
     stored.totalComments === null
-      ? `В записи ${stored.savedComments} ${plural(stored.savedComments)}.`
-      : `В записи ${stored.savedComments} из ${stored.totalComments} ${genitive(stored.totalComments)}.`;
+      ? t.commentsIn(stored.savedComments, commentsNoun(stored.savedComments))
+      : t.commentsInOf(stored.savedComments, stored.totalComments, commentsNounOf(stored.totalComments));
   if (current && current.savedComments > stored.savedComments) {
-    return `${head} Сейчас на странице загружено ${current.savedComments} — «Обновить закладку», чтобы сохранить их.`;
+    return t.commentsNow(head, current.savedComments);
   }
   return head;
 }
@@ -104,23 +98,24 @@ export function pageLine(title: string | null | undefined, url: string | null | 
 }
 
 export function statusText(result: SaveResult | null, phase: Phase = 'done'): string {
-  if (phase === 'saving' || !result) return 'Сохраняю…';
-  if (phase === 'updating') return 'Обновляю…';
+  const t = m().popup;
+  if (phase === 'saving' || !result) return t.saving;
+  if (phase === 'updating') return t.updating;
   switch (result.outcome) {
     case 'saved':
-      return 'Сохранено';
+      return t.saved;
     case 'exists':
-      return 'Уже в памяти';
+      return t.exists;
     case 'updated':
-      return 'Обновлено';
+      return t.updated;
     case 'queued':
-      return QUEUED_TEXT;
+      return queuedText();
     case 'setup':
-      return 'Настройте Workdesk';
+      return t.setup;
     case 'error':
-      if (result.reason === 'bad_token') return BAD_TOKEN_TEXT;
-      if (result.reason === 'bad_token_queued') return BAD_TOKEN_QUEUED_TEXT;
-      return `Страница не сохранена: ${ERROR_TEXT[result.reason ?? 'failed']}`;
+      if (result.reason === 'bad_token') return badTokenText();
+      if (result.reason === 'bad_token_queued') return badTokenQueuedText();
+      return t.notSaved(errorText(result.reason ?? 'failed'));
   }
 }
 
@@ -148,17 +143,17 @@ function statusTone(result: SaveResult | null, phase: Phase): PopupTone {
 
 function noteText(result: SaveResult | null, phase: Phase): string | null {
   if (phase !== 'done' || !result) return null;
-  if (result.outcome === 'queued') return QUEUED_NOTE;
+  if (result.outcome === 'queued') return queuedNote();
   if (result.outcome === 'error') {
-    if (result.reason === 'bad_token') return BAD_TOKEN_NOTE;
-    if (result.reason === 'bad_token_queued') return BAD_TOKEN_QUEUED_NOTE;
+    if (result.reason === 'bad_token') return badTokenNote();
+    if (result.reason === 'bad_token_queued') return badTokenQueuedNote();
   }
   return null;
 }
 
 function sinceLine(stored: StoredInfo | undefined): string | null {
   const date = formatDate(stored?.createdAt);
-  return date ? `В памяти с ${date}` : null;
+  return date ? m().popup.since(date) : null;
 }
 
 export function popupView(result: SaveResult | null, phase: Phase = 'done'): PopupView {

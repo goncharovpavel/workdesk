@@ -29,10 +29,38 @@ function askQuestion(messages: Msg[]): string | null {
 
 type Msg = { role: string; content: string };
 
+/** Английский вариант ответа: те же поля, текст по-английски. */
+function fakeAnswerEn(system: string, user: string): Record<string, unknown> {
+  if (/personal notes/.test(system)) {
+    const answer: Record<string, unknown> = { summary: 'English note summary from the fake AI. It is a check summary.', tags: ['note', 'check'] };
+    if (/"title"/.test(system)) answer.title = 'Selection from the fake AI';
+    return answer;
+  }
+  const latinTitle = (/^Title: (.+)$/m.exec(user)?.[1] ?? '').replace(/[^\x20-\x7e]/g, '').trim();
+  return {
+    type: 'article',
+    title: `AI: ${latinTitle || 'page'}`.slice(0, 200),
+    summary: ENGLISH_SUMMARY,
+    tags: ['fixture', 'check', 'e2e'],
+    what: 'A check service',
+    useFor: 'For an end-to-end run',
+    pricing: null,
+    about: 'A check thread',
+    keyPoints: ['first point', 'second point'],
+  };
+}
+
+/** Сводка английского ответа: сценарий lang-en ищет её в карточке. */
+export const ENGLISH_SUMMARY = 'English summary from the fake AI. This is the second sentence of the check summary.';
+/** Начало английского ответа на вопрос (поток). */
+export const ENGLISH_ASK_ANSWER = 'Fake AI answer: the saved item says it is a check article [1].';
+
 /** Ответ по схеме: заметке — пересказ и теги (у заметки из выделения ещё и заголовок); странице — тип, заголовок, пересказ, теги и поля всех типов. */
 export function fakeAnswer(messages: Msg[]): Record<string, unknown> {
   const system = messages.find((m) => m.role === 'system')?.content ?? '';
   const user = messages.find((m) => m.role === 'user')?.content ?? '';
+  // Английский промпт (язык интерфейса en): ответ без кириллицы, иначе проверка ответа его отвергнет.
+  if (/^You /.test(system)) return fakeAnswerEn(system, user);
   const pageTitle = /^Заголовок: (.+)$/m.exec(user)?.[1]?.trim() ?? 'страница';
   if (/личные заметки/.test(system)) {
     const first = (/Текст заметки:\n(.*)/.exec(user)?.[1] ?? '').slice(0, 60);
@@ -58,6 +86,8 @@ export function fakeAnswer(messages: Msg[]): Record<string, unknown> {
     keyPoints: ['первая мысль', 'вторая мысль'],
   };
 }
+
+const askIsEnglish = (messages: Msg[]): boolean => /Write in English/.test(messages.find((m) => m.role === 'system')?.content ?? '');
 
 const sleepMs = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -106,7 +136,9 @@ async function streamReply(res: http.ServerResponse, body: { model?: string; mes
           ? ['Сначала третья запись [3], ', 'потом первая [1]. ', 'Снова третья [3].']
           : question !== null && /список/i.test(question)
           ? ['Вот что нашлось:\n', '- Первая запись [1]\n', '- Вторая запись [2]\n', '\nКороткий вывод [1].']
-          : ['Ответ поддельного AI: ', 'в сохранённой записи сказано, ', 'что это проверочная статья [1]. ', 'Ещё деталь [9].'];
+          : askIsEnglish(body.messages ?? [])
+            ? ['Fake AI answer: ', 'the saved item says ', 'it is a check article [1].']
+            : ['Ответ поддельного AI: ', 'в сохранённой записи сказано, ', 'что это проверочная статья [1]. ', 'Ещё деталь [9].'];
   for (const text of chunks) {
     if (closed) return;
     delta({ content: text });

@@ -8,6 +8,7 @@ import { TOKEN_HEADER } from '@workdesk/shared';
 import { createApp } from '../src/app';
 import type { Config } from '../src/config';
 import { openDb } from '../src/db';
+import { setLanguage } from '../src/settings/language';
 
 const PORT = 4791;
 const TOKEN = 'test-token-0123456789-test-token-0123456789a';
@@ -36,6 +37,7 @@ beforeAll(() => {
   fs.mkdirSync(emptyDistDir);
   fs.writeFileSync(path.join(webDistDir, 'index.html'), INDEX_HTML);
   db = openDb(path.join(tmp, 'workdesk.db'));
+  setLanguage('ru', db);
   app = createApp({ config, db, webDistDir });
   emptyApp = createApp({ config, db, webDistDir: emptyDistDir });
 });
@@ -129,7 +131,7 @@ describe('/api/*', () => {
   it('ответ health содержит версию и схему', async () => {
     const res = await get(LOCAL, '/api/health', { 'sec-fetch-site': 'same-origin' });
     const body = (await res.json()) as Record<string, unknown>;
-    expect(body).toMatchObject({ ok: true, schemaVersion: 10 });
+    expect(body).toMatchObject({ ok: true, schemaVersion: 11 });
     expect(typeof body.version).toBe('string');
   });
 

@@ -6,11 +6,12 @@ import { HomeLogo } from '../components/HomeLogo';
 import { RulesEditor } from '../components/RulesEditor';
 import { StorageSection } from '../components/StorageSection';
 import { ThemeSection } from '../components/ThemeSection';
+import { m } from '../i18n';
 import { aiStateLabel, embedStateText, extensionVersionText, formatDate, recordsLineParts } from '../format';
 
 const POLL_MS = 5000;
 const STORAGE_POLL_MS = 30_000;
-const KIND_LABELS = { ai: 'AI', embed: 'эмбеддинги' } as const;
+const kindLabel = (kind: 'ai' | 'embed'): string => (kind === 'ai' ? 'AI' : m().settings.kindEmbed);
 
 export function Settings() {
   const [status, setStatus] = useState<ProcessingResponse | null>(null);
@@ -80,13 +81,13 @@ export function Settings() {
         <HomeLogo />
       </div>
       <BackLink />
-      <h1>Настройки</h1>
-      {failed ? <p className="hint problem">Сервер недоступен</p> : null}
+      <h1>{m().settings.title}</h1>
+      {failed ? <p className="hint problem">{m().common.serverUnavailable}</p> : null}
 
       <ThemeSection />
 
       <section className="settings-section">
-        <h2>Обработка</h2>
+        <h2>{m().settings.processing}</h2>
         {status ? (
           <>
             <dl className="facts settings-facts">
@@ -97,7 +98,7 @@ export function Settings() {
                 </dd>
               </div>
               <div>
-                <dt>Смысловой поиск</dt>
+                <dt>{m().settings.semantic}</dt>
                 <dd className="embed-state" data-state={status.embeddings.state}>
                   {embedStateText(status.embeddings)}
                 </dd>
@@ -116,7 +117,7 @@ export function Settings() {
             </p>
             {status.errors.length > 0 ? (
               <>
-                <h3>Ошибки</h3>
+                <h3>{m().settings.errors}</h3>
                 <ul className="errors">
                   {status.errors.map((e) => (
                     <li key={`${e.recordId}:${e.kind}`} className="error-item" data-record={e.recordId}>
@@ -124,42 +125,42 @@ export function Settings() {
                         {e.title}
                       </Link>
                       <div className="meta">
-                        {KIND_LABELS[e.kind]} · попыток: {e.attempts} · {formatDate(e.at)}
+                        {m().settings.attempts(kindLabel(e.kind), e.attempts)} · {formatDate(e.at)}
                       </div>
                       <p className="error-reason">{e.error}</p>
                       <button type="button" className="retry" disabled={busy} onClick={() => retry({ recordId: e.recordId, kind: e.kind })}>
-                        Повторить
+                        {m().common.retry}
                       </button>
                     </li>
                   ))}
                 </ul>
                 <button type="button" className="retry-all" disabled={busy} onClick={() => retry()}>
-                  Повторить все ошибки
+                  {m().settings.retryAll}
                 </button>
               </>
             ) : null}
           </>
         ) : failed ? null : (
-          <p className="hint">Загружаю…</p>
+          <p className="hint">{m().common.loading}</p>
         )}
       </section>
 
       <StorageSection storage={storage} failed={storageFailed} reload={loadStorage} />
 
       <section className="settings-section">
-        <h2>Правила по доменам</h2>
+        <h2>{m().settings.rulesTitle}</h2>
         <RulesEditor />
       </section>
 
       <section className="settings-section settings-plugin">
-        <h2>Плагин</h2>
+        <h2>{m().settings.plugin}</h2>
         {status ? (
           <>
             <p className="plugin-address">
-              Адрес сервера: <code className="storage-path">{location.origin}</code>
+              {m().settings.serverAddress}<code className="storage-path">{location.origin}</code>
             </p>
             <p className="plugin-token">
-              Токен — поле "token" в {status.configFile ?? 'config.json в папке Workdesk'}. Скопируйте его в настройки плагина Workdesk в Firefox.
+              {m().settings.token(status.configFile ?? m().settings.defaultConfig)}
             </p>
             {(() => {
               const v = extensionVersionText(status.extension);
@@ -167,7 +168,7 @@ export function Settings() {
             })()}
           </>
         ) : (
-          <p className="hint">Загружаю…</p>
+          <p className="hint">{m().common.loading}</p>
         )}
       </section>
     </main>

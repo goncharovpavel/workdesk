@@ -115,14 +115,14 @@ export function nodeMajor(version: string): number {
 /** Текст отказа установки или null, если ставить можно. Порядок проверок — как в отчёте. */
 export function installError(checks: InstallChecks): string | null {
   if (checks.arch !== 'arm64') {
-    return 'Автозапуск не установлен: Node под x64. Эмбеддингам нужен Node для arm64 — поставь его (README.md, «Требования») и повтори из терминала без Rosetta.';
+    return 'Autostart not installed: Node is x64. Embeddings need Node for arm64 — install it (README.md, "Requirements") and retry from a terminal without Rosetta.';
   }
   if (nodeMajor(checks.nodeVersion) < 22) {
-    return `Нужен Node 22 или новее, сейчас ${checks.nodeVersion}.`;
+    return `Node 22 or newer is required, found ${checks.nodeVersion}.`;
   }
-  if (!checks.webIndexExists) return 'Интерфейс не собран: выполни pnpm build:web.';
+  if (!checks.webIndexExists) return 'The interface is not built: run pnpm build:web.';
   if (checks.healthResponding) {
-    return `Workdesk уже запущен на порту ${checks.port}. Останови его (Ctrl+C в окне, где он запущен) и повтори.`;
+    return `Workdesk is already running on port ${checks.port}. Stop it (Ctrl+C in the window where it runs) and retry.`;
   }
   return null;
 }
