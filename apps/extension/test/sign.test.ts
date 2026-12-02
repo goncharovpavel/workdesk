@@ -64,7 +64,7 @@ describe('sign: ключи', () => {
     const msg = keysError({});
     expect(msg).toContain('WEB_EXT_API_KEY');
     expect(msg).toContain('WEB_EXT_API_SECRET');
-    expect(msg).toContain('README.md');
+    expect(msg).toContain('apps/extension/README.md');
   });
 
   it('одна переменная есть — в ошибке нет её значения', () => {

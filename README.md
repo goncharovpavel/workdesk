@@ -2,48 +2,69 @@
 
 **English** · [Русский](README.ru.md)
 
-A personal digital memory that works on a "save it and forget it" basis. You save a page from Firefox with one click or write a note in the app. Later you find it with search or ask an AI about your own collection. There is no inbox, no folders and no manual tags.
+[![Latest release](https://img.shields.io/github/v/release/goncharovpavel/workdesk)](https://github.com/goncharovpavel/workdesk/releases/latest) [![License: MIT](https://img.shields.io/github/license/goncharovpavel/workdesk)](LICENSE)
 
-Everything runs locally on your Mac for a single user. The server listens on `127.0.0.1` only. Workdesk never fetches websites itself: the text comes from the page that is already open in your browser. So paywalls (if you have a subscription), scripts and captchas don't get in the way, sites see no extra requests, and there is nothing for them to block. Only the text of non-private records is sent to the external AI; private notes are never sent.
+A personal digital memory that works on a "save it and forget it" basis. You save a page from Firefox with one click, later you find it with search or ask an AI about your own collection. No inbox, no folders, no manual tags. Everything runs locally on your Mac. Website: https://workdesk.goncharov.me/
 
-How it works and why is described in "Design and decisions" below.
-
-**Status:** a personal project the author uses every day. It runs only on macOS with Apple Silicon and in Firefox. The interface is in English or Russian (switch in the settings); AI summaries and tags follow the interface language, and search works across both languages. The easiest way to install is to give [INSTALL-AGENT.md](INSTALL-AGENT.md) to your coding agent (Claude Code, Codex and the like); the manual steps are below. Website: https://workdesk.goncharov.me; news in the Telegram channel https://t.me/workdesk_app (in Russian).
-
-## Features
-
-- **Firefox extension.** Saves the link, a page card (title, description, site), clean text and a thumbnail. The "Remember selection" menu item saves the selected text as a note linking to its source. If the server is unreachable, the page waits in a queue and is sent later.
-- **Automatic processing.** The AI picks the record type (article, discussion, service, tool, other) and writes a summary and tags in the interface language, plus keywords in Russian and English. The bookmark keeps the page's own title; the title from the AI only goes into the search index and is shown only when the page has no title of its own. Per-domain rules run first, the AI is used only where no rule matched. Rules are edited in the settings, and the type can be changed by hand right from the record card.
-- **Search.** Full-text with Russian and English morphology and a soft fallback, plus semantic search on local embeddings (EmbeddingGemma-300m q4). A Russian query finds an English page. Filters, match highlighting and a "Similar" block.
-- **"Ask AI".** A streamed answer over your own collection with links to the source records; if the answer isn't there, it says "Not found in the collection."
-- **Reading.** Saved text can be read in the app even if the original is gone: no layout or images, but with headings, lists, code and quotes.
-- **Notes** with autosave and a "Private" flag.
-- **Operations.** Autostart via launchd, daily database snapshots, a "Data" section in the settings, a rotating log.
-
-## Not included
-
-- Multi-user mode, manual editing of tags and summaries. The record type can be changed by hand, see "Changing the type manually".
-- A full copy of the page with layout and images (SingleFile), see "Accepted limitations". It can be added later if the text, card and thumbnail turn out not to be enough.
-- Saving a link without opening the page: that would require the server to download pages itself, which Reddit, paywalls and bot protection block, and bulk downloading risks an IP ban.
-- Maybe later, if needed: a VPS and access from a phone (the extension's host list would grow then), PDF.
+<!-- TODO: replace with an English screenshot from shots/en/ when it appears -->
+![Workdesk search](apps/landing/src/assets/shots/3-search-light.png)
 
 ## Requirements
 
-- macOS on Apple Silicon.
-- **Node 22 for arm64** (`.nvmrc`). Local embeddings run on `onnxruntime-node`, which has no build for x64 Node on macOS. Under x64 (Rosetta) the server starts, but semantic search is unavailable and `autostart:install` refuses to install. Check: `node -p process.arch` must print `arm64`.
-- pnpm 10.
+- Mac with Apple Silicon.
 - Firefox 142 or newer.
-- A DeepSeek API key or a key for another OpenAI-compatible API. Without a key everything works except AI processing and "Ask AI".
+- Your own AI key: DeepSeek or another OpenAI-compatible one. Without a key everything works except AI summaries and "Ask AI".
+- A coding agent to install it: Claude Code, Codex, OpenCode or similar.
+- Node 22 for arm64 and pnpm 10: the agent checks them and installs if needed. Local embeddings run on `onnxruntime-node`, which has no build for x64 Node on macOS: under x64 (Rosetta) semantic search is unavailable and `autostart:install` refuses to install. Check: `node -p process.arch` must print `arm64`.
 
 ## Installation
 
-**With a coding agent:** give it [INSTALL-AGENT.md](INSTALL-AGENT.md). It installs and checks the server; you enter the AI key, install the extension and paste the token yourself — the key never goes through the agent.
+Give your coding agent this phrase:
 
-**Manually:**
-
-```sh
-pnpm install
 ```
+Install Workdesk following https://github.com/goncharovpavel/workdesk/blob/main/INSTALL-AGENT.md
+```
+
+The agent checks your Mac, downloads the code and the search model, installs the server with autostart and verifies that it works. It takes about 10 minutes. Three things you do yourself at the end, because they involve your secrets and your browser:
+
+1. **AI key:** enter it in Workdesk, "Settings" → "Processing" (see "AI key" in the reference below). Never give the key to the agent.
+2. **Firefox extension:** install the `.xpi` from [Releases](https://github.com/goncharovpavel/workdesk/releases/latest).
+3. **Token:** copy it in Workdesk, "Settings" → "Plugin" → "Copy", and paste it into the extension options (see "Firefox extension" below).
+
+Details for the agent: [INSTALL-AGENT.md](INSTALL-AGENT.md). Updating: the agent does `git pull`, `pnpm install`, `pnpm autostart:restart`, and you install the new `.xpi` over the old one if the release notes say so.
+
+Questions and bugs: [GitHub Issues](https://github.com/goncharovpavel/workdesk/issues).
+
+**Status:** a personal project the author uses every day. Everything is local for a single user: the server listens on `127.0.0.1` only. Workdesk never fetches websites itself, the text comes from the page already open in your browser, so paywalls (if you have a subscription), scripts and captchas don't get in the way. Only the text of non-private records is sent to the external AI; private notes never are. The interface is in English or Russian (switch in the settings); search works across both languages. How it works and why is described in "Design and decisions" below.
+
+## Features
+
+- **Firefox extension.** One click saves the link, a page card, clean text and a thumbnail; "Remember selection" saves selected text as a note. If the server is unreachable, the page waits in a queue.
+- **Automatic processing.** The AI picks the record type and writes a summary, tags and keywords; per-domain rules run first and are editable in the settings. The type can be changed by hand.
+- **Search.** Full-text with Russian and English morphology plus semantic search on local embeddings (EmbeddingGemma-300m q4). A Russian query finds an English page.
+- **"Ask AI".** A streamed answer over your own collection with links to sources; if the answer isn't there, it says so.
+- **Reading and notes.** Saved text is readable in the app even if the original is gone. Notes autosave and can be marked "Private".
+- **Operations.** Autostart via launchd, daily database snapshots, a "Data" section in the settings, a rotating log.
+
+## Firefox extension
+
+**Ready-made build.** Download `workdesk-<version>.xpi` from [Releases](https://github.com/goncharovpavel/workdesk/releases/latest) (signed by Mozilla), then in Firefox: `about:addons` → gear icon → "Install Add-on From File…". Continue with "Setup" below. Build and sign the extension yourself only if you change it. Keep the server and the extension on the same release.
+
+Building, signing and a temporary install for development: [apps/extension/README.md](apps/extension/README.md).
+
+**Setup.** `about:addons` → Workdesk → "Options". Enter the address `http://localhost:4791` and the token, then click "Check". Copy the token in Workdesk: "Settings" → "Plugin" → "Copy". Only a local address (`localhost` or `127.0.0.1`) is accepted.
+
+**Usage:**
+
+- the toolbar button or `Control+Shift+S` saves the page and opens a popup with a "why" field and a "read later" checkbox;
+- right click → "Save page to Workdesk" saves without the popup, the status shows on the icon;
+- select text → right click → "Remember selection" creates a note from the selection.
+
+Update the server and the extension together: an older server may not know newer routes.
+
+## Reference
+
+The agent does these steps for you; they are kept here for reference and troubleshooting.
 
 ### Embedding model
 
@@ -96,51 +117,7 @@ pnpm ai:keywords                # queue the jobs; the server runs them one at a 
 
 It is done when `--dry-run` shows 0 without keywords and 0 queued. If the queue is empty but records remain, they have an AI error; running the command again re-queues them.
 
-## Firefox extension
-
-**Ready-made build.** Download `workdesk-<version>.xpi` from [Releases](https://github.com/goncharovpavel/workdesk/releases/latest) (signed by Mozilla), then in Firefox: `about:addons` → gear icon → "Install Add-on From File…". Continue with "Setup" below. Build and sign the extension yourself only if you change it. Keep the server and the extension on the same release.
-
-Build:
-
-```sh
-pnpm --filter @workdesk/extension build    # output: apps/extension/dist/
-```
-
-**Temporary install** (for development, gone after a Firefox restart): `about:debugging#/runtime/this-firefox` → "Load Temporary Add-on" → `apps/extension/dist/manifest.json`.
-
-**Permanent install.** The extension is signed by Mozilla as unlisted, i.e. for personal installation without being listed in the catalog. Only the committed sources of the extension and `packages/shared` are sent to Mozilla.
-
-1. Get API keys at https://addons.mozilla.org/developers/addon/api/key/ and store them outside the repository, e.g. in `~/.config/workdesk/amo.env` with mode `600`:
-   ```sh
-   export WEB_EXT_API_KEY='user:…'
-   export WEB_EXT_API_SECRET='…'
-   ```
-2. Bump `version` in `apps/extension/manifest.json`: Mozilla never signs the same version twice.
-3. Sign:
-   ```sh
-   source ~/.config/workdesk/amo.env
-   pnpm --filter @workdesk/extension sign          # --check: everything except uploading to Mozilla
-   ```
-   The signed `.xpi` appears in `apps/extension/web-ext-artifacts/`.
-4. Install the `.xpi`: `about:addons` → gear icon → "Install Add-on From File…".
-
-Remove the temporary Workdesk in `about:debugging` before installing the signed `.xpi`; you will have to enter the extension settings (address and token) again.
-
-The add-on ID in `manifest.json` (`browser_specific_settings.gecko.id`) belongs to the author's AMO account. To sign your own build, change it to an ID of your own.
-
-**Updating** the signed extension: steps 2–4. The new `.xpi` installs over the old one, no need to remove the previous version, settings are kept. A signed extension has no "Reload" button in `about:debugging`.
-
-**Setup.** `about:addons` → Workdesk → "Options". Enter the address `http://localhost:4791` and the token, then click "Check". Copy the token in Workdesk: "Settings" → "Plugin" → "Copy". Only a local address (`localhost` or `127.0.0.1`) is accepted.
-
-**Usage:**
-
-- the toolbar button or `Control+Shift+S` saves the page and opens a popup with a "why" field and a "read later" checkbox;
-- right click → "Save page to Workdesk" saves without the popup, the status shows on the icon;
-- select text → right click → "Remember selection" creates a note from the selection.
-
-Update the server and the extension together: an older server may not know newer routes.
-
-## Autostart (launchd)
+### Autostart (launchd)
 
 The server can be installed as the LaunchAgent `local.workdesk.server`. It starts at login and restarts after a crash.
 
@@ -155,7 +132,7 @@ Stop a manual `pnpm start` before `install`. `install` checks that Node is arm64
 
 After a code update: if only the UI changed, `pnpm build:web` is enough; if the server changed, `pnpm autostart:restart`; if the extension changed, sign it again.
 
-## Data
+### Data
 
 Contents of `~/Workdesk/data`:
 
@@ -173,7 +150,7 @@ Sizes and counters are shown in the "Data" section of the app settings (http://l
 - **Thumbnails** are not part of snapshots. Each has its own file name: updating a bookmark writes a new file, and the old one is deleted only after the record switches to the new one. So after a restore, records whose thumbnails were replaced later may show no image — a rare case we accept.
 - **Losing the disk** is on your side: Time Machine or a copy of the data folder on another disk. Copying while the server runs is fine: the copy contains consistent snapshots.
 
-### Restoring from a snapshot
+#### Restoring from a snapshot
 
 1. Stop the server: `pnpm autostart:uninstall` or Ctrl+C for a manual run.
 2. Move all three files `workdesk.db`, `workdesk.db-wal` and `workdesk.db-shm` aside.
@@ -182,7 +159,7 @@ Sizes and counters are shown in the "Data" section of the app settings (http://l
 
 If the snapshot uses an older schema, the server applies the migrations itself, taking one more snapshot first.
 
-## Environment variables
+### Environment variables
 
 | Variable | Purpose |
 |---|---|
@@ -316,6 +293,7 @@ Domain rules run first; the AI is used only where no rule matched. It is cheaper
 |---|---|
 | No full copy of the page (SingleFile) | It needs an interceptor script on every page, resource downloads through the background with your cookies and access to all sites; copies can exceed 30 MB. If the original is deleted, the text, card and thumbnail remain. |
 | Reddit: loaded comments only | No requests to Reddit. The card shows "N of M"; for important threads use `old.reddit.com` or expand the branches. |
+| No saving a link without opening the page | Workdesk never downloads pages itself: Reddit, paywalls and bot protection block it, and bulk downloading risks an IP ban. |
 | Paywalls, text in canvas, infinite feeds | Whatever is on the page is saved. If there's no text — "card only" plus "Remember selection". |
 | Designed for a Mac with 8 GB of RAM | EmbeddingGemma q4, loaded on first use, unloaded after idling. |
 | Rare races left unfixed | A duplicate note on reload during the first save; a note over 64 KB when the tab is closed; "Show more" during a filter change. |

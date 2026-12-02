@@ -17,7 +17,7 @@ const REPO_ROOT = path.resolve(EXTENSION_DIR, '../..');
 const ARTIFACTS_DIR = path.join(EXTENSION_DIR, 'web-ext-artifacts');
 const WEB_EXT = path.join(EXTENSION_DIR, 'node_modules/.bin/web-ext');
 export const KEY_VARS = ['WEB_EXT_API_KEY', 'WEB_EXT_API_SECRET'] as const;
-export const INSTRUCTIONS = 'README.md, section "Firefox extension", "Permanent install"';
+export const INSTRUCTIONS = 'apps/extension/README.md, section "Permanent install"';
 
 /** Корневые файлы, без которых исходники не собрать. */
 const ROOT_FILES = new Set(['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', 'tsconfig.base.json', '.nvmrc']);
