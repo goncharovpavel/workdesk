@@ -130,8 +130,8 @@ mark {
   -webkit-box-decoration-break: clone;
 }
 
-/* Кнопка Telegram: одна, залитая, на первом экране и в конце. */
-.tg {
+/* Кнопка GitHub: одна, залитая, на первом экране и в конце. */
+.cta {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -145,7 +145,7 @@ mark {
   white-space: nowrap;
   transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
 }
-.tg svg { width: 18px; height: 18px; flex: none; }
-.tg .ext { width: 12px; height: 12px; opacity: 0.8; }
-.tg:hover { background: color-mix(in srgb, var(--action) 88%, var(--ink)); }
-.tg:active { background: color-mix(in srgb, var(--action) 78%, var(--ink)); }
+.cta svg { width: 18px; height: 18px; flex: none; }
+.cta .ext { width: 12px; height: 12px; opacity: 0.8; }
+.cta:hover { background: color-mix(in srgb, var(--action) 88%, var(--ink)); }
+.cta:active { background: color-mix(in srgb, var(--action) 78%, var(--ink)); }

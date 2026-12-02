@@ -3,8 +3,8 @@ import Base from '../layouts/Base.astro';
 import Frog from '../components/Frog.astro';
 import Shot from '../components/Shot.astro';
 import Film from '../components/Film.astro';
-import TelegramButton from '../components/TelegramButton.astro';
-import { TELEGRAM_URL } from '../config';
+import GitHubButton from '../components/GitHubButton.astro';
+import { GITHUB_URL, INSTALL_URL, TELEGRAM_URL } from '../config';
 import saveLight from '../assets/shots/1-save-light.png';
 import saveDark from '../assets/shots/1-save-dark.png';
 import saveNarrowLight from '../assets/shots/1-save-narrow-light.png';
@@ -53,7 +53,7 @@ const faq = [
   },
   {
     q: 'Сколько стоит?',
-    a: 'Workdesk бесплатный. За AI вы платите провайдеру сами: у deepseek-flash в ноябре 2026 это около $0,001–0,003 за запись.',
+    a: 'Workdesk бесплатный, код открыт (лицензия MIT). За AI вы платите провайдеру сами: у deepseek-flash в ноябре 2026 это около $0,001–0,003 за запись.',
   },
   {
     q: 'Страница сохраняется целиком?',
@@ -82,8 +82,8 @@ const year = new Date().getFullYear();
       <div class="pitch">
         <p class="sub">{sub}</p>
         <div class="act">
-          <TelegramButton />
-          <p class="note">Напишу там, когда Workdesk можно будет поставить самому. Новости — редко.</p>
+          <GitHubButton />
+          <p class="note">Поставит ваш агент по <a href={INSTALL_URL} target="_blank" rel="noopener">инструкции</a> минут за десять. Вопросы — в <a href={TELEGRAM_URL} target="_blank" rel="noopener">канале в Telegram</a>.</p>
         </div>
       </div>
       <div class="req">
@@ -92,6 +92,7 @@ const year = new Date().getFullYear();
           <li>Mac на Apple Silicon</li>
           <li>Firefox 142 или новее</li>
           <li>Свой ключ AI: DeepSeek или другой OpenAI-совместимый</li>
+          <li>Агент для установки: Claude Code, Codex, OpenCode или похожий</li>
         </ul>
       </div>
       <a class="how" href="#dannye">
@@ -305,15 +306,17 @@ const year = new Date().getFullYear();
 
     <section class="close wrap" aria-labelledby="close-h">
       <div class="close-text">
-        <h2 id="close-h">Сообщу в канале, когда начнётся открытое тестирование</h2>
-        <p>Я пользуюсь Workdesk каждый день, но пока он ставится только вручную, и для этого нужны навыки разработчика.</p>
+        <h2 id="close-h">Поставьте Workdesk через своего агента</h2>
+        <p>Дайте агенту <a href={INSTALL_URL} target="_blank" rel="noopener">инструкцию</a>. Он проверит Mac, поставит сервер с поиском и убедится, что всё работает. Ключ AI, плагин для Firefox и токен вы добавите сами в конце: ключ агенту не давайте.</p>
+        <p>Я пользуюсь Workdesk каждый день. Если что-то не получилось или есть вопрос, пишите в <a href={TELEGRAM_URL} target="_blank" rel="noopener">канал в Telegram</a>.</p>
       </div>
-      <TelegramButton />
+      <GitHubButton />
     </section>
   </main>
 
   <footer class="foot wrap">
     <span class="logo small"><Frog />Workdesk</span>
+    <a href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a>
     <a href={TELEGRAM_URL} target="_blank" rel="noopener">Канал в Telegram</a>
     <span>© {year} Pavel Goncharov</span>
   </footer>
@@ -641,7 +644,7 @@ const year = new Date().getFullYear();
   .close-text { grid-column: 2; }
   .close h2 { max-width: 24ch; }
   .close-text p { margin-top: 16px; max-width: 52ch; font-size: var(--fs-17); line-height: 1.5; }
-  .close :global(.tg) { grid-column: 3; justify-self: start; }
+  .close :global(.cta) { grid-column: 3; justify-self: start; }
 
   .foot {
     display: flex;
@@ -681,7 +684,7 @@ const year = new Date().getFullYear();
     .film-h { border-top: 0; padding-top: 0; margin-bottom: 16px; }
     .close { grid-template-columns: minmax(0, 1fr) 320px; }
     .close-text { grid-column: 1; }
-    .close :global(.tg) { grid-column: 2; }
+    .close :global(.cta) { grid-column: 2; }
   }
 
   /* Узкий экран */
@@ -727,7 +730,7 @@ const year = new Date().getFullYear();
     .cap { grid-column: 1; font-size: var(--fs-15); }
     .film, .where, .faq, .close { margin-top: 96px; }
     .close { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
-    .close-text, .close :global(.tg) { grid-column: 1; }
+    .close-text, .close :global(.cta) { grid-column: 1; }
     .close-text p { font-size: var(--fs-15); }
     .map { margin-top: 32px; }
     .aside { margin-top: 40px; font-size: var(--fs-15); }
