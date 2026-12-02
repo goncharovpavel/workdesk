@@ -5,26 +5,34 @@ import '../styles/global.css';
 import { CF_ANALYTICS_TOKEN } from '../config';
 
 interface Props {
+  lang: 'en' | 'ru';
   title: string;
   description: string;
 }
-const { title, description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const { lang, title, description } = Astro.props;
+const en = lang === 'en';
+const canonical = new URL(en ? '/' : '/ru/', Astro.site).href;
+const enUrl = new URL('/', Astro.site).href;
+const ruUrl = new URL('/ru/', Astro.site).href;
 ---
 <!doctype html>
-<html lang="ru">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="ru" href={ruUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#F3F5F7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#141A21" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale" content={en ? 'en_US' : 'ru_RU'} />
+    <meta property="og:locale:alternate" content={en ? 'ru_RU' : 'en_US'} />
     <meta property="og:site_name" content="Workdesk" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -32,13 +40,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Workdesk: «Сохраните одной кнопкой. Найдите, когда понадобится.» и поиск по запросу «как отменить запрос»" />
+    <meta
+      property="og:image:alt"
+      content={en
+        ? 'Workdesk: “Save it in one click. Find it when you need it.” (in Russian) and a search for “how to cancel a request”'
+        : 'Workdesk: «Сохраните одной кнопкой. Найдите, когда понадобится.» и поиск по запросу «как отменить запрос»'}
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
   </head>
   <body>
-    <a class="skip-link" href="#main">К содержанию</a>
+    <a class="skip-link" href="#main">{en ? 'Skip to content' : 'К содержанию'}</a>
     <slot />
     {CF_ANALYTICS_TOKEN && (
       <script

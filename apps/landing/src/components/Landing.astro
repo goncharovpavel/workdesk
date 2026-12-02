@@ -1,0 +1,888 @@
+---
+import Base from '../layouts/Base.astro';
+import Frog from './Frog.astro';
+import Shot from './Shot.astro';
+import Film from './Film.astro';
+import GitHubButton from './GitHubButton.astro';
+import { GITHUB_URL, INSTALL_URL, ISSUES_URL, TELEGRAM_URL } from '../config';
+import saveLight from '../assets/shots/1-save-light.png';
+import saveDark from '../assets/shots/1-save-dark.png';
+import saveNarrowLight from '../assets/shots/1-save-narrow-light.png';
+import saveNarrowDark from '../assets/shots/1-save-narrow-dark.png';
+import previewLight from '../assets/shots/2-preview-light.png';
+import previewDark from '../assets/shots/2-preview-dark.png';
+import previewNarrowLight from '../assets/shots/2-preview-narrow-light.png';
+import previewNarrowDark from '../assets/shots/2-preview-narrow-dark.png';
+import searchLight from '../assets/shots/3-search-light.png';
+import searchDark from '../assets/shots/3-search-dark.png';
+import searchNarrowLight from '../assets/shots/3-search-narrow-light.png';
+import searchNarrowDark from '../assets/shots/3-search-narrow-dark.png';
+import askLight from '../assets/shots/4-ask-light.png';
+import askDark from '../assets/shots/4-ask-dark.png';
+import askNarrowLight from '../assets/shots/4-ask-narrow-light.png';
+import askNarrowDark from '../assets/shots/4-ask-narrow-dark.png';
+import filmPoster from '../assets/film/poster.png';
+
+// Одна страница на двух языках: английская на /, русская на /ru/. Разметка и стили общие,
+// тексты — здесь; подписи с разметкой внутри выбираются прямо в шаблоне через `en`.
+// Скриншоты и ролик пока сняты в русском интерфейсе, на английской странице об этом сказано в FAQ.
+interface Props {
+  lang: 'en' | 'ru';
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+
+const T = {
+  en: {
+    title: 'Workdesk — a personal search engine for your saved pages and notes',
+    // Для поисковиков и превью ссылок: здесь нет заголовка рядом, поэтому фраза называет Workdesk сама.
+    description:
+      'A Firefox extension saves a page or a note in one click — instead of hundreds of bookmarks, tabs kept “for later” and links sent to yourself. Workdesk finds it by meaning, even if you don’t remember a single word of the title. Everything stays on your Mac.',
+    sub: 'A Firefox extension saves a page or a note in one click — instead of hundreds of bookmarks, tabs kept “for later” and links sent to yourself. Later you find it by meaning, even if you don’t remember a single word of the title. Everything stays on your Mac.',
+    home: 'Workdesk home',
+    req: 'Requirements',
+    reqItems: [
+      'Mac with Apple Silicon',
+      'Firefox 142 or newer',
+      'Your own AI key: DeepSeek or another OpenAI-compatible one',
+      'A coding agent to install it: Claude Code, Codex, OpenCode or similar',
+    ],
+    how: 'Where your data goes',
+    kak: 'How it works',
+    steps: [
+      { id: 'save', name: 'Save', hint: 'With a button in Firefox' },
+      { id: 'forget', name: 'Forget', hint: 'Nothing to sort' },
+      { id: 'find', name: 'Find', hint: 'On your Mac, offline' },
+      { id: 'ask', name: 'Ask', hint: 'DeepSeek or another AI answers' },
+    ],
+    alt: [
+      'Firefox with the Wikipedia article “Vannevar Bush”: under the Workdesk toolbar button the “Saved” popup is open, the “Why?” field says “author of ‘As We May Think’, for a talk” in Russian, next to it is a “Read later” checkbox.',
+      'The Workdesk feed with the record “AbortController — Web APIs | MDN” selected: on the right the type “article”, “Why: to figure out request cancellation” on a yellow marker, a summary in Russian and the tags javascript, web api, mdn.',
+      'Search for the Russian query “how to cancel a request”: the English MDN article on AbortController and the note “Talk on cancelling requests”, where the matching words are highlighted in pink.',
+      '“Ask AI” with the question “How do I cancel fetch and what happens to the promise?”: an answer in Russian with numbered links and a list of sources — a note, an MDN article and a talk.',
+    ],
+    film: 'The same in a minute',
+    filmLabel:
+      'A silent one-minute video in the Russian interface: the article “Hypertext” is saved with a “Why”, the feed shows its type, summary and tags, the search “how to cancel a request” finds an MDN article and a note, and “Ask AI” answers about cancelling fetch with links to the records.',
+    where: 'What stays on your Mac and what goes to the AI',
+    mapLabel: 'Diagram: where your data goes',
+    faqTitle: 'Questions and limitations',
+    close: 'Install Workdesk with your coding agent',
+    tgFoot: 'Telegram (in Russian)',
+    lang: 'Language',
+  },
+  ru: {
+    title: 'Workdesk — личный поисковик по сохранённым страницам и заметкам',
+    description:
+      'Плагин для Firefox сохраняет страницу или заметку одной кнопкой — вместо сотен закладок, вкладок «на потом» и ссылок себе в Telegram. Workdesk найдёт её по смыслу, даже если вы не помните ни слова из заголовка. Всё лежит на вашем Mac.',
+    sub: 'Плагин для Firefox сохраняет страницу или заметку одной кнопкой — вместо сотен закладок, вкладок «на потом» и ссылок себе в Telegram. Потом найдёте её по смыслу, даже если не помните ни слова из заголовка. Всё лежит на вашем Mac.',
+    home: 'Workdesk — на главную',
+    req: 'Требования',
+    reqItems: [
+      'Mac на Apple Silicon',
+      'Firefox 142 или новее',
+      'Свой ключ AI: DeepSeek или другой OpenAI-совместимый',
+      'Агент для установки: Claude Code, Codex, OpenCode или похожий',
+    ],
+    how: 'Куда уходят данные',
+    kak: 'Как это работает',
+    // Четыре шага «стола»: одно имя для рельса и заголовка шага, подсказка — только на рельсе.
+    steps: [
+      { id: 'save', name: 'Сохранить', hint: 'Кнопкой в Firefox' },
+      { id: 'forget', name: 'Забыть', hint: 'Разбирать ничего не нужно' },
+      { id: 'find', name: 'Найти', hint: 'На вашем Mac, без интернета' },
+      { id: 'ask', name: 'Спросить', hint: 'Отвечает DeepSeek или другой AI' },
+    ],
+    alt: [
+      'Firefox со статьёй Википедии «Vannevar Bush»: под кнопкой Workdesk на панели открыто окошко «Сохранено», в поле «Зачем?» вписано «автор „As We May Think“, для доклада», рядом галочка «Прочитать позже».',
+      'Лента Workdesk с выбранной записью «AbortController — Web APIs | MDN»: справа тип «статья», «Зачем: чтобы разобраться с отменой запросов» на жёлтом маркере, пересказ по-русски и теги javascript, web api, mdn.',
+      'Поиск по запросу «как отменить запрос»: английская статья MDN про AbortController и заметка «Доклад про отмену запросов», где розовым подсвечены слова «отменить запрос».',
+      '«Спросить AI» с вопросом «Как отменить fetch и что будет с промисом?»: ответ по-русски с пронумерованными ссылками и список источников — заметка, статья MDN и доклад.',
+    ],
+    film: 'То же самое за минуту',
+    filmLabel:
+      'Ролик без звука, минута: статью «Hypertext» сохраняют кнопкой с «Зачем», в ленте появляются тип, пересказ и теги, поиск «как отменить запрос» находит статью MDN и заметку, а «Спросить AI» отвечает про отмену fetch со ссылками на записи.',
+    where: 'Что остаётся на Mac, а что уходит AI',
+    mapLabel: 'Схема: куда идут данные',
+    faqTitle: 'Вопросы и ограничения',
+    close: 'Поставьте Workdesk через своего агента',
+    tgFoot: 'Канал в Telegram',
+    lang: 'Язык',
+  },
+}[lang];
+
+const faq = en
+  ? [
+      {
+        q: 'How do I keep a note away from the AI?',
+        a: 'Turn on “Private” before you start typing: notes are not private by default. If you turn it on later, text already sent can’t be taken back, and the app warns you about that.',
+      },
+      { q: 'What if I add the AI key later?', a: 'Records saved before that will be processed too.' },
+      {
+        q: 'What works without an AI key?',
+        a: 'Saving, reading and search. There are no summaries, tags or “Ask AI”, and the record type is detected only for known sites.',
+      },
+      {
+        q: 'How much does it cost?',
+        a: 'Workdesk is free and open source (MIT license). You pay the AI provider yourself: with deepseek-flash in November 2026 it is about $0.001–0.003 per record.',
+      },
+      {
+        q: 'Is the whole page saved?',
+        a: 'No: only the text and a snapshot of what was on screen, without images or layout. Where there is no text, as in Figma or Google Docs, only the card remains.',
+      },
+      {
+        q: 'Can I save a link without opening it?',
+        a: 'No. The server would have to download pages itself, and paywalls and bot protection block that.',
+      },
+      {
+        q: 'Which languages?',
+        a: 'The interface is in English and Russian, and search works across both. The screenshots and the video on this page show the Russian interface.',
+      },
+      { q: 'Phone, Chrome, Windows?', a: 'Not yet.' },
+    ]
+  : [
+      {
+        q: 'Как сделать, чтобы заметка не ушла в AI?',
+        a: 'Включите «Приватная» до того, как начнёте писать: по умолчанию заметки неприватные. Если включить флажок потом, отправленный текст уже не вернуть, приложение об этом предупредит.',
+      },
+      { q: 'Что, если подключить ключ AI позже?', a: 'Записи, сохранённые до этого, тоже уйдут на обработку.' },
+      {
+        q: 'Что работает без ключа AI?',
+        a: 'Сохранение, чтение и поиск. Пересказов, тегов и «Спросить AI» не будет, а тип записи определится только по известным сайтам.',
+      },
+      {
+        q: 'Сколько стоит?',
+        a: 'Workdesk бесплатный, код открыт (лицензия MIT). За AI вы платите провайдеру сами: у deepseek-flash в ноябре 2026 это около $0,001–0,003 за запись.',
+      },
+      {
+        q: 'Страница сохраняется целиком?',
+        a: 'Нет: только текст и снимок того, что было на экране, без картинок и вёрстки. Где текста нет, как в Figma или Google Docs, останется только карточка.',
+      },
+      {
+        q: 'Можно сохранить ссылку, не открывая её?',
+        a: 'Нет. Тогда серверу пришлось бы скачивать страницы самому, а их закрывают пейволы и защита от ботов.',
+      },
+      { q: 'Телефон, Chrome, Windows?', a: 'Пока нет.' },
+    ];
+
+const steps = T.steps;
+const ext = { target: '_blank', rel: 'noopener' };
+const year = new Date().getFullYear();
+---
+<Base lang={lang} title={T.title} description={T.description}>
+  <header class="top wrap">
+    <a class="logo" href={en ? '/' : '/ru/'} aria-label={T.home}>
+      <Frog />
+      <span>Workdesk</span>
+    </a>
+    <nav class="lang" aria-label={T.lang}>
+      {en ? <span aria-current="page">EN</span> : <a href="/" hreflang="en" lang="en">EN</a>}
+      {en ? <a href="/ru/" hreflang="ru" lang="ru">RU</a> : <span aria-current="page">RU</span>}
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="head wrap" aria-labelledby="title">
+      <h1 id="title">{en ? <>Bookmarks that <span class="m">remember</span> what the page was&nbsp;about.</> : <>Закладки, которые <span class="m">помнят</span>, о&nbsp;чём была страница.</>}</h1>
+      <div class="pitch">
+        <p class="sub">{T.sub}</p>
+        <div class="act">
+          <GitHubButton lang={lang} />
+          {en ? (
+            <p class="note">Your coding agent installs it from the <a href={INSTALL_URL} {...ext}>instructions</a> in about ten minutes. Questions go to <a href={ISSUES_URL} {...ext}>GitHub Issues</a>.</p>
+          ) : (
+            <p class="note">Поставит ваш агент по <a href={INSTALL_URL} {...ext}>инструкции</a> минут за десять. Вопросы — в <a href={TELEGRAM_URL} {...ext}>канале в Telegram</a>.</p>
+          )}
+        </div>
+      </div>
+      <div class="req">
+        <p class="req-h" id="req-h">{T.req}</p>
+        <ul aria-labelledby="req-h">
+          {T.reqItems.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <a class="how" href="#dannye">
+        {T.how}
+        <svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.5v9M2.5 7 6 10.5 9.5 7" /></svg>
+      </a>
+    </section>
+
+    <section class="stage wrap" id="kak" aria-labelledby="kak-title">
+      <h2 id="kak-title" class="visually-hidden">{T.kak}</h2>
+      <div class="desk">
+        <ol class="rail">
+          {steps.map((s, i) => (
+            <li>
+              <a href={`#${s.id}`} data-step={i}>
+                <b><span class="n">{i + 1}</span>{s.name}</b>
+                <span class="hint">{s.hint}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="steps">
+          <article class="step" id="save" aria-labelledby="save-h">
+            <h3 class="step-h" id="save-h"><span class="n">1</span>{steps[0].name}</h3>
+            <Shot
+              light={saveLight}
+              dark={saveDark}
+              lightNarrow={saveNarrowLight}
+              darkNarrow={saveNarrowDark}
+              alt={T.alt[0]}
+            />
+            {en ? (
+              <p class="cap">
+                The button on the Firefox toolbar or <kbd>Control+Shift+S</kbd>. In “Why” you can leave
+                yourself a note: <span class="why">for a talk</span>. The page text is saved right away, so the
+                record stays even if the page is deleted or goes behind a paywall.
+              </p>
+            ) : (
+              <p class="cap">
+                Кнопка на панели Firefox или <kbd>Control+Shift+S</kbd>. В «Зачем» можно оставить себе
+                пометку: <span class="why">для доклада</span>. Текст страницы сохраняется сразу, так что запись
+                останется, даже если страницу удалят или закроют пейволом.
+              </p>
+            )}
+          </article>
+          <article class="step" id="forget" aria-labelledby="forget-h">
+            <h3 class="step-h" id="forget-h"><span class="n">2</span>{steps[1].name}</h3>
+            <Shot
+              light={previewLight}
+              dark={previewDark}
+              lightNarrow={previewNarrowLight}
+              darkNarrow={previewNarrowDark}
+              alt={T.alt[1]}
+            />
+            <p class="cap">
+              {en
+                ? 'No folders and no manual tags. The record type is set automatically, and with an AI key you also get a summary and tags in the interface language.'
+                : 'Папок и ручных тегов нет. Тип записи ставится сам, а с ключом AI появляются пересказ и теги на языке интерфейса.'}
+            </p>
+          </article>
+          <article class="step" id="find" aria-labelledby="find-h">
+            <h3 class="step-h" id="find-h"><span class="n">3</span>{steps[2].name}</h3>
+            <Shot
+              light={searchLight}
+              dark={searchDark}
+              lightNarrow={searchNarrowLight}
+              darkNarrow={searchNarrowDark}
+              alt={T.alt[2]}
+            />
+            <p class="cap">
+              {en
+                ? 'By words and by meaning: a Russian query finds an English article. Meaning is computed by Google’s EmbeddingGemma-300m model right on your Mac, so search works offline and without an external AI.'
+                : 'По словам и по смыслу: русский запрос находит английскую статью. Смысл считает модель EmbeddingGemma-300m от Google прямо на вашем Mac, так что поиск работает без интернета и без внешнего AI.'}
+            </p>
+          </article>
+          <article class="step" id="ask" aria-labelledby="ask-h">
+            <h3 class="step-h" id="ask-h"><span class="n">4</span>{steps[3].name}</h3>
+            <Shot
+              light={askLight}
+              dark={askDark}
+              lightNarrow={askNarrowLight}
+              darkNarrow={askNarrowDark}
+              alt={T.alt[3]}
+            />
+            <p class="cap">
+              {en
+                ? 'Your Mac finds the records, and an external AI answers, for example DeepSeek through your account. It links to the records, so every claim is easy to check. Private notes never go to it.'
+                : 'Записи находит ваш Mac, а отвечает внешний AI, например DeepSeek через ваш аккаунт. Он ставит ссылки на записи, так что каждое утверждение легко проверить. Приватные заметки ему не уходят.'}
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <script is:inline>
+      // Стол: рамка экрана стоит на месте, шаги на рельсе переключает прокрутка.
+      // Без JS, на узком экране и при reduced motion шаги просто идут стопкой.
+      (() => {
+        const stage = document.getElementById('kak');
+        const steps = [...stage.querySelectorAll('.step')];
+        const links = [...stage.querySelectorAll('.rail a')];
+        const mq = matchMedia('(min-width: 1100px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)');
+        let active = -1;
+        let queued = false;
+        const desk = () => stage.classList.contains('is-desk');
+        const span = () => stage.offsetHeight - innerHeight;
+        const setActive = (i) => {
+          if (i === active) return;
+          active = i;
+          steps.forEach((s, n) => s.classList.toggle('is-active', n === i));
+          links.forEach((a, n) => (n === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
+        };
+        const update = () => {
+          queued = false;
+          if (!desk()) return;
+          const total = span();
+          const p = total > 0 ? Math.min(Math.max(-stage.getBoundingClientRect().top / total, 0), 0.9999) : 0;
+          setActive(Math.floor(p * steps.length));
+        };
+        const onScroll = () => {
+          if (!queued) {
+            queued = true;
+            requestAnimationFrame(update);
+          }
+        };
+        const apply = () => {
+          stage.classList.toggle('is-desk', mq.matches);
+          if (!mq.matches) {
+            active = -1;
+            steps.forEach((s) => s.classList.remove('is-active'));
+            links.forEach((a) => a.removeAttribute('aria-current'));
+          }
+          update();
+        };
+        // Шаг i занимает свою долю прокрутки стола; ссылки #save, #find и т. п. ведут к ней.
+        const goTo = (i, behavior) => {
+          const top = stage.getBoundingClientRect().top + scrollY + (span() * (i + 0.15)) / steps.length;
+          scrollTo({ top, behavior });
+        };
+        const fromHash = () => {
+          const i = steps.findIndex((s) => '#' + s.id === location.hash);
+          if (i >= 0 && desk()) goTo(i, 'instant');
+        };
+        links.forEach((a, i) =>
+          a.addEventListener('click', (e) => {
+            if (!desk()) return;
+            e.preventDefault();
+            history.replaceState(null, '', '#' + steps[i].id);
+            goTo(i, 'smooth');
+          }),
+        );
+        mq.addEventListener('change', apply);
+        addEventListener('scroll', onScroll, { passive: true });
+        addEventListener('resize', onScroll);
+        addEventListener('hashchange', fromHash);
+        apply();
+        fromHash();
+      })();
+    </script>
+
+    <section class="film wrap" aria-labelledby="film-h">
+      <h2 id="film-h" class="film-h">{T.film}</h2>
+      <Film
+        src="/film/workdesk-demo.mp4"
+        poster={filmPoster}
+        label={T.filmLabel}
+      />
+    </section>
+
+    <section class="where wrap" id="dannye" aria-labelledby="where-h">
+      <h2 id="where-h">{T.where}</h2>
+
+      <div class="map" role="group" aria-label={T.mapLabel}>
+        <div class="node ff">
+          <b>Firefox</b>
+          <span>{en ? 'Workdesk extension' : 'Плагин Workdesk'}</span>
+        </div>
+        <div class="arrow a-in">
+          <span>{en ? 'page text, only when you save' : 'текст страницы, только когда вы сохраняете'}</span>
+          <i class="line" aria-hidden="true"></i>
+        </div>
+        <div class="node mac">
+          <div class="mac-h"><b>{en ? 'Your Mac' : 'Ваш Mac'}</b><span>{en ? 'server on' : 'сервер на'} <code>localhost</code></span></div>
+          <div class="row"><span>{en ? 'Database and full-text search' : 'База и полнотекстовый поиск'}</span><em>{en ? 'offline' : 'без интернета'}</em></div>
+          <div class="row"><span>{en ? 'Embeddings and semantic search' : 'Эмбеддинги и поиск по смыслу'}</span><em>{en ? 'offline' : 'без интернета'}</em></div>
+          <div class="row"><span>{en ? 'Private notes' : 'Приватные заметки'}</span><em>{en ? 'never leave' : 'не уходят никуда'}</em></div>
+          <div class="row out"><span>{en ? 'Other records' : 'Остальные записи'}<small>{en ? 'text, domain, title and description' : 'текст, домен, заголовок и описание'}</small></span></div>
+          <div class="row out"><span>{en ? 'Your “Ask AI” question' : 'Вопрос к «Спросить AI»'}<small>{en ? 'and the records found, except private ones' : 'и найденные записи, кроме приватных'}</small></span></div>
+        </div>
+        <div class="arrow a1">
+          <span>{en ? 'on save' : 'при сохранении'}</span>
+          <i class="line" aria-hidden="true"></i>
+        </div>
+        <div class="arrow a2">
+          <span>{en ? 'on a question' : 'при вопросе'}</span>
+          <i class="line" aria-hidden="true"></i>
+        </div>
+        <div class="node ai">
+          <b>{en ? 'AI provider' : 'AI-провайдер'}</b>
+          <span class="role">{en ? 'Writes summaries and tags, answers questions' : 'Пишет пересказы и теги, отвечает на вопросы'}</span>
+          <span>{en ? 'DeepSeek or any OpenAI-compatible one, through your account' : 'DeepSeek или любой OpenAI-совместимый, через ваш аккаунт'}</span>
+        </div>
+      </div>
+
+      <p class="aside">
+        {en
+          ? 'Workdesk never visits sites on its own, and the extension has no permanent access to your tabs. The text comes from the page you have already opened, so captchas and paywalls don’t get in the way if you have a subscription.'
+          : 'Workdesk сам по сайтам не ходит, и постоянного доступа к вкладкам у плагина нет. Текст берётся из страницы, которую вы уже открыли, поэтому капчи и пейвол не мешают, если у вас есть подписка.'}
+      </p>
+    </section>
+
+    <section class="faq wrap" aria-labelledby="faq-h">
+      <h2 id="faq-h">{T.faqTitle}</h2>
+      <dl>
+        {faq.map((item) => (
+          <div>
+            <dt>{item.q}</dt>
+            <dd>{item.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="close wrap" aria-labelledby="close-h">
+      <div class="close-text">
+        <h2 id="close-h">{T.close}</h2>
+        {en ? (
+          <>
+            <p>Give your agent the <a href={INSTALL_URL} {...ext}>instructions</a>. It checks your Mac, installs the server with search and makes sure everything works. You add the AI key, the Firefox extension and the token yourself at the end: don’t give the key to the agent.</p>
+            <p>I use Workdesk every day. If something didn’t work or you have a question, open an <a href={ISSUES_URL} {...ext}>issue on GitHub</a>.</p>
+          </>
+        ) : (
+          <>
+            <p>Дайте агенту <a href={INSTALL_URL} {...ext}>инструкцию</a>. Он проверит Mac, поставит сервер с поиском и убедится, что всё работает. Ключ AI, плагин для Firefox и токен вы добавите сами в конце: ключ агенту не давайте.</p>
+            <p>Я пользуюсь Workdesk каждый день. Если что-то не получилось или есть вопрос, пишите в <a href={TELEGRAM_URL} {...ext}>канал в Telegram</a>.</p>
+          </>
+        )}
+      </div>
+      <GitHubButton lang={lang} />
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <span class="logo small"><Frog />Workdesk</span>
+    <a href={GITHUB_URL} {...ext}>GitHub</a>
+    <a href={TELEGRAM_URL} {...ext}>{T.tgFoot}</a>
+    <span>© {year} Pavel Goncharov</span>
+  </footer>
+</Base>
+
+<style>
+  .wrap {
+    width: min(100% - 2 * var(--gutter), var(--page));
+    margin-inline: auto;
+  }
+
+  /* Шапка */
+  .top {
+    display: flex;
+    align-items: center;
+    padding-top: 28px;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fs-21);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .logo :global(.frog) { width: 26px; height: 26px; }
+  /* Переключатель языка: справа, по правому краю страницы, на одной линии с логотипом. */
+  .lang {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+    font-size: var(--fs-15);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .lang a, .lang span {
+    padding: 4px 8px;
+    border-radius: 7px;
+  }
+  .lang a { color: var(--pencil); text-decoration: none; }
+  .lang a:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .lang span { color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); }
+
+  /* Первый экран: поля | заголовок | обещание */
+  .head {
+    display: grid;
+    grid-template-columns: var(--margin-col) minmax(0, 1fr) 360px;
+    grid-template-areas:
+      'req title pitch'
+      'how title pitch';
+    column-gap: var(--col-gap);
+    align-items: end;
+    margin-top: 56px;
+  }
+  h1 {
+    grid-area: title;
+    font-size: var(--fs-display);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
+  h1 .m {
+    background: linear-gradient(var(--marker), var(--marker)) 0 62% / 100% 78% no-repeat;
+    color: var(--on-marker);
+    padding: 0 0.06em;
+    margin: 0 -0.06em;
+    animation: h1-sweep 420ms var(--ease-out) 220ms both;
+  }
+  @keyframes h1-sweep {
+    from { background-size: 0% 78%; }
+    to { background-size: 100% 78%; }
+  }
+  .pitch { grid-area: pitch; display: grid; gap: 18px; }
+  .sub { font-size: var(--fs-17); line-height: 1.45; }
+  .act { display: grid; gap: 8px; justify-items: start; }
+  .note { font-size: var(--fs-13); color: var(--pencil); max-width: 34ch; }
+  .req {
+    grid-area: req;
+    align-self: start;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    font-size: var(--fs-13);
+    color: var(--pencil);
+  }
+  .req-h { color: var(--ink); font-weight: 600; margin-bottom: 6px; }
+  .req ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .how {
+    grid-area: how;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-13);
+    margin-top: 18px;
+  }
+  .how svg { width: 12px; height: 12px; }
+
+  /* Стол: по умолчанию шаги стопкой */
+  .stage { margin-top: 56px; }
+  .rail { display: none; }
+  .steps { display: grid; gap: 64px; }
+  .step {
+    display: grid;
+    grid-template-columns: var(--margin-col) minmax(0, 1fr);
+    column-gap: var(--col-gap);
+    row-gap: 18px;
+  }
+  .step-h {
+    grid-row: span 2;
+    font-size: var(--fs-17);
+    font-weight: 600;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    align-self: start;
+    text-wrap: balance;
+  }
+  .n {
+    display: block;
+    font-size: var(--fs-13);
+    font-weight: 400;
+    color: var(--pencil);
+    margin-bottom: 2px;
+  }
+  .cap {
+    grid-column: 2;
+    font-size: var(--fs-17);
+    line-height: 1.55;
+    max-width: 68ch;
+  }
+  kbd {
+    font: 500 var(--fs-13)/1 var(--font-ui);
+    padding: 2px 6px 3px;
+    border: 1px solid var(--rule);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    background: var(--code-bg);
+    white-space: nowrap;
+  }
+
+  /* Стол на широком экране: рамка липкая, подпись меняется */
+  .stage:global(.is-desk) { height: calc(100vh + 3 * 65vh); }
+  .stage:global(.is-desk) .desk {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: grid;
+    grid-template-columns: var(--margin-col) minmax(0, 1fr);
+    column-gap: var(--col-gap);
+    padding-block: 24px;
+  }
+  .stage:global(.is-desk) .rail {
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rail a {
+    display: grid;
+    gap: 2px;
+    padding: 8px 0 22px;
+    border-top: 1px solid var(--rule);
+    color: var(--pencil);
+    text-decoration: none;
+    font-size: var(--fs-13);
+    transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+  }
+  .rail b {
+    font-size: var(--fs-15);
+    font-weight: 600;
+  }
+  .rail .n { display: inline; margin: 0 8px 0 0; font-size: var(--fs-15); font-weight: 400; }
+  .rail a:hover { color: var(--ink); }
+  .rail a[aria-current] {
+    color: var(--ink);
+    border-top: 2px solid var(--action);
+    padding-top: 7px;
+  }
+  .rail a[aria-current] .n { color: var(--action); }
+  .stage:global(.is-desk) .steps { display: grid; gap: 0; }
+  .stage:global(.is-desk) .step {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .stage:global(.is-desk) .step:global(.is-active) {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 240ms var(--ease-out);
+  }
+  .stage:global(.is-desk) .step-h {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .stage:global(.is-desk) .step :global(.shot) {
+    aspect-ratio: auto;
+    height: min(calc(100vh - 220px), 650px);
+  }
+  .stage:global(.is-desk) .cap { grid-column: 1; }
+  .stage:global(.is-desk) .step:global(.is-active) mark {
+    animation: marker-sweep 300ms ease-out 160ms both;
+  }
+
+  /* Ролик */
+  .film {
+    display: grid;
+    grid-template-columns: var(--margin-col) minmax(0, 1fr);
+    column-gap: var(--col-gap);
+    margin-top: 120px;
+  }
+  .film-h {
+    font-size: var(--fs-17);
+    font-weight: 600;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    align-self: start;
+  }
+
+  /* Устройство и приватность */
+  .where { margin-top: 140px; }
+  h2 {
+    font-size: var(--fs-section);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  .where h2 { margin-left: calc(var(--margin-col) + var(--col-gap)); max-width: 18ch; }
+
+  .map {
+    margin-top: 48px;
+    margin-left: calc(var(--margin-col) + var(--col-gap));
+    display: grid;
+    grid-template-columns: 170px minmax(110px, 1fr) minmax(300px, 380px) minmax(130px, 1fr) 210px;
+    grid-template-rows: repeat(6, auto);
+    align-items: center;
+  }
+  .node { border: 1px solid var(--ink); border-radius: 6px; }
+  .node b { display: block; font-size: var(--fs-15); font-weight: 600; }
+  .node span { display: block; font-size: var(--fs-13); color: var(--pencil); }
+  .node .role { color: var(--ink); }
+  .ff, .ai { padding: 12px 14px; display: grid; gap: 4px; }
+  .ff { grid-column: 1; grid-row: 1 / 5; }
+  .a-in { grid-column: 2; grid-row: 1 / 5; }
+  .mac {
+    grid-column: 3;
+    grid-row: 1 / 7;
+    display: grid;
+    grid-template-rows: subgrid;
+    border-width: 1.5px;
+  }
+  .mac-h { padding: 12px 16px 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .mac-h span { display: inline; }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 9px 16px;
+    border-top: 1px solid var(--rule);
+    font-size: var(--fs-15);
+  }
+  .row span { display: inline; color: var(--ink); font-size: var(--fs-15); }
+  .row em { font-style: normal; font-size: var(--fs-13); color: var(--pencil); white-space: nowrap; }
+  .row small { display: block; margin-top: 2px; font-size: var(--fs-13); color: var(--pencil); }
+  .a1 { grid-column: 4; grid-row: 5; }
+  .a2 { grid-column: 4; grid-row: 6; }
+  .ai { grid-column: 5; grid-row: 1 / 7; align-self: end; }
+  /* Подпись над линией, линия ровно по центру строки, к которой относится стрелка. */
+  .arrow {
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    padding-inline: 10px;
+    font-size: var(--fs-13);
+    line-height: 1.3;
+    color: var(--pencil);
+  }
+  .arrow span { grid-row: 1; align-self: end; padding-bottom: 4px; }
+  .arrow .line { grid-row: 2; }
+  .line {
+    position: relative;
+    display: block;
+    height: 9px;
+    background: linear-gradient(var(--ink), var(--ink)) left center / calc(100% - 2px) 1px no-repeat;
+  }
+  .line::after {
+    content: '';
+    position: absolute;
+    right: 1px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-top: 1px solid var(--ink);
+    border-right: 1px solid var(--ink);
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .aside {
+    margin: 56px 0 0 calc(var(--margin-col) + var(--col-gap));
+    max-width: 68ch;
+    font-size: var(--fs-17);
+    line-height: 1.55;
+  }
+
+  /* FAQ */
+  .faq {
+    margin-top: 140px;
+    display: grid;
+    grid-template-columns: var(--margin-col) minmax(0, 1fr);
+    column-gap: var(--col-gap);
+  }
+  .faq h2 { grid-column: 2; }
+  .faq dl { grid-column: 2; margin: 32px 0 0; }
+  .faq dl > div {
+    display: grid;
+    grid-template-columns: minmax(220px, 340px) minmax(0, 1fr);
+    column-gap: 40px;
+    padding: 16px 0 18px;
+    border-top: 1px solid var(--rule);
+  }
+  .faq dt { font-size: var(--fs-17); font-weight: 600; line-height: 1.35; }
+  .faq dd { margin: 0; font-size: var(--fs-15); max-width: 68ch; }
+
+  /* Финал */
+  .close {
+    margin-top: 140px;
+    display: grid;
+    grid-template-columns: var(--margin-col) minmax(0, 1fr) 360px;
+    column-gap: var(--col-gap);
+    align-items: end;
+    padding-top: 40px;
+    border-top: 1px solid var(--ink);
+  }
+  .close-text { grid-column: 2; }
+  .close h2 { max-width: 24ch; }
+  .close-text p { margin-top: 16px; max-width: 52ch; font-size: var(--fs-17); line-height: 1.5; }
+  .close :global(.cta) { grid-column: 3; justify-self: start; }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 96px;
+    padding: 18px 0 40px;
+    border-top: 1px solid var(--rule);
+    font-size: var(--fs-13);
+    color: var(--pencil);
+  }
+  .logo.small { font-size: var(--fs-15); gap: 6px; }
+  .logo.small :global(.frog) { width: 18px; height: 18px; }
+  .foot span:last-child { margin-left: auto; }
+
+  /* Планшет */
+  @media (max-width: 1099px) {
+    .head {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      grid-template-areas:
+        'title title'
+        'req pitch'
+        'how pitch';
+      grid-template-rows: auto auto 1fr;
+      row-gap: 28px;
+      margin-top: 40px;
+    }
+    .req { max-width: 40ch; }
+    .how { align-self: start; margin-top: 0; }
+    .map {
+      margin-left: 0;
+      grid-template-columns: 150px minmax(80px, 1fr) minmax(260px, 340px) minmax(120px, 1fr) 180px;
+    }
+    .where h2, .aside { margin-left: 0; }
+    .faq, .film { grid-template-columns: minmax(0, 1fr); }
+    .faq h2, .faq dl { grid-column: 1; }
+    .film-h { border-top: 0; padding-top: 0; margin-bottom: 16px; }
+    .close { grid-template-columns: minmax(0, 1fr) 320px; }
+    .close-text { grid-column: 1; }
+    .close :global(.cta) { grid-column: 2; }
+  }
+
+  /* Узкий экран */
+  @media (max-width: 860px) {
+    .map {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      max-width: 520px;
+      gap: 0;
+    }
+    .ff, .a-in, .mac, .a1, .a2, .ai { grid-column: 1; grid-row: auto; }
+    .mac { grid-template-rows: none; }
+    .arrow { display: block; padding: 12px 0 12px 26px; position: relative; }
+    .arrow span { padding: 0; }
+    .line {
+      position: absolute;
+      left: 8px;
+      top: 0;
+      bottom: 0;
+      width: 9px;
+      height: auto;
+      background: linear-gradient(var(--ink), var(--ink)) center top / 1px calc(100% - 2px) no-repeat;
+    }
+    .line::after { right: auto; left: 50%; top: auto; bottom: 1px; transform: translateX(-50%) rotate(135deg); }
+    .a2 { margin-top: -6px; }
+  }
+
+  @media (max-width: 720px) {
+    :global(:root) { --gutter: 18px; }
+    .top { padding-top: 20px; }
+    .head {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'title' 'pitch' 'req' 'how';
+      grid-template-rows: none;
+      row-gap: 24px;
+      margin-top: 36px;
+    }
+    .how { margin-top: 0; }
+    .stage { margin-top: 56px; }
+    .steps { gap: 48px; }
+    .step { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+    .step-h { grid-row: auto; }
+    .cap { grid-column: 1; font-size: var(--fs-15); }
+    .film, .where, .faq, .close { margin-top: 96px; }
+    .close { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+    .close-text, .close :global(.cta) { grid-column: 1; }
+    .close-text p { font-size: var(--fs-15); }
+    .map { margin-top: 32px; }
+    .aside { margin-top: 40px; font-size: var(--fs-15); }
+    .faq dl > div { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+    .foot { flex-wrap: wrap; gap: 12px 20px; }
+    .foot span:last-child { flex-basis: 100%; margin-left: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    h1 .m { animation: none; }
+    .rail a, .step { transition: none; }
+  }
+</style>
