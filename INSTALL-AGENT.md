@@ -37,18 +37,22 @@ uname -sm
 ```sh
 node -v; node -p process.arch
 ```
-**Expected:** `v22.x.x` (22 or newer) and `arm64`. If Node is missing, older than 22 or `x64` → ask the human, then install Node 22 for arm64 (for example `nvm install 22` if nvm is present, otherwise `brew install node@22`) and check again. `x64` usually means a Rosetta terminal or an x64 Node build: semantic search would not work and autostart refuses to install.
+**Expected:** `v22.x.x` (22 or newer) and `arm64`. `x64` usually means a Rosetta terminal or an x64 Node build: semantic search would not work and autostart refuses to install. If Node is missing, older than 22 or `x64` → ask the human, then install Node 22 for arm64 with nvm, which needs no `sudo` and no Homebrew. If `command -v nvm` prints nothing and `~/.nvm` doesn't exist, install nvm first:
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+  ```
+  Then, in the same shell: `export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm install 22; nvm alias default 22`, and check again. Load nvm the same way (`. "$NVM_DIR/nvm.sh"`) in every later shell if `node` is not found. Don't use `brew install node@22`: that formula is keg-only and doesn't put `node` on the PATH.
 
 ```sh
 pnpm -v
 ```
-**Expected:** `10.x`. If missing → ask, then `npm install -g pnpm@10` (or `corepack enable pnpm`).
+**Expected:** `10.x`. If missing → ask, then `npm install -g pnpm@10` (with nvm's Node this needs no `sudo`; if npm asks for `sudo`, stop and tell the human).
 
 ```sh
 git --version
 /Applications/Firefox.app/Contents/MacOS/firefox --version
 ```
-**Expected:** a git version; `Mozilla Firefox 142` or newer. If Firefox is missing or older → tell the human to install or update it; you can continue with the server meanwhile.
+**Expected:** a git version; `Mozilla Firefox 142` or newer. If `git` opens a dialog offering to install the command line developer tools, ask the human to click "Install", wait for it to finish and run `git --version` again. If Firefox is missing or older → tell the human to install or update it; you can continue with the server meanwhile.
 
 ```sh
 df -h ~ | tail -1
