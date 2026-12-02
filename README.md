@@ -6,8 +6,7 @@
 
 A personal digital memory that works on a "save it and forget it" basis. You save a page from Firefox with one click, later you find it with search or ask an AI about your own collection. No inbox, no folders, no manual tags. Everything runs locally on your Mac. Website: https://workdesk.goncharov.me/
 
-<!-- TODO: replace with an English screenshot from shots/en/ when it appears -->
-![Workdesk search](apps/landing/src/assets/shots/3-search-light.png)
+![Workdesk search](apps/landing/src/assets/shots/en/3-search-light.png)
 
 ## Requirements
 
