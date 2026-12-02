@@ -39,9 +39,11 @@ node -v; node -p process.arch
 ```
 **Expected:** `v22.x.x` (22 or newer) and `arm64`. `x64` usually means a Rosetta terminal or an x64 Node build: semantic search would not work and autostart refuses to install. If Node is missing, older than 22 or `x64` → ask the human, then install Node 22 for arm64 with nvm, which needs no `sudo` and no Homebrew. If `command -v nvm` prints nothing and `~/.nvm` doesn't exist, install nvm first:
   ```sh
+  touch ~/.zshrc
   curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+  grep -c NVM_DIR ~/.zshrc
   ```
-  Then, in the same shell: `export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm install 22; nvm alias default 22`, and check again. Load nvm the same way (`. "$NVM_DIR/nvm.sh"`) in every later shell if `node` is not found. Don't use `brew install node@22`: that formula is keg-only and doesn't put `node` on the PATH.
+  `touch` matters on a new macOS user: without `~/.zshrc` the installer prints `Profile not found` and doesn't add nvm to the shell, so new terminals won't find `node` or `pnpm`. The `grep` must print `1` or more. Then, in the same shell: `export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm install 22; nvm alias default 22`, and check again. Load nvm the same way (`. "$NVM_DIR/nvm.sh"`) in every later shell if `node` is not found. Don't use `brew install node@22`: that formula is keg-only and doesn't put `node` on the PATH.
 
 ```sh
 pnpm -v
@@ -75,7 +77,7 @@ git clone https://github.com/goncharovpavel/workdesk.git ~/workdesk
 cd ~/workdesk
 pnpm install
 ```
-**Expected:** `pnpm install` ends with `Done in …` and no `ERR_PNPM_…` lines. Warnings about deprecated packages and `Ignored build scripts: onnxruntime-node, protobufjs, workerd` are fine — don't run `pnpm approve-builds`. It compiles `better-sqlite3`; if that fails with a compiler error, tell the human that Xcode Command Line Tools are needed (`xcode-select --install`, the human confirms a system dialog), then rerun `pnpm install`.
+**Expected:** `pnpm install` ends with `Done in …` and no `ERR_PNPM_…` lines. Warnings about deprecated packages and `Ignored build scripts: onnxruntime-node, protobufjs, workerd` are fine — don't run `pnpm approve-builds`. `better-sqlite3` normally downloads a prebuilt binary; only if it falls back to compiling and fails with a compiler error, tell the human that Xcode Command Line Tools are needed (`xcode-select --install`, the human confirms a system dialog), then rerun `pnpm install`.
 
 All following commands run from the code folder.
 
@@ -91,7 +93,7 @@ for f in config.json tokenizer.json tokenizer_config.json special_tokens_map.jso
 done
 ls -l "$M/onnx"
 ```
-**Expected:** no `FAILED:` lines; `model_q4.onnx` is about 0.5 MB and `model_q4.onnx_data` about 197 MB. If a download fails, retry that file; if Hugging Face is unreachable, tell the human — Workdesk still works without the model, with full-text search only.
+**Expected:** no `FAILED:` lines; `model_q4.onnx` is about 0.5 MB and `model_q4.onnx_data` is 196725760 bytes (`ls -l` shows bytes). If a download fails, retry that file; if Hugging Face is unreachable, tell the human — Workdesk still works without the model, with full-text search only.
 
 ### Step 4 — install the server with autostart
 
@@ -117,7 +119,7 @@ The API accepts requests only from the Workdesk page itself, so `curl` must send
 H='Sec-Fetch-Site: same-origin'; B=http://127.0.0.1:4791
 curl -s -H "$H" $B/api/health
 ```
-**Expected:** `{"ok":true,"version":"…","schemaVersion":…}`.
+**Expected:** `{"ok":true,"version":"…","schemaVersion":…}`. `version` is the code version, not the extension release; `0.0.0` is fine.
 
 Semantic search model (loading takes up to a minute):
 ```sh
