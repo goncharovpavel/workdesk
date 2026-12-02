@@ -28,7 +28,7 @@ Install Workdesk following https://github.com/goncharovpavel/workdesk/blob/main/
 
 1. **Ключ AI:** введите в Workdesk, «Настройки» → «Обработка» (см. «Ключ AI» в справке ниже). Ключ агенту не давайте.
 2. **Плагин Firefox:** установите `.xpi` из [Releases](https://github.com/goncharovpavel/workdesk/releases/latest).
-3. **Токен:** скопируйте в Workdesk, «Настройки» → «Плагин» → «Копировать», и вставьте в настройки плагина (см. «Плагин Firefox» ниже).
+3. **Токен:** скопируйте в Workdesk, «Настройки» → «Плагин» → «Скопировать», и вставьте в настройки плагина (см. «Плагин Firefox» ниже).
 
 Подробности для агента: [INSTALL-AGENT.md](INSTALL-AGENT.md). Обновление: агент делает `git pull`, `pnpm install`, `pnpm autostart:restart`, а вы ставите новый `.xpi` поверх старого, если так сказано в заметках релиза.
 
