@@ -71,7 +71,7 @@ git clone https://github.com/goncharovpavel/workdesk.git ~/workdesk
 cd ~/workdesk
 pnpm install
 ```
-**Expected:** `pnpm install` ends with `Done in …` and no `ERR_PNPM_…` lines. Warnings about deprecated packages are fine. It compiles `better-sqlite3`; if that fails with a compiler error, tell the human that Xcode Command Line Tools are needed (`xcode-select --install`, the human confirms a system dialog), then rerun `pnpm install`.
+**Expected:** `pnpm install` ends with `Done in …` and no `ERR_PNPM_…` lines. Warnings about deprecated packages and `Ignored build scripts: onnxruntime-node, protobufjs, workerd` are fine — don't run `pnpm approve-builds`. It compiles `better-sqlite3`; if that fails with a compiler error, tell the human that Xcode Command Line Tools are needed (`xcode-select --install`, the human confirms a system dialog), then rerun `pnpm install`.
 
 All following commands run from the code folder.
 
@@ -103,7 +103,7 @@ If it fails, it prints the reason or the last lines of `launchd-stderr.log`; rep
 ```sh
 pnpm autostart:status
 ```
-**Expected:** lines `Autostart: installed — local.workdesk.server`, `launchd: loaded, PID …`, `Node: … — present`, `Workdesk: responding, schema v…`.
+**Expected:** lines `Autostart: installed — local.workdesk.server`, `launchd: loaded, PID …`, `Node: … — present`, `Workdesk: responding, schema v…`, `Logs: …`.
 
 ### Step 5 — verify that it works
 
@@ -152,7 +152,7 @@ After they confirm, check without seeing any secrets:
 curl -s -H "$H" $B/api/settings/ai | grep -o '"keySet":[a-z]*'
 curl -s -H "$H" $B/api/processing | grep -o '"ai":{[^}]*}\|"extension":{[^}]*}'
 ```
-**Expected:** `"keySet":true` and `"ai":{"configured":true,…}` if they entered a key; `"extension":{"version":"0.7.1",…}` (or newer) once the extension has connected. If `version` is still `null`, ask them to click "Check" in the extension options or save any page with the toolbar button.
+**Expected:** `"keySet":true` and `"ai":{"configured":true,…}` if they entered a key (a second `"ai":{"pending":…}` line is the processing queue, ignore it); `"extension":{"version":"0.7.1",…}` (or newer) once the extension has connected. If `version` is still `null`, ask them to click "Check" in the extension options or save any page with the toolbar button.
 
 ### Step 7 — final report
 
