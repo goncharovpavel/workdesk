@@ -131,7 +131,7 @@ echo "$ID"
 curl -s -H "$H" "$B/api/search?q=giraffe" | grep -c "$ID"
 curl -s -X DELETE -H "$H" "$B/api/records/$ID"
 ```
-**Expected:** an id like `r_…`, then `1`, then `{"deleted":true}`.
+**Expected:** a record id (random letters and digits), then `1`, then `{"deleted":true}`.
 
 AI is not configured yet, which is correct at this point:
 ```sh
