@@ -5,32 +5,28 @@ import Shot from './Shot.astro';
 import Film from './Film.astro';
 import GitHubButton from './GitHubButton.astro';
 import { GITHUB_URL, INSTALL_URL, ISSUES_URL, TELEGRAM_URL } from '../config';
-import saveLight from '../assets/shots/1-save-light.png';
-import saveDark from '../assets/shots/1-save-dark.png';
-import saveNarrowLight from '../assets/shots/1-save-narrow-light.png';
-import saveNarrowDark from '../assets/shots/1-save-narrow-dark.png';
-import previewLight from '../assets/shots/2-preview-light.png';
-import previewDark from '../assets/shots/2-preview-dark.png';
-import previewNarrowLight from '../assets/shots/2-preview-narrow-light.png';
-import previewNarrowDark from '../assets/shots/2-preview-narrow-dark.png';
-import searchLight from '../assets/shots/3-search-light.png';
-import searchDark from '../assets/shots/3-search-dark.png';
-import searchNarrowLight from '../assets/shots/3-search-narrow-light.png';
-import searchNarrowDark from '../assets/shots/3-search-narrow-dark.png';
-import askLight from '../assets/shots/4-ask-light.png';
-import askDark from '../assets/shots/4-ask-dark.png';
-import askNarrowLight from '../assets/shots/4-ask-narrow-light.png';
-import askNarrowDark from '../assets/shots/4-ask-narrow-dark.png';
+// Кадры лежат парами папок: русские в shots/, английские в shots/en/; имена файлов одинаковые.
+const shotFiles = import.meta.glob<ImageMetadata>('../assets/shots/*.png', { eager: true, import: 'default' });
+const shotFilesEn = import.meta.glob<ImageMetadata>('../assets/shots/en/*.png', { eager: true, import: 'default' });
 import filmPoster from '../assets/film/poster.png';
 
 // Одна страница на двух языках: английская на /, русская на /ru/. Разметка и стили общие,
 // тексты — здесь; подписи с разметкой внутри выбираются прямо в шаблоне через `en`.
-// Скриншоты и ролик пока сняты в русском интерфейсе, на английской странице об этом сказано в FAQ.
+// Кадры на каждой странице в интерфейсе своего языка; ролик есть только на русской.
 interface Props {
   lang: 'en' | 'ru';
 }
 const { lang } = Astro.props;
 const en = lang === 'en';
+
+const shotFor = (name: string) => (en ? shotFilesEn : shotFiles)[`../assets/shots/${en ? 'en/' : ''}${name}.png`];
+const shot = (n: string) => ({
+  light: shotFor(`${n}-light`),
+  dark: shotFor(`${n}-dark`),
+  lightNarrow: shotFor(`${n}-narrow-light`),
+  darkNarrow: shotFor(`${n}-narrow-dark`),
+});
+const shots = { save: shot('1-save'), preview: shot('2-preview'), search: shot('3-search'), ask: shot('4-ask') };
 
 const T = {
   en: {
@@ -56,14 +52,11 @@ const T = {
       { id: 'ask', name: 'Ask', hint: 'DeepSeek or another AI answers' },
     ],
     alt: [
-      'Firefox with the Wikipedia article “Vannevar Bush”: under the Workdesk toolbar button the “Saved” popup is open, the “Why?” field says “author of ‘As We May Think’, for a talk” in Russian, next to it is a “Read later” checkbox.',
-      'The Workdesk feed with the record “AbortController — Web APIs | MDN” selected: on the right the type “article”, “Why: to figure out request cancellation” on a yellow marker, a summary in Russian and the tags javascript, web api, mdn.',
-      'Search for the Russian query “how to cancel a request”: the English MDN article on AbortController and the note “Talk on cancelling requests”, where the matching words are highlighted in pink.',
-      '“Ask AI” with the question “How do I cancel fetch and what happens to the promise?”: an answer in Russian with numbered links and a list of sources — a note, an MDN article and a talk.',
+      'Firefox with the Wikipedia article “Vannevar Bush”: under the Workdesk toolbar button the “Saved” popup is open, the “Why?” field says “author of ‘As We May Think’, for a talk”, next to it is a “Read later” checkbox.',
+      'The Workdesk feed with the record “AbortController — Web APIs | MDN” selected: on the right the type “article”, “Why: to figure out request cancellation” on a yellow marker, a summary in English and the tags javascript, web api, mdn.',
+      'Search for “how to cancel a request”: the MDN article on AbortController and the note “Talk on cancelling requests”, where the matching words are highlighted in pink.',
+      '“Ask AI” with the question “How do I cancel fetch and what happens to the promise?”: an answer in English with numbered links and a list of sources — a note, an MDN article and a talk.',
     ],
-    film: 'The same in a minute',
-    filmLabel:
-      'A silent one-minute video in the Russian interface: the article “Hypertext” is saved with a “Why”, the feed shows its type, summary and tags, the search “how to cancel a request” finds an MDN article and a note, and “Ask AI” answers about cancelling fetch with links to the records.',
     where: 'What stays on your Mac and what goes to the AI',
     mapLabel: 'Diagram: where your data goes',
     faqTitle: 'Questions and limitations',
@@ -99,9 +92,6 @@ const T = {
       'Поиск по запросу «как отменить запрос»: английская статья MDN про AbortController и заметка «Доклад про отмену запросов», где розовым подсвечены слова «отменить запрос».',
       '«Спросить AI» с вопросом «Как отменить fetch и что будет с промисом?»: ответ по-русски с пронумерованными ссылками и список источников — заметка, статья MDN и доклад.',
     ],
-    film: 'То же самое за минуту',
-    filmLabel:
-      'Ролик без звука, минута: статью «Hypertext» сохраняют кнопкой с «Зачем», в ленте появляются тип, пересказ и теги, поиск «как отменить запрос» находит статью MDN и заметку, а «Спросить AI» отвечает про отмену fetch со ссылками на записи.',
     where: 'Что остаётся на Mac, а что уходит AI',
     mapLabel: 'Схема: куда идут данные',
     faqTitle: 'Вопросы и ограничения',
@@ -110,6 +100,13 @@ const T = {
     lang: 'Язык',
   },
 }[lang];
+
+// Ролик снят в русском интерфейсе, поэтому выводится только на русской странице.
+const film = {
+  title: 'То же самое за минуту',
+  label:
+    'Ролик без звука, минута: статью «Hypertext» сохраняют кнопкой с «Зачем», в ленте появляются тип, пересказ и теги, поиск «как отменить запрос» находит статью MDN и заметку, а «Спросить AI» отвечает про отмену fetch со ссылками на записи.',
+};
 
 const faq = en
   ? [
@@ -136,7 +133,7 @@ const faq = en
       },
       {
         q: 'Which languages?',
-        a: 'The interface is in English and Russian, and search works across both. The screenshots and the video on this page show the Russian interface.',
+        a: 'The interface is in English and Russian, and search works across both.',
       },
       { q: 'Phone, Chrome, Windows?', a: 'Not yet.' },
     ]
@@ -224,10 +221,7 @@ const year = new Date().getFullYear();
           <article class="step" id="save" aria-labelledby="save-h">
             <h3 class="step-h" id="save-h"><span class="n">1</span>{steps[0].name}</h3>
             <Shot
-              light={saveLight}
-              dark={saveDark}
-              lightNarrow={saveNarrowLight}
-              darkNarrow={saveNarrowDark}
+              {...shots.save}
               alt={T.alt[0]}
             />
             {en ? (
@@ -247,10 +241,7 @@ const year = new Date().getFullYear();
           <article class="step" id="forget" aria-labelledby="forget-h">
             <h3 class="step-h" id="forget-h"><span class="n">2</span>{steps[1].name}</h3>
             <Shot
-              light={previewLight}
-              dark={previewDark}
-              lightNarrow={previewNarrowLight}
-              darkNarrow={previewNarrowDark}
+              {...shots.preview}
               alt={T.alt[1]}
             />
             <p class="cap">
@@ -262,25 +253,19 @@ const year = new Date().getFullYear();
           <article class="step" id="find" aria-labelledby="find-h">
             <h3 class="step-h" id="find-h"><span class="n">3</span>{steps[2].name}</h3>
             <Shot
-              light={searchLight}
-              dark={searchDark}
-              lightNarrow={searchNarrowLight}
-              darkNarrow={searchNarrowDark}
+              {...shots.search}
               alt={T.alt[2]}
             />
             <p class="cap">
               {en
-                ? 'By words and by meaning: a Russian query finds an English article. Meaning is computed by Google’s EmbeddingGemma-300m model right on your Mac, so search works offline and without an external AI.'
+                ? 'By words and by meaning: “how to cancel a request” finds the MDN article on AbortController and a note that says “AbortController lets you cancel a request with a signal”. Meaning is computed by Google’s EmbeddingGemma-300m model right on your Mac, so search works offline and without an external AI.'
                 : 'По словам и по смыслу: русский запрос находит английскую статью. Смысл считает модель EmbeddingGemma-300m от Google прямо на вашем Mac, так что поиск работает без интернета и без внешнего AI.'}
             </p>
           </article>
           <article class="step" id="ask" aria-labelledby="ask-h">
             <h3 class="step-h" id="ask-h"><span class="n">4</span>{steps[3].name}</h3>
             <Shot
-              light={askLight}
-              dark={askDark}
-              lightNarrow={askNarrowLight}
-              darkNarrow={askNarrowDark}
+              {...shots.ask}
               alt={T.alt[3]}
             />
             <p class="cap">
@@ -358,14 +343,12 @@ const year = new Date().getFullYear();
       })();
     </script>
 
-    <section class="film wrap" aria-labelledby="film-h">
-      <h2 id="film-h" class="film-h">{T.film}</h2>
-      <Film
-        src="/film/workdesk-demo.mp4"
-        poster={filmPoster}
-        label={T.filmLabel}
-      />
-    </section>
+    {!en && (
+      <section class="film wrap" aria-labelledby="film-h">
+        <h2 id="film-h" class="film-h">{film.title}</h2>
+        <Film src="/film/workdesk-demo.mp4" poster={filmPoster} label={film.label} />
+      </section>
+    )}
 
     <section class="where wrap" id="dannye" aria-labelledby="where-h">
       <h2 id="where-h">{T.where}</h2>
