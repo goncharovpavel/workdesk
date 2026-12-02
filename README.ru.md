@@ -49,35 +49,7 @@ Install Workdesk following https://github.com/goncharovpavel/workdesk/blob/main/
 
 **Готовая сборка.** Скачайте `workdesk-<версия>.xpi` из [Releases](https://github.com/goncharovpavel/workdesk/releases/latest) (подписан Mozilla), затем в Firefox: `about:addons` → шестерёнка → «Установить дополнение из файла…». Дальше — «Настройка» ниже. Собирать и подписывать плагин самому нужно, только если вы его меняете. Сервер и плагин берите из одного релиза.
 
-Сборка:
-
-```sh
-pnpm --filter @workdesk/extension build    # результат — apps/extension/dist/
-```
-
-**Временная установка** (для разработки, слетает при перезапуске Firefox): `about:debugging#/runtime/this-firefox` → «Загрузить временное дополнение» → `apps/extension/dist/manifest.json`.
-
-**Постоянная установка.** Плагин подписывается в Mozilla как unlisted, то есть для личной установки без публикации в каталоге. В Mozilla уходят только закоммиченные исходники плагина и `packages/shared`.
-
-1. Получите ключи на https://addons.mozilla.org/developers/addon/api/key/ и сохраните их вне репозитория, например в `~/.config/workdesk/amo.env` с правами `600`:
-   ```sh
-   export WEB_EXT_API_KEY='user:…'
-   export WEB_EXT_API_SECRET='…'
-   ```
-2. Поднимите `version` в `apps/extension/manifest.json`: одну и ту же версию Mozilla дважды не подписывает.
-3. Подпишите:
-   ```sh
-   source ~/.config/workdesk/amo.env
-   pnpm --filter @workdesk/extension sign          # --check: всё, кроме загрузки в Mozilla
-   ```
-   Подписанный `.xpi` появится в `apps/extension/web-ext-artifacts/`.
-4. Установите `.xpi`: `about:addons` → шестерёнка → «Установить дополнение из файла…».
-
-Перед установкой подписанного `.xpi` удалите временный Workdesk в `about:debugging`: настройки плагина (адрес и токен) придётся ввести заново.
-
-ID дополнения в `manifest.json` (`browser_specific_settings.gecko.id`) принадлежит аккаунту автора в AMO. Чтобы подписать свою сборку, замените его на свой.
-
-**Обновление** подписанного плагина: шаги 2–4. Новый `.xpi` ставится поверх старого, удалять прежнюю версию не нужно, настройки сохраняются. Кнопки «Перезагрузить» в `about:debugging` у подписанного плагина нет.
+Сборка, подпись и временная установка для разработки — [apps/extension/README.md](apps/extension/README.md) (на английском).
 
 **Настройка.** `about:addons` → Workdesk → «Настройки». Укажите адрес `http://localhost:4791` и токен, затем нажмите «Проверить». Токен скопируйте в Workdesk: «Настройки» → «Плагин» → «Скопировать». Адрес принимается только локальный (`localhost` или `127.0.0.1`).
 
