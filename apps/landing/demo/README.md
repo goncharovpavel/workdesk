@@ -71,3 +71,27 @@ apps/landing/demo/stand.sh key-out   # убрать ключ AI после съ�
 - Поиск: запрос «отменить запрос» → MDN AbortController по смыслу + заметка «Доклад про отмену запросов» с розовой подсветкой («AbortController позволяет отменить запрос через сигнал» — та же фраза, что в подписи на лендинге).
 - «Спросить AI»: «Как отменить fetch и что будет с промисом?» → ответ со ссылками на MDN и заметку.
 - Каждый кадр перед публикацией просматривает автор: миниатюры, адресная строка, источники в ответе AI.
+
+## Английский стенд и кадры (`shoot.ts`)
+
+Отдельная копия русского стенда: `~/WorkdeskDemoEn`, тот же порт 4795 (русский и английский стенды вместе не запускать). Плагин — подписанный `.xpi` с релиза.
+
+```sh
+export WORKDESK_DEMO_HOME=$HOME/WorkdeskDemoEn
+export WORKDESK_DEMO_XPI=/tmp/wd-en-shots/xpi/workdesk-0.7.1.xpi        # gh release download v0.7.1 -D /tmp/wd-en-shots/xpi
+cp -Rc ~/WorkdeskDemo "$WORKDESK_DEMO_HOME"                              # один раз; русский стенд не трогаем
+apps/landing/demo/stand.sh init                                          # кладёт 0.7.1 в профиль
+apps/landing/demo/stand.sh start
+curl -X PUT -H 'Sec-Fetch-Site: same-origin' -H 'Origin: http://127.0.0.1:4795' -H 'content-type: application/json' \
+  -d '{"language":"en"}' http://127.0.0.1:4795/api/settings/language    # язык интерфейса и AI
+WORKDESK_DEMO_LANG=en apps/landing/demo/stand.sh notes                   # удаляет русские заметки и 3 русские страницы, создаёт английские
+apps/landing/demo/stand.sh key-in && apps/landing/demo/stand.sh restart  # ключ нужен для seed и сцены 4-ask
+pnpm build:web                                                           # интерфейс должен быть собран
+cd apps/extension
+pnpm exec tsx ../landing/demo/shoot.ts all                               # seed + ожидание AI + 16 кадров
+```
+
+- `shoot.ts seed` — стирает закладки и заново сохраняет 15 страниц + заметку из выделения + AbortController через настоящий плагин (так AI обрабатывает всё на английском, заметки оказываются старше закладок). `--resume` — досохранить недостающее после сбоя.
+- `shoot.ts shots [--only 1-save,2-preview,3-search,4-ask]` — 16 PNG в `src/assets/shots/en/`. Сцены 2–4 снимаются в headless-Firefox (2400×1500 и 960×1200, как русские), сцена 1 — окно Firefox 1280×800 со вкладками и окошком плагина, собранное из снимков Marionette (на экране Stage Manager прячет окна фонового Firefox, обычный `screencapture` не годится).
+- Пока Firefox стенда открыт, личный Firefox не трогается: отдельный профиль, `-no-remote`, остановка по PID.
+- После съёмки: `stand.sh key-out`, `stand.sh restart` (или `stop`); в `config.json` ключа быть не должно.

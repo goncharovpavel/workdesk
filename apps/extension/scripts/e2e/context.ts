@@ -17,7 +17,8 @@ export const PORT = Number(arg('port', '4801'));
 export const TMP = path.resolve(arg('tmp', '/tmp/workdesk-stage3a'));
 export const PAGES = arg('pages', 'fixtures') as 'fixtures' | 'no-reddit' | 'all';
 export const EXT_ID = 'workdesk@local.workdesk';
-export const EXT_UUID = '6a1b6d3c-5e2f-4d1a-9b7c-2d0e8f4a1c35';
+// WORKDESK_EXT_UUID — для съёмки лендинга (apps/landing/demo/shoot.ts): у подписанного плагина в профиле свой UUID.
+export const EXT_UUID = process.env.WORKDESK_EXT_UUID ?? '6a1b6d3c-5e2f-4d1a-9b7c-2d0e8f4a1c35';
 export const WIDGET = 'workdesk_local_workdesk-browser-action';
 export const SERVER = `http://127.0.0.1:${PORT}`;
 export const OPTIONS_URL = `moz-extension://${EXT_UUID}/options.html`;

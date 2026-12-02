@@ -1,7 +1,8 @@
 """Заметки демо-базы. Создаёт их через API интерфейса; уже созданные (по первой строке) пропускает.
 
-Запуск: python3 notes.py http://127.0.0.1:4795  (обычно через ./stand.sh notes).
+Запуск: python3 notes.py http://127.0.0.1:4795 [--lang ru|en]  (обычно через ./stand.sh notes).
 Тексты — вымышленные; первая строка становится заголовком заметки.
+С --lang en сначала удаляются русские заметки и русские страницы (ru.wikipedia.org, MDN /ru/), затем создаются английские.
 """
 from __future__ import annotations
 
@@ -9,7 +10,7 @@ import json
 import sys
 import urllib.request
 
-NOTES = [
+NOTES_RU = [
     {
         # Для шага «Найти»: русский запрос «отменить запрос» даёт здесь розовую подсветку,
         # а рядом английская статья MDN находится по смыслу. Цитата совпадает с подписью на лендинге.
@@ -57,6 +58,55 @@ NOTES = [
 ]
 
 
+NOTES_EN = [
+    {
+        # Для шага «Найти»: запрос «how to cancel a request» даёт здесь розовую подсветку,
+        # а рядом статья MDN находится по смыслу. Цитата совпадает с подписью на лендинге.
+        "text": (
+            "Talk on cancelling requests\n\n"
+            "For the February meetup. AbortController lets you cancel a request with a signal: "
+            "pass the signal to fetch, call abort(), and the promise rejects with an AbortError.\n\n"
+            "Outline:\n"
+            "— AbortSignal.timeout() instead of a hand-written setTimeout;\n"
+            "— one signal for several requests;\n"
+            "— in React, cancel in the effect cleanup;\n"
+            "— what to do with the part of the response already read.\n\n"
+            "Take the examples from MDN."
+        ),
+        "private": False,
+    },
+    {
+        "text": (
+            "Winter reading\n\n"
+            "— Sönke Ahrens, \u201cHow to Take Smart Notes\u201d;\n"
+            "— Don Norman, \u201cThe Design of Everyday Things\u201d;\n"
+            "— reread Vannevar Bush, \u201cAs We May Think\u201d, the famous essay about the Memex."
+        ),
+        "private": False,
+    },
+    {
+        "text": (
+            "Pre-release checklist\n\n"
+            "1. Run the tests and the type check.\n"
+            "2. Bump the version, write the changelog.\n"
+            "3. Look at the dark theme and the narrow screen.\n"
+            "4. Update the README and the screenshots."
+        ),
+        "private": False,
+    },
+    {
+        # Приватная: не уходит внешнему AI — для схемы «что остаётся на Mac».
+        "text": (
+            "Birthday gift for my brother\n\n"
+            "Options: headphones or a photography course. Ask mom what he has mentioned. "
+            "Budget: up to 150 euros."
+        ),
+        "private": True,
+    },
+]
+SETS = {"ru": NOTES_RU, "en": NOTES_EN}
+
+
 def call(base: str, method: str, path: str, body: dict | None = None) -> dict:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(base + path, data=data, method=method)
@@ -67,11 +117,26 @@ def call(base: str, method: str, path: str, body: dict | None = None) -> dict:
         return json.load(res)
 
 
+def purge_russian(base: str, feed: list[dict]) -> None:
+    """Для английского стенда: русские заметки (по заголовкам набора ru) и русские страницы."""
+    ru_titles = {n["text"].split("\n", 1)[0] for n in NOTES_RU}
+    for item in feed:
+        url = item.get("url") or ""
+        russian_page = "://ru.wikipedia.org/" in url or "developer.mozilla.org/ru/" in url
+        if item["title"] in ru_titles or russian_page:
+            call(base, "DELETE", f"/api/records/{item['id']}")
+            print(f"удалена:  {item['title']}")
+
+
 def main() -> None:
     base = sys.argv[1].rstrip("/")
+    lang = sys.argv[sys.argv.index("--lang") + 1] if "--lang" in sys.argv else "ru"
     feed = call(base, "GET", "/api/records?limit=100")["items"]
+    if lang == "en":
+        purge_russian(base, feed)
+        feed = call(base, "GET", "/api/records?limit=100")["items"]
     have = {item["title"] for item in feed}
-    for note in NOTES:
+    for note in SETS[lang]:
         title = note["text"].split("\n", 1)[0]
         if title in have:
             print(f"есть:     {title}")

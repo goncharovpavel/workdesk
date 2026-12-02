@@ -8,7 +8,8 @@ DEMO_HOME="${WORKDESK_DEMO_HOME:-$HOME/WorkdeskDemo}"
 PORT=4795
 REAL_HOME="$HOME/Workdesk"
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
-XPI="$REPO/apps/extension/web-ext-artifacts/d17255d597b440e796c7-0.6.3.xpi"
+# Подписанный .xpi плагина; для английского стенда — WORKDESK_DEMO_XPI=/путь/workdesk-0.7.1.xpi.
+XPI="${WORKDESK_DEMO_XPI:-$REPO/apps/extension/web-ext-artifacts/d17255d597b440e796c7-0.6.3.xpi}"
 EXT_ID="workdesk@local.workdesk"
 FIREFOX="/Applications/Firefox.app/Contents/MacOS/firefox"
 PROFILE="$DEMO_HOME/firefox-profile"
@@ -110,7 +111,8 @@ EOF
 api() { curl -sf -H "Sec-Fetch-Site: same-origin" "$@"; }
 
 notes() {
-  python3 "$(dirname "$0")/notes.py" "$URL"
+  # WORKDESK_DEMO_LANG=en — английский набор заметок (стенд ~/WorkdeskDemoEn).
+  python3 "$(dirname "$0")/notes.py" "$URL" --lang "${WORKDESK_DEMO_LANG:-ru}"
 }
 
 check() {
