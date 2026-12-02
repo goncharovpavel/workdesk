@@ -34,8 +34,6 @@ Details for the agent: [INSTALL-AGENT.md](INSTALL-AGENT.md). Updating: the agent
 
 Questions and bugs: [GitHub Issues](https://github.com/goncharovpavel/workdesk/issues).
 
-**Status:** a personal project the author uses every day. Everything is local for a single user: the server listens on `127.0.0.1` only. Workdesk never fetches websites itself, the text comes from the page already open in your browser, so paywalls (if you have a subscription), scripts and captchas don't get in the way. Only the text of non-private records is sent to the external AI; private notes never are. The interface is in English or Russian (switch in the settings); search works across both languages. How it works and why is described in "Design and decisions" below.
-
 ## Features
 
 - **Firefox extension.** One click saves the link, a page card, clean text and a thumbnail; "Remember selection" saves selected text as a note. If the server is unreachable, the page waits in a queue.
