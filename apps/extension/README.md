@@ -1,6 +1,6 @@
 # Workdesk — Firefox extension
 
-For users: install the signed `.xpi` from [Releases](https://github.com/goncharovpavel/workdesk/releases/latest), see the main [README](../../README.md#firefox-extension). This file is for building and signing the extension yourself, only needed if you change it. Run the commands from the repository root.
+For users: install the signed `.xpi` from [Releases](https://github.com/goncharovpavel/workdesk/releases/latest), see the main [README](../../README.md#installation). This file is for building and signing the extension yourself, only needed if you change it. Run the commands from the repository root.
 
 ## Build
 
